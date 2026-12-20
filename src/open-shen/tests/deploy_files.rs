@@ -39,10 +39,9 @@ const GLOBAL_FILES: [(&str, &str); 2] = [
     ("resources/compose/infra-deploy.yml", INFRA_COMPOSE),
 ];
 /// The release workflow's archives, named in `QUICK_START.md`.
-const RELEASE_ARCHIVES: [&str; 3] = [
+const RELEASE_ARCHIVES: [&str; 2] = [
     "open-shen-linux-x86_64.tar.gz",
     "open-shen-windows-x86_64.zip",
-    "openshen-windows-x86_64.zip",
 ];
 const REGIONAL_BINARIES: [&str; 5] = [
     "open-shen-node",
@@ -677,13 +676,22 @@ fn the_dockerignore_keeps_the_committed_keys_and_excludes_databases() {
 }
 
 #[test]
+fn server_workflows_build_without_private_submodules() {
+    let ci = include_str!("../../../.github/workflows/ci.yml");
+    for workflow in [ci, IMAGE_WORKFLOW, RELEASE_WORKFLOW] {
+        assert!(!workflow.contains("submodule update"));
+        assert!(!workflow.contains("submodules:"));
+        assert!(!workflow.contains("-p open-shen-client"));
+    }
+}
+
+#[test]
 fn the_image_workflow_builds_resources_dockerfile_on_version_tags() {
     let lines: Vec<&str> = IMAGE_WORKFLOW.lines().map(str::trim).collect();
     for expected in [
         "tags: [\"v*.*.*\"]",
         "resources/docker-bake.hcl",
         "push: true",
-        "submodule update --init --recursive",
     ] {
         assert!(lines.contains(&expected), "{expected}");
     }
@@ -751,7 +759,7 @@ fn the_release_workflow_attaches_the_quick_start_archives_on_version_tags() {
     for expected in [
         "tags: [\"v*.*.*\"]",
         "contents: write",
-        "submodule update --init --recursive",
+        "package: -p open-shen --bin open-shen",
     ] {
         assert!(lines.contains(&expected), "{expected}");
     }

@@ -112,9 +112,8 @@ connections, allow it.
 
 ## 5. Patch the client
 
-The client needs a patch to connect to your server instead of the official one. Download
-`openshen-windows-x86_64.zip` from the same Open Shen release page, then follow
-[CLIENT.md](CLIENT.md).
+This fork builds the server only. The PC client described in [CLIENT.md](CLIENT.md) is not
+included in these archives.
 
 The patch defaults to a server on the same computer. If the game and the server run on one
 machine, its configuration needs no changes.

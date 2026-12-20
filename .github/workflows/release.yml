@@ -25,11 +25,6 @@ jobs:
                       files: target/release/open-shen.exe
                       bin: open-shen-bin-windows-x86.exe
                       resources: resources/open-shen.example.toml resources/keys
-                    - os: windows-latest
-                      archive: openshen-windows-x86_64.zip
-                      package: -p open-shen-client
-                      files: target/release/openshen.dll src/open-shen-client/config.example.toml
-                      resources: ""
         runs-on: ${{ matrix.os }}
         defaults:
             run:
@@ -37,38 +32,6 @@ jobs:
         steps:
             # v7.0.1
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-            # As in ci.yml: the private protocol repository by deploy key, else by token.
-            - env:
-                  PROTOCOL_DEPLOY_KEY: ${{ secrets.PROTOCOL_DEPLOY_KEY }}
-                  CLIENT_DEPLOY_KEY: ${{ secrets.CLIENT_DEPLOY_KEY }}
-                  PROTOCOL_REPO_TOKEN: ${{ secrets.PROTOCOL_REPO_TOKEN || github.token }}
-              run: |
-                  if [ -n "$CLIENT_DEPLOY_KEY" ]; then
-                      mkdir -p ~/.ssh
-                      printf '%s\n' "$PROTOCOL_DEPLOY_KEY" > ~/.ssh/protocol
-                      printf '%s\n' "$CLIENT_DEPLOY_KEY" > ~/.ssh/client
-                      chmod 600 ~/.ssh/protocol ~/.ssh/client
-                      for repo in protocol client; do
-                          printf 'Host %s.github\n  HostName github.com\n  IdentityFile ~/.ssh/%s\n  IdentitiesOnly yes\n' \
-                              "$repo" "$repo" >> ~/.ssh/config
-                      done
-                      ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
-                      git -c url."git@protocol.github:Open-Shen/protocol".insteadOf="https://github.com/Open-Shen/protocol" \
-                          -c url."git@client.github:Open-Shen/client".insteadOf="https://github.com/Open-Shen/client" \
-                          submodule update --init --recursive
-                  elif [ -n "$PROTOCOL_DEPLOY_KEY" ]; then
-                      mkdir -p ~/.ssh
-                      printf '%s\n' "$PROTOCOL_DEPLOY_KEY" > ~/.ssh/protocol
-                      chmod 600 ~/.ssh/protocol
-                      ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
-                      git -c url."git@github.com:".insteadOf="https://github.com/" \
-                          -c core.sshCommand="ssh -i ~/.ssh/protocol -o IdentitiesOnly=yes" \
-                          submodule update --init --recursive
-                  else
-                      auth=$(printf 'x-access-token:%s' "$PROTOCOL_REPO_TOKEN" | base64 -w0)
-                      git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" \
-                          submodule update --init --recursive
-                  fi
             - run: rustup toolchain install
             - run: cargo build --release --locked ${{ matrix.package }}
             # The offline edition runs this binary inside Proton's Steam Runtime 4 container.

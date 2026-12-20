@@ -17,6 +17,5 @@ GitHub configuration: issue and pull request templates and the Actions workflows
   registration override and on infra and region with their leaf overrides, with dummy values for
   the variables they require.
 - `workflows/image.yml`: Builds every target of `resources/docker-bake.hcl` and pushes the ten images to ghcr.io on `v*.*.*` tags.
-- `workflows/release.yml`: On `v*.*.*` tags, builds the all-in-one for Linux and Windows x86-64
-  and `openshen.dll`, archives each with its example config (the server's with
-  `resources/keys/`) and attaches them to the tag's GitHub release, creating it if missing.
+- `workflows/release.yml`: On `v*.*.*` tags, builds the all-in-one for Linux and Windows x86-64,
+  archives each with the example config and `resources/keys/` and attaches them to the release.
