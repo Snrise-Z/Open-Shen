@@ -1,8 +1,3 @@
-[submodule "crates/open-shen-proto"]
-	path = crates/open-shen-proto
-	url = https://github.com/Open-Shen/protocol.git
-	branch = main
-	update = checkout
 [submodule "src/open-shen-client"]
 	path = src/open-shen-client
 	url = https://github.com/Open-Shen/client.git

@@ -1,0 +1,3700 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "open_shen/options.proto";
+
+message AbilityControlBlock {
+  repeated .open_shen.proto.AbilityEmbryo ability_embryo_list = 1;
+}
+
+message AbilityEmbryo {
+  uint32 ability_id = 1;
+  fixed32 ability_name_hash = 2;
+  fixed32 ability_override_name_hash = 3;
+}
+
+message AbilityFloatValue {
+  float value = 1;
+}
+
+message AbilityString {
+  oneof type {
+    string str = 1;
+    uint32 hash = 2;
+  }
+}
+
+message ActivityDungeonAvatar {
+  uint32 avatar_id = 1;
+  bool is_trial = 2;
+  uint32 costume_id = 3;
+}
+
+message AnimatorParameterValueInfo {
+  uint32 para_type = 1;
+  oneof para_val {
+    int32 int_val = 2;
+    float float_val = 3;
+    bool bool_val = 4;
+  }
+}
+
+message AnimatorParameterValueInfoPair {
+  int32 name_id = 1;
+  .open_shen.proto.AnimatorParameterValueInfo animator_para = 2;
+}
+
+message AvatarEquipAffixInfo {
+  uint32 equip_affix_id = 1;
+  uint32 left_cd_time = 2;
+}
+
+message AvatarExcelInfo {
+  uint64 prefab_path_hash = 1;
+  uint64 prefab_path_remote_hash = 2;
+  uint64 controller_path_hash = 3;
+  uint64 controller_path_remote_hash = 4;
+  uint64 combat_config_hash = 5;
+}
+
+message AvatarExpeditionInfo {
+  .open_shen.proto.AvatarExpeditionState state = 1;
+  uint32 exp_id = 2;
+  uint32 hour_time = 3;
+  uint32 start_time = 4;
+  float shorten_ratio = 5;
+}
+
+message AvatarFetterInfo {
+  uint32 exp_number = 1;
+  uint32 exp_level = 2;
+  repeated uint32 open_id_list = 3;
+  repeated uint32 finish_id_list = 4;
+  repeated uint32 rewarded_fetter_level_list = 5;
+  repeated .open_shen.proto.FetterData fetter_list = 6;
+}
+
+message AvatarInfo {
+  uint32 avatar_id = 1;
+  uint64 guid = 2;
+  map<uint32, .open_shen.proto.PropValue> prop_map = 3;
+  uint32 life_state = 4;
+  repeated uint64 equip_guid_list = 5;
+  repeated uint32 talent_id_list = 6;
+  map<uint32, float> fight_prop_map = 7;
+  .open_shen.proto.TrialAvatarInfo trial_avatar_info = 9;
+  map<uint32, .open_shen.proto.AvatarSkillInfo> skill_map = 10;
+  uint32 skill_depot_id = 11;
+  .open_shen.proto.AvatarFetterInfo fetter_info = 12;
+  uint32 core_proud_skill_level = 13;
+  repeated uint32 inherent_proud_skill_list = 14;
+  map<uint32, uint32> skill_level_map = 15;
+  .open_shen.proto.AvatarExpeditionState expedition_state = 16;
+  map<uint32, uint32> proud_skill_extra_level_map = 17;
+  bool is_focus = 18;
+  uint32 avatar_type = 19;
+  repeated uint32 team_resonance_list = 20;
+  uint32 wearing_flycloak_id = 21;
+  repeated .open_shen.proto.AvatarEquipAffixInfo equip_affix_list = 22;
+  uint32 born_time = 23;
+  repeated uint32 pending_promote_reward_list = 24;
+  uint32 costume_id = 25;
+  .open_shen.proto.AvatarExcelInfo excel_info = 26;
+  uint32 anim_hash = 27;
+  .open_shen.proto.MirrorAvatarInfo mirror_avatar_info = 28;
+  uint32 unknown_1 = 29;
+  uint32 unknown_2 = 30;
+  uint32 trace_effect_id = 31;
+  uint32 weapon_skin_id = 32;
+  .open_shen.proto.BeyondCostumeSetInfo avatar_costume_set = 33;
+  uint32 voice_id = 34;
+  repeated uint32 special_proud_skill_list = 35;
+  repeated uint32 unlocked_skill_depot_id_list = 36;
+}
+
+message AvatarRenameAuditContent {
+  string type = 1;
+  string content = 2;
+  uint32 auto_fail_time = 3;
+}
+
+message AvatarRenameAuditData {
+  string aid = 1;
+  string entity_id = 2;
+  string lang = 3;
+  string queue_key = 4;
+  string region = 5;
+  uint32 uid = 6;
+  repeated .open_shen.proto.AvatarRenameContentAuditField audit_field_list = 7;
+  repeated .open_shen.proto.ContentAuditAuxiliaryField aux_field_list = 8;
+}
+
+message AvatarRenameContentAuditField {
+  repeated .open_shen.proto.AvatarRenameAuditContent segment_list = 1;
+  string name = 2;
+}
+
+message AvatarSkillInfo {
+  uint32 pass_cd_time = 1;
+  repeated uint32 full_cd_time_list = 2;
+  uint32 max_charge_count = 3;
+}
+
+message BeyondCostumePieceAdjustment {
+  optional uint32 adjust_key = 1;
+  optional uint32 adjust_value = 2;
+}
+
+message BeyondCostumePieceInfo {
+  optional uint32 costume_id = 1;
+  optional uint32 costume_slot_index = 2;
+}
+
+message BeyondCostumeSetDetail {
+  repeated .open_shen.proto.BeyondCostumePieceInfo piece_info = 1;
+  repeated .open_shen.proto.BeyondCostumePieceAdjustment piece_adjustment = 2;
+}
+
+message BeyondCostumeSetInfo {
+  optional uint32 costume_set_index = 1;
+  optional .open_shen.proto.BeyondCostumeSetDetail costume_set = 2;
+  optional .open_shen.proto.BeyondCostumeSetDetail makeup_set = 3;
+}
+
+message Birthday {
+  uint32 month = 1;
+  uint32 day = 2;
+}
+
+message BlockInfo {
+  uint32 block_id = 1;
+  uint32 data_version = 2;
+  bytes bin_data = 3;
+  bool is_dirty = 4;
+}
+
+message BlossomChestInfo {
+  uint32 resin = 1;
+  repeated uint32 qualify_uid_list = 2;
+  repeated uint32 remain_uid_list = 3;
+  uint32 dead_time = 4;
+  uint32 blossom_refresh_type = 5;
+  uint32 refresh_id = 6;
+}
+
+message BossChestInfo {
+  uint32 monster_config_id = 1;
+  uint32 resin = 2;
+  repeated uint32 remain_uid_list = 3;
+  repeated uint32 qualify_uid_list = 4;
+  map<uint32, .open_shen.proto.WeeklyBossResinDiscountInfo> uid_discount_map = 5;
+}
+
+message BreakoutAction {
+  enum BreakoutActionType {
+    BREAKOUT_ACTION_TYPE_NONE = 0;
+    BREAKOUT_ACTION_TYPE_LAUNCH_BALL = 1;
+    BREAKOUT_ACTION_TYPE_DESTROY_BALL = 2;
+    BREAKOUT_ACTION_TYPE_FALLING_OBJECT = 3;
+    BREAKOUT_ACTION_TYPE_MISSILE = 4;
+  }
+  .open_shen.proto.BreakoutAction.BreakoutActionType action_type = 1;
+  uint64 client_game_time = 2;
+  uint64 server_game_time = 3;
+  bool is_failed = 4;
+  uint32 pre_index = 5;
+  uint32 new_index = 6;
+  .open_shen.proto.BreakoutVector2 pos = 7;
+  .open_shen.proto.BreakoutVector2 move_dir = 8;
+  int32 speed = 9;
+  uint32 peer_id = 10;
+  uint32 element_type = 11;
+  uint32 element_reaction_buff = 12;
+  uint32 speed_increase_count = 13;
+  bool has_extra_ball = 14;
+  .open_shen.proto.BreakoutVector2 extra_ball_dir = 15;
+  uint32 extra_ball_index = 16;
+  int32 offset = 17;
+  uint64 execution_game_time = 18;
+}
+
+message BreakoutBrickInfo {
+  uint32 hp = 1;
+  uint32 element_type = 2;
+}
+
+message BreakoutElementReactionCounter {
+  uint32 element_reaction = 1;
+  uint32 count = 2;
+}
+
+message BreakoutPhysicalObject {
+  uint32 id = 1;
+  uint32 index = 2;
+  bool is_active = 3;
+  .open_shen.proto.BreakoutVector2 pos = 4;
+  .open_shen.proto.BreakoutVector2 move_dir = 5;
+  int32 speed = 6;
+  uint32 init_peer_id = 7;
+  uint32 state = 8;
+  uint32 element_type = 9;
+  uint32 element_reaction_buff = 10;
+  repeated .open_shen.proto.BreakoutPhysicalObjectModifier modifier_list = 11;
+  int32 total_rotation = 12;
+  repeated .open_shen.proto.BreakoutBrickInfo info_list = 13;
+  uint32 last_hit_peer_id = 14;
+  uint32 speed_increase_count = 15;
+  int32 offset = 16;
+}
+
+message BreakoutPhysicalObjectModifier {
+  uint32 type = 1;
+  uint32 id = 2;
+  int32 param1 = 3;
+  int32 param2 = 4;
+  int32 param3 = 5;
+  int32 param4 = 6;
+  int32 param5 = 7;
+  int32 param6 = 8;
+  bool bool1 = 9;
+  int32 duration = 10;
+  int32 end_time = 11;
+  uint32 combo = 12;
+  uint32 peer_id = 13;
+  uint32 skill_type = 14;
+  uint32 level = 15;
+  uint32 choose_player_count = 16;
+}
+
+message BreakoutSnapShot {
+  uint64 client_game_time = 1;
+  uint64 server_game_time = 2;
+  repeated .open_shen.proto.BreakoutPhysicalObject ball_list = 3;
+  repeated .open_shen.proto.BreakoutPhysicalObject physical_object_list = 4;
+  repeated .open_shen.proto.BreakoutAction action_list = 5;
+  uint32 wave_index = 6;
+  bool is_finish = 7;
+  uint32 score = 8;
+  uint32 combo = 9;
+  uint32 max_combo = 10;
+  uint32 life_count = 11;
+  uint32 wave_suite_index = 12;
+  repeated .open_shen.proto.BreakoutSpawnPoint spawn_point_list = 13;
+  uint32 remaining_boss_hp = 14;
+  repeated .open_shen.proto.BreakoutElementReactionCounter brick_element_reaction_list = 15;
+  repeated .open_shen.proto.BreakoutElementReactionCounter ball_element_reaction_list = 16;
+  repeated .open_shen.proto.BreakoutSyncConnectUidInfo uid_info_list = 17;
+  repeated .open_shen.proto.BreakoutPhysicalObject dynamic_object_list = 18;
+  repeated uint32 id_index_list = 19;
+  int32 raw_client_game_time = 20;
+}
+
+message BreakoutSpawnPoint {
+  uint32 id = 1;
+  uint32 brick_suite_id = 2;
+  repeated .open_shen.proto.BreakoutPhysicalObject spawned_brick_list = 3;
+}
+
+message BreakoutSyncConnectUidInfo {
+  uint32 uid = 1;
+  repeated uint32 skill_id_list = 2;
+  repeated uint32 skill_level_list = 3;
+}
+
+message BreakoutVector2 {
+  int32 x = 1;
+  int32 y = 2;
+}
+
+message BuildingInfo {
+  uint32 building_id = 1;
+  uint32 point_config_id = 2;
+  uint32 cost = 3;
+  uint32 refund = 5;
+  uint32 owner_uid = 6;
+  uint32 current_num = 7;
+  uint32 max_num = 8;
+}
+
+message ClientMassiveEntity {
+  uint32 entity_type = 1;
+  uint32 config_id = 2;
+  int64 obj_id = 3;
+  oneof entity_info {
+    .open_shen.proto.MassiveWaterInfo water_info = 4;
+    .open_shen.proto.MassiveGrassInfo grass_info = 5;
+    .open_shen.proto.MassiveBoxInfo box_info = 6;
+  }
+}
+
+message CoinCollectOperatorInfo {
+  uint32 level_id = 1;
+}
+
+message ContentAuditAuxiliaryField {
+  string name = 1;
+  string value = 2;
+}
+
+message ContentAuditData {
+  string type = 1;
+  string content = 2;
+  uint32 auto_pass_time = 3;
+}
+
+message ContentAuditField {
+  repeated .open_shen.proto.ContentAuditData segment_list = 1;
+  string name = 2;
+}
+
+message ContentAuditInfo {
+  bool is_open = 1;
+  string content = 2;
+  uint32 submit_count = 3;
+  .open_shen.proto.AuditState audit_state = 4;
+  uint32 submit_limit = 5;
+}
+
+message CreateEntityInfo {
+  oneof entity {
+    uint32 monster_id = 1;
+    uint32 npc_id = 2;
+    uint32 gadget_id = 3;
+    uint32 item_id = 4;
+  }
+  uint32 level = 5;
+  .open_shen.proto.Vector pos = 6;
+  .open_shen.proto.Vector rot = 7;
+  uint32 scene_id = 10;
+  uint32 room_id = 11;
+  uint32 client_unique_id = 12;
+  oneof entity_create_info {
+    .open_shen.proto.CreateGadgetInfo gadget = 13;
+  }
+}
+
+message CreateGadgetInfo {
+  message Chest {
+    uint32 chest_drop_id = 1;
+    bool is_show_cutscene = 2;
+  }
+  .open_shen.proto.GadgetBornType born_type = 1;
+  .open_shen.proto.CreateGadgetInfo.Chest chest = 2;
+}
+
+message CustomCommonNodeInfo {
+  int32 parent_index = 1;
+  uint32 config_id = 2;
+  string slot_identifier = 3;
+}
+
+message CustomDungeonAbstractMuipData {
+  uint32 first_publish_time = 1;
+  uint32 last_publish_time = 2;
+  map<uint32, uint32> brick_statistics_map = 3;
+}
+
+message CustomDungeonBatchBriefMuipData {
+  repeated .open_shen.proto.CustomDungeonBriefMuipData brief_list = 1;
+}
+
+message CustomDungeonBattleRecordMuipData {
+  uint64 dungeon_guid = 1;
+  uint32 min_cost_time = 2;
+}
+
+message CustomDungeonBriefMuipData {
+  uint64 dungeon_guid = 1;
+  uint32 dungeon_id = 2;
+  string creator_nickname = 3;
+  repeated uint32 tag_list = 4;
+  .open_shen.proto.CustomDungeonSettingMuipData setting = 5;
+  .open_shen.proto.CustomDungeonAbstractMuipData abstract = 6;
+  .open_shen.proto.CustomDungeonSocialMuipData social = 7;
+}
+
+message CustomDungeonSettingMuipData {
+  bool is_arrive_finish = 1;
+  uint32 coin_limit = 2;
+  uint32 time_limit = 3;
+  bool is_forbid_skill = 4;
+  uint32 life_num = 5;
+}
+
+message CustomDungeonSocialMuipData {
+  uint32 play_num = 1;
+  uint32 like_num = 2;
+  uint32 store_num = 3;
+  uint32 win_num = 4;
+}
+
+message CustomGadgetTreeInfo {
+  repeated .open_shen.proto.CustomCommonNodeInfo node_list = 1;
+}
+
+message DeshretObeliskGadgetInfo {
+  repeated uint32 argument_list = 1;
+}
+
+message EchoShellInfo {
+  uint32 shell_id = 1;
+}
+
+message EntityClientData {
+  uint32 wind_change_scene_time = 1;
+  float windmill_sync_angle = 2;
+  int32 wind_change_target_level = 3;
+}
+
+message EntityClientExtraInfo {
+  .open_shen.proto.Vector skill_anchor_position = 1;
+}
+
+message EntityEnvironmentInfo {
+  uint32 json_climate_type = 1;
+  uint32 climate_area_id = 2;
+}
+
+message EntityRendererChangedInfo {
+  map<string, uint32> changed_renderers = 1;
+  uint32 visibility_count = 2;
+  bool is_cached = 3;
+}
+
+message Equip {
+  oneof detail {
+    .open_shen.proto.Reliquary reliquary = 1;
+    .open_shen.proto.Weapon weapon = 2;
+  }
+  bool is_locked = 3;
+}
+
+message EquipParam {
+  uint32 item_id = 1;
+  uint32 item_num = 2;
+  uint32 item_level = 3;
+  uint32 promote_level = 4;
+}
+
+message EquipParamList {
+  repeated .open_shen.proto.EquipParam item_list = 1;
+}
+
+message ExhibitionDisplayInfo {
+  uint32 id = 1;
+  uint32 param = 2;
+  uint32 detail_param = 3;
+}
+
+message FeatureBlockInfo {
+  uint32 feature_type = 1;
+  uint32 end_time = 2;
+}
+
+message FetterData {
+  uint32 fetter_id = 1;
+  uint32 fetter_state = 2;
+  repeated uint32 cond_index_list = 3;
+}
+
+message FightPropPair {
+  uint32 prop_type = 1;
+  float prop_value = 2;
+}
+
+message FishPoolInfo {
+  uint32 pool_id = 1;
+  repeated uint32 fish_area_list = 2;
+  uint32 today_fish_num = 3;
+}
+
+message FishtankFishInfo {
+  float fish_distance_from_water = 1;
+  float fish_scale = 2;
+  float initial_rotation_y = 3;
+}
+
+message ForceUpdateInfo {
+  string force_update_url = 1;
+}
+
+message FoundationInfo {
+  .open_shen.proto.FoundationStatus status = 1;
+  repeated uint32 uid_list = 2;
+  uint32 current_building_id = 3;
+  uint32 locked_by_uid = 4;
+}
+
+message Furniture {
+  uint32 count = 1;
+}
+
+message GCGChallengeData {
+  uint32 challenge_id = 1;
+  uint32 challenge_type = 2;
+  repeated uint32 param_list = 3;
+  uint32 progress = 4;
+}
+
+message GCGDuelExtra {
+  repeated uint32 card_id_list = 1;
+  uint32 field_id = 2;
+  uint32 card_back_id = 3;
+  map<uint32, uint32> card_face_map = 4;
+  repeated .open_shen.proto.GCGChallengeData challenge_list = 5;
+  uint32 score = 6;
+  bool is_match_ai = 7;
+  uint32 ai_deck_id = 8;
+  bool is_internal = 9;
+  repeated uint32 forbid_finish_challenge_list = 10;
+  uint32 level = 11;
+  uint32 client_version = 12;
+}
+
+message GadgetCrucibleInfo {
+  uint32 mp_play_id = 1;
+  uint32 prepare_end_time = 2;
+}
+
+message GadgetGeneralRewardInfo {
+  uint32 resin = 1;
+  uint32 dead_time = 2;
+  repeated uint32 remain_uid_list = 3;
+  repeated uint32 qualify_uid_list = 4;
+  .open_shen.proto.ItemParam item_param = 5;
+}
+
+message GadgetPlayInfo {
+  uint32 play_type = 1;
+  uint32 duration = 2;
+  repeated uint32 progress_stage_list = 3;
+  uint32 start_cd = 4;
+  uint32 start_time = 5;
+  uint32 progress = 6;
+  oneof play_info {
+    .open_shen.proto.GadgetCrucibleInfo crucible_info = 21;
+  }
+}
+
+message GatherGadgetInfo {
+  uint32 item_id = 1;
+  bool is_forbid_guest = 2;
+}
+
+message HashedString {
+  uint32 hash = 1;
+}
+
+message HomeBlockArrangementMuipData {
+  uint32 block_id = 1;
+  repeated .open_shen.proto.HomeFurnitureArrangementMuipData furniture_data_list = 2;
+}
+
+message HomeBlueprintBatchBriefMuipData {
+  repeated .open_shen.proto.HomeBlueprintBriefMuipData brief_list = 1;
+  repeated string not_exist_share_code_list = 2;
+}
+
+message HomeBlueprintBriefMuipData {
+  string share_code = 1;
+  uint32 owner_uid = 2;
+  uint32 module_id = 3;
+  uint32 scene_id = 4;
+  uint32 block_id = 5;
+  bool is_allow_copy = 6;
+  uint32 create_time = 7;
+}
+
+message HomeFurnitureArrangementMuipData {
+  uint32 furniture_id = 1;
+  .open_shen.proto.Vector spawn_pos = 2;
+  .open_shen.proto.Vector spawn_rot = 3;
+}
+
+message HomeMarkPointFurnitureData {
+  uint32 guid = 1;
+  uint32 furniture_id = 2;
+  uint32 furniture_type = 3;
+  .open_shen.proto.Vector pos = 4;
+  oneof extra {
+    .open_shen.proto.HomeMarkPointNPCData npc_data = 6;
+    .open_shen.proto.HomeMarkPointSuiteData suite_data = 7;
+  }
+}
+
+message HomeMarkPointNPCData {
+  uint32 avatar_id = 1;
+  uint32 costume_id = 2;
+}
+
+message HomeMarkPointSuiteData {
+  uint32 suite_id = 1;
+}
+
+message HomeSceneArrangementMuipData {
+  uint32 module_id = 1;
+  uint32 scene_id = 2;
+  bool is_room = 3;
+  repeated .open_shen.proto.HomeBlockArrangementMuipData block_data_list = 4;
+}
+
+message Item {
+  uint32 item_id = 1;
+  uint64 guid = 2;
+  oneof detail {
+    .open_shen.proto.Material material = 5;
+    .open_shen.proto.Equip equip = 6;
+    .open_shen.proto.Furniture furniture = 7;
+  }
+}
+
+message ItemParam {
+  uint32 item_id = 1;
+  uint32 count = 2;
+}
+
+message JourneyGearGadgetInfo {
+  uint32 level_id = 1;
+}
+
+message MailData {
+  uint32 mail_id = 1;
+  .open_shen.proto.MailTextContent mail_text_content = 4;
+  repeated .open_shen.proto.MailItem item_list = 7;
+  uint32 send_time = 8;
+  uint32 expire_time = 9;
+  uint32 importance = 10;
+  bool is_read = 11;
+  bool is_attachment_got = 12;
+  uint32 config_id = 13;
+  repeated string argument_list = 14;
+  .open_shen.proto.MailCollectState collect_state = 15;
+}
+
+message MailItem {
+  .open_shen.proto.EquipParam equip_param = 1;
+  .open_shen.proto.MaterialDeleteInfo delete_info = 2;
+}
+
+message MailTextContent {
+  string title = 1;
+  string content = 2;
+  string sender = 3;
+}
+
+message MapAreaInfo {
+  uint32 map_area_id = 1;
+  bool is_open = 2;
+}
+
+message MapMarkPoint {
+  uint32 scene_id = 1;
+  string name = 2;
+  .open_shen.proto.Vector pos = 3;
+  .open_shen.proto.MapMarkPointType point_type = 4;
+  uint32 monster_id = 5;
+  .open_shen.proto.MapMarkFromType from_type = 6;
+  uint32 quest_id = 7;
+  uint32 map_layer_id = 8;
+}
+
+message MapMarkTipsInfo {
+  .open_shen.proto.MapMarkTipsType tips_type = 1;
+  repeated uint32 point_id_list = 2;
+}
+
+message MassiveBoxInfo {
+  int32 id = 1;
+  uint32 config_id = 2;
+  .open_shen.proto.Vector center = 3;
+  .open_shen.proto.Vector extents = 4;
+  .open_shen.proto.Vector up = 5;
+  .open_shen.proto.Vector forward = 6;
+  .open_shen.proto.Vector right = 7;
+}
+
+message MassiveEntityState {
+  uint32 entity_type = 1;
+  int64 obj_id = 2;
+  uint32 element_state = 3;
+}
+
+message MassiveGrassInfo {
+  uint32 id = 1;
+  .open_shen.proto.Vector center = 2;
+  .open_shen.proto.Vector size = 3;
+}
+
+message MassivePropParam {
+  int32 type = 1;
+  repeated uint32 reaction_info_list = 2;
+  repeated float param_list = 3;
+  uint32 sync_flag = 4;
+}
+
+message MassivePropSyncInfo {
+  int64 id = 1;
+  repeated .open_shen.proto.MassivePropParam prop_list = 2;
+}
+
+message MassiveWaterInfo {
+  int64 id = 1;
+}
+
+message Material {
+  uint32 count = 1;
+  .open_shen.proto.MaterialDeleteInfo delete_info = 2;
+}
+
+message MaterialDeleteInfo {
+  message CountDownDelete {
+    map<uint32, uint32> delete_time_num_map = 1;
+    uint32 config_count_down_time = 2;
+  }
+  message DateTimeDelete {
+    uint32 delete_time = 1;
+  }
+  message DelayWeekCountDownDelete {
+    map<uint32, uint32> delete_time_num_map = 1;
+    uint32 config_delay_week = 2;
+    uint32 config_count_down_time = 3;
+  }
+  bool has_delete_config = 1;
+  oneof delete_info {
+    .open_shen.proto.MaterialDeleteInfo.CountDownDelete count_down_delete = 2;
+    .open_shen.proto.MaterialDeleteInfo.DateTimeDelete date_delete = 3;
+    .open_shen.proto.MaterialDeleteInfo.DelayWeekCountDownDelete delay_week_count_down_delete = 4;
+  }
+}
+
+message MathQuaternion {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  float w = 4;
+}
+
+message MirrorAvatarInfo {
+  uint32 copy_from_avatar_type = 1;
+  uint64 unknown_1 = 2;
+}
+
+message MixinRecoverDrawPlayInfo {
+  repeated uint32 unknown_1 = 1;
+  repeated uint32 unknown_2 = 2;
+}
+
+message ModifierDurability {
+  float reduce_ratio = 1;
+  float remaining_durability = 2;
+}
+
+message MonsterRoute {
+  repeated .open_shen.proto.RoutePoint route_points = 1;
+  uint32 speed_level = 2;
+  uint32 route_type = 3;
+  float arrive_range = 4;
+}
+
+message MotionInfo {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+  .open_shen.proto.Vector speed = 3;
+  .open_shen.proto.MotionState state = 4;
+  repeated .open_shen.proto.Vector params = 5;
+  .open_shen.proto.Vector ref_pos = 6;
+  uint32 ref_id = 7;
+  uint32 scene_time = 8;
+  uint64 interval_velocity = 9;
+}
+
+message MpPlayRewardInfo {
+  uint32 resin = 1;
+  repeated uint32 remain_uid_list = 2;
+  repeated uint32 qualify_uid_list = 3;
+}
+
+message NicknameSignatureAuditData {
+  string aid = 1;
+  string entity_id = 2;
+  string lang = 3;
+  string queue_key = 4;
+  string region = 5;
+  uint32 uid = 6;
+  repeated .open_shen.proto.ContentAuditField audit_field_list = 7;
+  repeated .open_shen.proto.ContentAuditAuxiliaryField aux_field_list = 8;
+}
+
+message NightCrowGadgetInfo {
+  repeated uint32 argument_list = 1;
+}
+
+message NpcPositionInfo {
+  uint32 npc_id = 1;
+  .open_shen.proto.Vector pos = 2;
+}
+
+message OfferingInfo {
+  uint32 offering_id = 1;
+}
+
+message OnlinePlayerInfo {
+  uint32 uid = 1;
+  string nickname = 2;
+  uint32 player_level = 3;
+  uint32 avatar_id = 4;
+  .open_shen.proto.MpSettingType mp_setting_type = 5;
+  uint32 cur_player_num_in_world = 6;
+  uint32 world_level = 7;
+  string online_id = 8;
+  uint32 name_card_id = 9;
+  repeated uint32 blacklist_uid_list = 10;
+  string signature = 11;
+  .open_shen.proto.ProfilePicture profile_picture = 12;
+  string psn_id = 13;
+}
+
+message ParamList {
+  repeated uint32 param_list = 1;
+}
+
+message PlaceInfo {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+}
+
+message PlatformInfo {
+  uint32 route_id = 1;
+  int32 start_index = 2;
+  uint32 start_route_time = 3;
+  uint32 start_scene_time = 4;
+  .open_shen.proto.Vector start_pos = 7;
+  bool is_started = 8;
+  .open_shen.proto.MathQuaternion start_rot = 9;
+  uint32 stop_scene_time = 10;
+  .open_shen.proto.Vector pos_offset = 11;
+  .open_shen.proto.MathQuaternion rot_offset = 12;
+  .open_shen.proto.MovingPlatformType moving_platform_type = 13;
+  bool is_active = 14;
+  .open_shen.proto.Route route = 15;
+  uint32 point_id = 16;
+}
+
+message PlayProduct {
+  string product_id = 1;
+  string price_tier = 2;
+  uint32 schedule_id = 3;
+}
+
+message PlayerCustomDungeonMuipData {
+  uint32 uid = 1;
+  repeated uint64 publish_dungeon_list = 2;
+  repeated uint64 store_dungeon_list = 3;
+  repeated .open_shen.proto.CustomDungeonBattleRecordMuipData battle_record_list = 4;
+}
+
+message PlayerUidExtInfo {
+  uint32 reg_platform = 1;
+}
+
+message ProfilePicture {
+  uint32 avatar_id = 1;
+  uint32 costume_id = 2;
+  uint32 picture_id = 3;
+  uint32 frame_id = 4;
+}
+
+message PropPair {
+  uint32 type = 1;
+  .open_shen.proto.PropValue prop_value = 2;
+}
+
+message PropValue {
+  uint32 type = 1;
+  oneof value {
+    int64 ival = 2;
+    float fval = 3;
+  }
+  int64 val = 4;
+}
+
+message QueryIpRegionData {
+  string ip = 1;
+}
+
+message QueryRegionListHttpRsp {
+  int32 retcode = 1;
+  repeated .open_shen.proto.RegionSimpleInfo region_list = 2;
+  bytes client_secret_key = 5;
+  bytes client_custom_config_encrypted = 6;
+  bool enable_login_pc = 7;
+}
+
+message RedPointData {
+  uint32 red_point_type = 1;
+  bool is_show = 2;
+  uint32 content_id = 3;
+}
+
+message RegionSimpleInfo {
+  string name = 1;
+  string title = 2;
+  string type = 3;
+  string dispatch_url = 4;
+}
+
+message Reliquary {
+  uint32 level = 1;
+  uint32 exp = 2;
+  uint32 promote_level = 3;
+  uint32 main_prop_id = 4;
+  repeated uint32 append_prop_id_list = 5;
+}
+
+message RenameCooldownInfo {
+  uint32 unknown_1 = 1;
+  fixed32 cd_time = 2;
+}
+
+message ResVersionConfig {
+  uint32 version = 1;
+  bool relogin = 2;
+  string md5 = 3;
+  string release_total_size = 4;
+  string version_suffix = 5;
+  string branch = 6;
+  string next_script_version = 7;
+}
+
+message Reward {
+  uint32 reward_id = 1;
+  repeated .open_shen.proto.ItemParam item_list = 2;
+}
+
+message RoguelikeGadgetInfo {
+  uint32 cell_config_id = 1;
+  uint32 cell_type = 2;
+  uint32 cell_state = 3;
+  uint32 cell_id = 4;
+}
+
+message Route {
+  repeated .open_shen.proto.RoutePoint route_points = 1;
+  uint32 route_type = 2;
+}
+
+message RoutePoint {
+  .open_shen.proto.Vector position = 1;
+  float arrive_range = 2;
+  bool has_reach_event = 3;
+  oneof move_params {
+    float velocity = 11;
+    float time = 12;
+  }
+  oneof rotate_params {
+    .open_shen.proto.Vector rotation = 21;
+    .open_shen.proto.MathQuaternion rotation_speed = 22;
+    .open_shen.proto.MathQuaternion axis_speed = 23;
+  }
+}
+
+message SceneNpcInfo {
+  uint32 npc_id = 1;
+  uint32 room_id = 2;
+  uint32 parent_quest_id = 3;
+  uint32 block_id = 4;
+}
+
+message SceneReliquaryInfo {
+  uint32 item_id = 1;
+  uint64 guid = 2;
+  uint32 level = 3;
+  uint32 promote_level = 4;
+}
+
+message ServerBuff {
+  uint32 server_buff_uid = 1;
+  uint32 server_buff_id = 2;
+  uint32 server_buff_type = 3;
+  uint32 instanced_modifier_id = 4;
+  bool is_modifier_added = 5;
+}
+
+message ServerMassiveEntity {
+  uint32 entity_type = 1;
+  uint32 config_id = 2;
+  uint32 runtime_id = 3;
+  uint32 authority_peer_id = 4;
+  int64 obj_id = 5;
+  oneof entity_info {
+    .open_shen.proto.MassiveWaterInfo water_info = 6;
+    .open_shen.proto.MassiveGrassInfo grass_info = 7;
+    .open_shen.proto.MassiveBoxInfo box_info = 8;
+  }
+}
+
+message ShapeBox {
+  .open_shen.proto.Vector center = 1;
+  .open_shen.proto.Vector axis0 = 2;
+  .open_shen.proto.Vector axis1 = 3;
+  .open_shen.proto.Vector axis2 = 4;
+  .open_shen.proto.Vector extents = 5;
+}
+
+message ShapeSphere {
+  .open_shen.proto.Vector center = 1;
+  float radius = 2;
+}
+
+message ShopCardProduct {
+  message ResinCard {
+    repeated .open_shen.proto.ItemParam base_item_list = 1;
+    repeated .open_shen.proto.ItemParam per_day_item_list = 2;
+  }
+  string product_id = 1;
+  string price_tier = 2;
+  uint32 mcoin_base = 3;
+  uint32 hcoin_per_day = 4;
+  uint32 days = 5;
+  uint32 remain_reward_days = 6;
+  uint32 card_product_type = 7;
+  oneof kind {
+    .open_shen.proto.ShopCardProduct.ResinCard resin_card = 101;
+  }
+}
+
+message ShopConcertProduct {
+  string product_id = 1;
+  string price_tier = 2;
+  uint32 obtain_count = 3;
+  uint32 obtain_limit = 4;
+  uint32 begin_time = 5;
+  uint32 end_time = 6;
+  uint32 buy_times = 7;
+}
+
+message ShopMcoinProduct {
+  string product_id = 1;
+  string price_tier = 2;
+  uint32 mcoin_base = 3;
+  uint32 mcoin_non_first = 4;
+  uint32 mcoin_first = 5;
+  uint32 bought_num = 6;
+  bool is_audit = 7;
+}
+
+message ShowAvatarInfo {
+  uint32 avatar_id = 1;
+  map<uint32, .open_shen.proto.PropValue> prop_map = 2;
+  repeated uint32 talent_id_list = 3;
+  map<uint32, float> fight_prop_map = 4;
+  uint32 skill_depot_id = 5;
+  uint32 core_proud_skill_level = 6;
+  repeated uint32 inherent_proud_skill_list = 7;
+  map<uint32, uint32> skill_level_map = 8;
+  map<uint32, uint32> proud_skill_extra_level_map = 9;
+  repeated .open_shen.proto.ShowEquip equip_list = 10;
+  .open_shen.proto.AvatarFetterInfo fetter_info = 11;
+  uint32 costume_id = 12;
+  .open_shen.proto.AvatarExcelInfo excel_info = 13;
+}
+
+message ShowEquip {
+  uint32 item_id = 1;
+  oneof detail {
+    .open_shen.proto.Reliquary reliquary = 2;
+    .open_shen.proto.Weapon weapon = 3;
+  }
+}
+
+message StatueGadgetInfo {
+  repeated uint32 opened_statue_uid_list = 1;
+}
+
+message StopServerInfo {
+  uint32 stop_begin_time = 1;
+  uint32 stop_end_time = 2;
+  string url = 3;
+  string content_msg = 4;
+}
+
+message TrialAvatarGrantRecord {
+  uint32 grant_reason = 1;
+  uint32 from_parent_quest_id = 2;
+}
+
+message TrialAvatarInfo {
+  uint32 trial_avatar_id = 1;
+  repeated .open_shen.proto.Item trial_equip_list = 2;
+  .open_shen.proto.TrialAvatarGrantRecord grant_record = 3;
+}
+
+message TrifleGadget {
+  .open_shen.proto.Item item = 1;
+  uint32 unknown_1 = 2;
+}
+
+message UgcDungeonStarredRoomData {
+  uint64 dungeon_guid = 1;
+  uint32 room_id = 2;
+}
+
+message UgcSpecialGadgetInfo {
+  uint32 group_id = 1;
+  uint32 guid = 2;
+  uint32 ugc_gadget_config_id = 3;
+}
+
+message UgcTowerLevelUpGadgetInfo {
+  uint32 tower_level = 1;
+}
+
+message Uint32Pair {
+  uint32 key = 1;
+  uint32 value = 2;
+}
+
+message UnknownMessage {
+}
+
+message UnknownType {
+}
+
+message Vector {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}
+
+message Vector3Int {
+  int32 x = 1;
+  int32 y = 2;
+  int32 z = 3;
+}
+
+message VectorPlane {
+  float x = 1;
+  float y = 2;
+}
+
+message VehicleInfo {
+  repeated .open_shen.proto.VehicleMember member_list = 1;
+  uint32 owner_uid = 2;
+  float cur_stamina = 3;
+  float cur_phlogiston = 5;
+}
+
+message VehicleMember {
+  uint32 uid = 1;
+  uint64 avatar_guid = 2;
+  uint32 pos = 3;
+}
+
+message Weapon {
+  uint32 level = 1;
+  uint32 exp = 2;
+  uint32 promote_level = 3;
+  map<uint32, uint32> affix_map = 4;
+}
+
+message WeatherInfo {
+  uint32 weather_area_id = 1;
+}
+
+message WeeklyBossResinDiscountInfo {
+  uint32 discount_num = 1;
+  uint32 discount_num_limit = 2;
+  uint32 resin_cost = 3;
+  uint32 original_resin_cost = 4;
+}
+
+message WorktopInfo {
+  repeated uint32 option_list = 1;
+  bool is_guest_can_operate = 2;
+}
+
+enum AbilityInvokeArgument {
+  ABILITY_NONE = 0;
+  ABILITY_META_MODIFIER_CHANGE = 1 [(open_shen.payload) = "AbilityMetaModifierChange"];
+  ABILITY_META_COMMAND_MODIFIER_CHANGE_REQUEST = 2;
+  ABILITY_META_SPECIAL_FLOAT_ARGUMENT = 3 [(open_shen.payload) = "AbilityMetaSpecialFloatArgument"];
+  ABILITY_META_OVERRIDE_PARAM = 4 [(open_shen.payload) = "AbilityScalarValueEntry"];
+  ABILITY_META_CLEAR_OVERRIDE_PARAM = 5 [(open_shen.payload) = "AbilityString"];
+  ABILITY_META_REINIT_OVERRIDEMAP = 6 [(open_shen.payload) = "AbilityMetaReInitOverrideMap"];
+  ABILITY_META_GLOBAL_FLOAT_VALUE = 7 [(open_shen.payload) = "AbilityScalarValueEntry"];
+  ABILITY_META_CLEAR_GLOBAL_FLOAT_VALUE = 8 [(open_shen.payload) = "AbilityString"];
+  ABILITY_META_ABILITY_ELEMENT_STRENGTH = 9 [(open_shen.payload) = "AbilityFloatValue"];
+  ABILITY_META_ADD_OR_GET_ABILITY_AND_TRIGGER = 10;
+  ABILITY_META_SET_KILLED_STATE = 11 [(open_shen.payload) = "AbilityMetaSetKilledState"];
+  ABILITY_META_SET_ABILITY_TRIGGER = 12;
+  ABILITY_META_ADD_NEW_ABILITY = 13 [(open_shen.payload) = "AbilityMetaAddAbility"];
+  ABILITY_META_REMOVE_ABILITY = 14;
+  ABILITY_META_SET_MODIFIER_APPLY_ENTITY = 15 [(open_shen.payload) = "AbilityMetaSetModifierApplyEntityId"];
+  ABILITY_META_MODIFIER_DURABILITY_CHANGE = 16 [(open_shen.payload) = "AbilityMetaModifierDurabilityChange"];
+  ABILITY_META_ELEMENT_REACTION_VISUAL = 17;
+  ABILITY_META_SET_POSE_PARAMETER = 18 [(open_shen.payload) = "AbilityMetaSetPoseParameter"];
+  ABILITY_META_UPDATE_BASE_REACTION_DAMAGE = 19 [(open_shen.payload) = "AbilityMetaUpdateBaseReactionDamage"];
+  ABILITY_META_TRIGGER_ELEMENT_REACTION = 20 [(open_shen.payload) = "AbilityMetaTriggerElementReaction"];
+  ABILITY_META_LOSE_HP = 21 [(open_shen.payload) = "AbilityMetaLoseHp"];
+  ABILITY_META_DURABILITY_IS_ZERO = 22 [(open_shen.payload) = "AbilityMetaDurabilityIsZero"];
+  ABILITY_INVOKE_ARGUMENT_ABILITY_META_ADD_SPECIAL_ENERGY_VALUE = 25 [(open_shen.payload) = "AbilityMetaAddSpecialEnergyValue"];
+  ABILITY_ACTION_TRIGGER_ABILITY = 50;
+  ABILITY_ACTION_SET_CRASH_DAMAGE = 51 [(open_shen.payload) = "AbilityActionSetCrashDamage"];
+  ABILITY_ACTION_EFFECT = 52;
+  ABILITY_ACTION_SUMMON = 53 [(open_shen.payload) = "AbilityActionSummon"];
+  ABILITY_ACTION_BLINK = 54;
+  ABILITY_ACTION_CREATE_GADGET = 55 [(open_shen.payload) = "AbilityActionCreateGadget"];
+  ABILITY_ACTION_APPLY_LEVEL_MODIFIER = 56;
+  ABILITY_ACTION_GENERATE_ELEM_BALL = 57 [(open_shen.payload) = "AbilityActionGenerateElemBall"];
+  ABILITY_ACTION_SET_RANDOM_OVERRIDE_MAP_VALUE = 58 [(open_shen.payload) = "AbilityActionSetRandomOverrideMapValue"];
+  ABILITY_ACTION_SERVER_MONSTER_LOG = 59 [(open_shen.payload) = "AbilityActionServerMonsterLog"];
+  ABILITY_ACTION_CREATE_TILE = 60;
+  ABILITY_ACTION_DESTROY_TILE = 61;
+  ABILITY_ACTION_FIRE_AFTER_IMAGE = 62;
+  ABILITY_ACTION_DEDUCT_STAMINA = 63 [(open_shen.payload) = "AbilityActionDeductStamina"];
+  ABILITY_ACTION_HIT_EFFECT = 64;
+  ABILITY_ACTION_SET_BULLET_TRACK_TARGET = 65;
+  ABILITY_ACTION_FIREWORK_EFFECT = 66;
+  ABILITY_INVOKE_ARGUMENT_ABILITY_ACTION_CALL_PLAYER_SNEZHNAYA_TRAIN = 78 [(open_shen.payload) = "AbilityActionCallPlayerSnezhnayaTrain"];
+  ABILITY_MIXIN_AVATAR_STEER_BY_CAMERA = 100 [(open_shen.payload) = "AbilityMixinAvatarSteerByCamera"];
+  ABILITY_MIXIN_MONSTER_DEFEND = 101;
+  ABILITY_MIXIN_WIND_ZONE = 102;
+  ABILITY_MIXIN_COST_STAMINA = 103 [(open_shen.payload) = "AbilityMixinCostStamina"];
+  ABILITY_MIXIN_ELITE_SHIELD = 104;
+  ABILITY_MIXIN_ELEMENT_SHIELD = 105 [(open_shen.payload) = "AbilityMixinElementShield"];
+  ABILITY_MIXIN_GLOBAL_SHIELD = 106 [(open_shen.payload) = "AbilityMixinGlobalShield"];
+  ABILITY_MIXIN_SHIELD_BAR = 107 [(open_shen.payload) = "AbilityMixinShieldBar"];
+  ABILITY_MIXIN_WIND_SEED_SPAWNER = 108 [(open_shen.payload) = "AbilityMixinWindSeedSpawner"];
+  ABILITY_MIXIN_DO_ACTION_BY_ELEMENT_REACTION = 109;
+  ABILITY_MIXIN_FIELD_ENTITY_COUNT_CHANGE = 110 [(open_shen.payload) = "AbilityMixinFieldEntityCountChange"];
+  ABILITY_MIXIN_SCENE_PROP_SYNC = 111 [(open_shen.payload) = "AbilityMixinScenePropSync"];
+  ABILITY_MIXIN_WIDGET_MP_SUPPORT = 112;
+  ABILITY_MIXIN_DO_ACTION_BY_SELF_MODIFIER_ELEMENT_DURABILITY_RATIO = 113 [(open_shen.payload) = "AbilityMixinDoActionBySelfModifierElementDurabilityRatio"];
+  ABILITY_MIXIN_FIREWORKS_LAUNCHER = 114 [(open_shen.payload) = "AbilityMixinFireworksLauncher"];
+  ABILITY_MIXIN_ATTACK_RESULT_CREATE_COUNT = 115 [(open_shen.payload) = "AttackResultCreateCount"];
+  ABILITY_MIXIN_UGC_TIME_CONTROL = 116;
+  ABILITY_MIXIN_AVATAR_COMBAT = 117 [(open_shen.payload) = "AbilityMixinAvatarCombat"];
+  ABILITY_MIXIN_DEATH_ZONE_REGIONAL_PLAY_MIXIN = 118;
+  ABILITY_MIXIN_UI_INTERACT = 119;
+  ABILITY_MIXIN_SHOOT_FROM_CAMERA = 120;
+  ABILITY_MIXIN_ERASE_BRICK_ACTIVITY = 121 [(open_shen.payload) = "AbilityMixinEraseBrickActivity"];
+  ABILITY_MIXIN_BREAKOUT = 122 [(open_shen.payload) = "AbilityMixinBreakout"];
+  ABILITY_MIXIN_DAMAGE_LOAN = 123;
+  ABILITY_MIXIN_BROADCAST_GV = 124;
+  ABILITY_MIXIN_RECEIVE_GV = 125;
+  ABILITY_MIXIN_ENERGY_CRYSTAL_TARGET = 127;
+  ABILITY_INVOKE_ARGUMENT_ABILITY_MIXIN_CHANGE_PHLOGISTON = 135 [(open_shen.payload) = "AbilityMixinChangePhlogiston"];
+  ABILITY_INVOKE_ARGUMENT_ABILITY_MIXIN_HUMAN_DRAGON_COLLAB_PICK_PHLOGISTON_BALL = 136 [(open_shen.payload) = "AbilityMixinHumanDragonCollabPickPhlogistonBall"];
+}
+
+enum AbilityScalarType {
+  ABILITY_SCALAR_TYPE_UNKNOWN = 0;
+  ABILITY_SCALAR_TYPE_FLOAT = 1;
+  ABILITY_SCALAR_TYPE_INT = 2;
+  ABILITY_SCALAR_TYPE_BOOL = 3;
+  ABILITY_SCALAR_TYPE_TRIGGER = 4;
+  ABILITY_SCALAR_TYPE_STRING = 5;
+  ABILITY_SCALAR_TYPE_UINT = 6;
+}
+
+enum AccountType {
+  ACCOUNT_MIHOYO_GUEST = 0;
+  ACCOUNT_MIHOYO = 1;
+  ACCOUNT_XIAOMI = 11;
+  ACCOUNT_COOLPAD = 12;
+  ACCOUNT_YYB = 13;
+  ACCOUNT_BILI = 14;
+  ACCOUNT_HUAWEI = 15;
+  ACCOUNT_MEIZU = 16;
+  ACCOUNT_360 = 17;
+  ACCOUNT_OPPO = 18;
+  ACCOUNT_VIVO = 19;
+  ACCOUNT_UC = 20;
+  ACCOUNT_WANDOJIA = 21;
+  ACCOUNT_LENOVO = 22;
+  ACCOUNT_JINLI = 23;
+  ACCOUNT_BAIDU = 25;
+  ACCOUNT_DANGLE = 26;
+}
+
+enum ActionReasonType {
+  ACTION_REASON_TYPE_NONE = 0;
+  ACTION_REASON_TYPE_QUEST_ITEM = 1;
+  ACTION_REASON_TYPE_QUEST_REWARD = 2;
+  ACTION_REASON_TYPE_TRIFLE = 3;
+  ACTION_REASON_TYPE_SHOP = 4;
+  ACTION_REASON_TYPE_PLAYER_UPGRADE_REWARD = 5;
+  ACTION_REASON_TYPE_ADD_AVATAR = 6;
+  ACTION_REASON_TYPE_GADGET_ENV_ANIMAL = 7;
+  ACTION_REASON_TYPE_MONSTER_ENV_ANIMAL = 8;
+  ACTION_REASON_TYPE_COMPOUND = 9;
+  ACTION_REASON_TYPE_COOK = 10;
+  ACTION_REASON_TYPE_GATHER = 11;
+  ACTION_REASON_TYPE_MAIL_ATTACHMENT = 12;
+  ACTION_REASON_TYPE_CITY_LEVELUP_RETURN = 15;
+  ACTION_REASON_TYPE_CITY_LEVELUP_REWARD = 17;
+  ACTION_REASON_TYPE_AREA_EXPLORE_REWARD = 18;
+  ACTION_REASON_TYPE_UNLOCK_POINT_REWARD = 19;
+  ACTION_REASON_TYPE_DUNGEON_FIRST_PASS = 20;
+  ACTION_REASON_TYPE_DUNGEON_PASS = 21;
+  ACTION_REASON_TYPE_CHANGE_ELEM_TYPE = 23;
+  ACTION_REASON_TYPE_FETTER_OPEN = 25;
+  ACTION_REASON_TYPE_DAILY_TASK_SCORE = 26;
+  ACTION_REASON_TYPE_DAILY_TASK_HOST = 27;
+  ACTION_REASON_TYPE_RAND_TASK_HOST = 28;
+  ACTION_REASON_TYPE_EXPEDITION = 29;
+  ACTION_REASON_TYPE_GACHA = 30;
+  ACTION_REASON_TYPE_COMBINE = 31;
+  ACTION_REASON_TYPE_RAND_TASK_GUEST = 32;
+  ACTION_REASON_TYPE_DAILY_TASK_GUEST = 33;
+  ACTION_REASON_TYPE_FORGE_OUTPUT = 34;
+  ACTION_REASON_TYPE_FORGE_RETURN = 35;
+  ACTION_REASON_TYPE_INIT_AVATAR = 36;
+  ACTION_REASON_TYPE_MONSTER_DIE = 37;
+  ACTION_REASON_TYPE_GM = 38;
+  ACTION_REASON_TYPE_OPEN_CHEST = 39;
+  ACTION_REASON_TYPE_GADGET_DIE = 40;
+  ACTION_REASON_TYPE_MONSTER_CHANGE_HP = 41;
+  ACTION_REASON_TYPE_SUBFIELD_DROP = 42;
+  ACTION_REASON_TYPE_PUSH_TIPS_REWARD = 43;
+  ACTION_REASON_TYPE_ACTIVITY_MONSTER_DROP = 44;
+  ACTION_REASON_TYPE_ACTIVITY_GATHER = 45;
+  ACTION_REASON_TYPE_ACTIVITY_SUBFIELD_DROP = 46;
+  ACTION_REASON_TYPE_TOWER_SCHEDULE_REWARD = 47;
+  ACTION_REASON_TYPE_TOWER_FLOOR_STAR_REWARD = 48;
+  ACTION_REASON_TYPE_TOWER_FIRST_PASS_REWARD = 49;
+  ACTION_REASON_TYPE_TOWER_DAILY_REWARD = 50;
+  ACTION_REASON_TYPE_HIT_CLIENT_TRIVIAL_ENTITY = 51;
+  ACTION_REASON_TYPE_OPEN_WORLD_BOSS_CHEST = 52;
+  ACTION_REASON_TYPE_MATERIAL_DELETE_RETURN = 53;
+  ACTION_REASON_TYPE_SIGN_IN_REWARD = 54;
+  ACTION_REASON_TYPE_OPEN_BLOSSOM_CHEST = 55;
+  ACTION_REASON_TYPE_RECHARGE = 56;
+  ACTION_REASON_TYPE_BONUS_ACTIVITY_REWARD = 57;
+  ACTION_REASON_TYPE_TOWER_COMMEMORATIVE_REWARD = 58;
+  ACTION_REASON_TYPE_TOWER_SKIP_FLOOR_REWARD = 59;
+  ACTION_REASON_TYPE_RECHARGE_BONUS = 60;
+  ACTION_REASON_TYPE_RECHARGE_CARD = 61;
+  ACTION_REASON_TYPE_RECHARGE_CARD_DAILY = 62;
+  ACTION_REASON_TYPE_RECHARGE_CARD_REPLACE = 63;
+  ACTION_REASON_TYPE_RECHARGE_CARD_REPLACE_FREE = 64;
+  ACTION_REASON_TYPE_RECHARGE_PLAY_REPLACE = 65;
+  ACTION_REASON_TYPE_MP_PLAY_TAKE_REWARD = 66;
+  ACTION_REASON_TYPE_ACTIVITY_WATCHER = 67;
+  ACTION_REASON_TYPE_SALESMAN_DELIVER_ITEM = 68;
+  ACTION_REASON_TYPE_SALESMAN_REWARD = 69;
+  ACTION_REASON_TYPE_REBATE = 70;
+  ACTION_REASON_TYPE_MCOIN_EXCHANGE_HCOIN = 71;
+  ACTION_REASON_TYPE_DAILY_TASK_EXCHANGE_LEGENDARY_KEY = 72;
+  ACTION_REASON_TYPE_UNLOCK_PERSON_LINE = 73;
+  ACTION_REASON_TYPE_FETTER_LEVEL_REWARD = 74;
+  ACTION_REASON_TYPE_BUY_RESIN = 75;
+  ACTION_REASON_TYPE_RECHARGE_PACKAGE = 76;
+  ACTION_REASON_TYPE_DELIVERY_DAILY_REWARD = 77;
+  ACTION_REASON_TYPE_CITY_REPUTATION_LEVEL = 78;
+  ACTION_REASON_TYPE_CITY_REPUTATION_QUEST = 79;
+  ACTION_REASON_TYPE_CITY_REPUTATION_REQUEST = 80;
+  ACTION_REASON_TYPE_CITY_REPUTATION_EXPLORE = 81;
+  ACTION_REASON_TYPE_OFFERING_LEVEL = 82;
+  ACTION_REASON_TYPE_ROUTINE_HOST = 83;
+  ACTION_REASON_TYPE_ROUTINE_GUEST = 84;
+  ACTION_REASON_TYPE_TREASURE_MAP_SPOT_TOKEN = 89;
+  ACTION_REASON_TYPE_TREASURE_MAP_BONUS_LEVEL_REWARD = 90;
+  ACTION_REASON_TYPE_TREASURE_MAP_MP_REWARD = 91;
+  ACTION_REASON_TYPE_CONVERT = 92;
+  ACTION_REASON_TYPE_OVERFLOW_TRANSFORM = 93;
+  ACTION_REASON_TYPE_ACTIVITY_AVATAR_SELECTION_REWARD = 96;
+  ACTION_REASON_TYPE_ACTIVITY_WATCHER_BATCH = 97;
+  ACTION_REASON_TYPE_HIT_TREE_DROP = 98;
+  ACTION_REASON_TYPE_GET_HOME_LEVELUP_REWARD = 99;
+  ACTION_REASON_TYPE_HOME_DEFAULT_FURNITURE = 100;
+  ACTION_REASON_TYPE_ACTIVITY_COND = 101;
+  ACTION_REASON_TYPE_BATTLE_PASS_NOTIFY = 102;
+  ACTION_REASON_TYPE_RELIQUARY_DECOMPOSE = 103;
+  ACTION_REASON_TYPE_RECHARGE_GOOGLE_GIFT_GARD = 104;
+  ACTION_REASON_TYPE_RECHARGE_CONCERT_PRODUCT = 105;
+  ACTION_REASON_TYPE_RECHARGE_CONCERT_PRODUCT_REPLACE = 106;
+  ACTION_REASON_TYPE_SEND_CONCERT_PRODUCT_BY_MUIP = 107;
+  ACTION_REASON_TYPE_RECHARGE_APPLE_GIFT_GARD = 108;
+  ACTION_REASON_TYPE_RECHARGE_PSN_COMPENSATION_PRODUCT = 109;
+  ACTION_REASON_TYPE_COMPOUND_BOOST = 110;
+  ACTION_REASON_TYPE_WOOD_EXCHANGE = 111;
+  ACTION_REASON_TYPE_AVATAR_RENAME_AUDIT_FAILED = 112;
+  ACTION_REASON_TYPE_AVATAR_RENAME_RESET = 113;
+  ACTION_REASON_TYPE_PLAYER_USE_ITEM = 1001;
+  ACTION_REASON_TYPE_DROP_ITEM = 1002;
+  ACTION_REASON_TYPE_WEAPON_UPGRADE = 1011;
+  ACTION_REASON_TYPE_WEAPON_PROMOTE = 1012;
+  ACTION_REASON_TYPE_WEAPON_AWAKEN = 1013;
+  ACTION_REASON_TYPE_RELIC_UPGRADE = 1014;
+  ACTION_REASON_TYPE_ABILITY = 1015;
+  ACTION_REASON_TYPE_DUNGEON_STATUE_DROP = 1016;
+  ACTION_REASON_TYPE_OFFLINE_MSG = 1017;
+  ACTION_REASON_TYPE_AVATAR_UPGRADE = 1018;
+  ACTION_REASON_TYPE_AVATAR_PROMOTE = 1019;
+  ACTION_REASON_TYPE_QUEST_ACTION = 1021;
+  ACTION_REASON_TYPE_CITY_LEVELUP = 1022;
+  ACTION_REASON_TYPE_UPGRADE_SKILL = 1024;
+  ACTION_REASON_TYPE_UNLOCK_TALENT = 1025;
+  ACTION_REASON_TYPE_UPGRADE_PROUD_SKILL = 1026;
+  ACTION_REASON_TYPE_PLAYER_LEVEL_LIMIT_UP = 1027;
+  ACTION_REASON_TYPE_DUNGEON_DAILY = 1028;
+  ACTION_REASON_TYPE_ITEM_GIVING = 1030;
+  ACTION_REASON_TYPE_FORGE_COST = 1031;
+  ACTION_REASON_TYPE_INVESTIGATION_REWARD = 1032;
+  ACTION_REASON_TYPE_INVESTIGATION_TARGET_REWARD = 1033;
+  ACTION_REASON_TYPE_GADGET_INTERACT = 1034;
+  ACTION_REASON_TYPE_SEA_LAMP_CI_MATERIAL = 1036;
+  ACTION_REASON_TYPE_SEA_LAMP_CONTRIBUTION_REWARD = 1037;
+  ACTION_REASON_TYPE_SEA_LAMP_PHASE_REWARD = 1038;
+  ACTION_REASON_TYPE_SEA_LAMP_FLY_LAMP = 1039;
+  ACTION_REASON_TYPE_AUTO_RECOVER = 1040;
+  ACTION_REASON_TYPE_ACTIVITY_EXPIRE_ITEM = 1041;
+  ACTION_REASON_TYPE_SUB_COIN_NEGATIVE = 1042;
+  ACTION_REASON_TYPE_BARGAIN_DEDUCT = 1043;
+  ACTION_REASON_TYPE_BATTLE_PASS_PAID_REWARD = 1044;
+  ACTION_REASON_TYPE_BATTLE_PASS_LEVEL_REWARD = 1045;
+  ACTION_REASON_TYPE_TRIAL_AVATAR_ACTIVITY_FIRST_PASS_REWARD = 1046;
+  ACTION_REASON_TYPE_BUY_BATTLE_PASS_LEVEL = 1047;
+  ACTION_REASON_TYPE_GRANT_BIRTHDAY_BENEFIT = 1048;
+  ACTION_REASON_TYPE_ACHIEVEMENT_REWARD = 1049;
+  ACTION_REASON_TYPE_ACHIEVEMENT_GOAL_REWARD = 1050;
+  ACTION_REASON_TYPE_FIRST_SHARE_TO_SOCIAL_NETWORK = 1051;
+  ACTION_REASON_TYPE_DESTROY_MATERIAL = 1052;
+  ACTION_REASON_TYPE_CODEX_LEVELUP_REWARD = 1053;
+  ACTION_REASON_TYPE_HUNTING_OFFER_REWARD = 1054;
+  ACTION_REASON_TYPE_USE_WIDGET_ANCHOR_POINT = 1055;
+  ACTION_REASON_TYPE_USE_WIDGET_BONFIRE = 1056;
+  ACTION_REASON_TYPE_UNGRADE_WEAPON_RETURN_MATERIAL = 1057;
+  ACTION_REASON_TYPE_USE_WIDGET_ONEOFF_GATHER_POINT_DETECTOR = 1058;
+  ACTION_REASON_TYPE_USE_WIDGET_CLIENT_COLLECTOR = 1059;
+  ACTION_REASON_TYPE_USE_WIDGET_CLIENT_DETECTOR = 1060;
+  ACTION_REASON_TYPE_TAKE_GENERAL_REWARD = 1061;
+  ACTION_REASON_TYPE_ASTER_TAKE_SPECIAL_REWARD = 1062;
+  ACTION_REASON_TYPE_REMOVE_CODEX_BOOK = 1063;
+  ACTION_REASON_TYPE_OFFERING_ITEM = 1064;
+  ACTION_REASON_TYPE_USE_WIDGET_GADGET_BUILDER = 1065;
+  ACTION_REASON_TYPE_EFFIGY_FIRST_PASS_REWARD = 1066;
+  ACTION_REASON_TYPE_EFFIGY_REWARD = 1067;
+  ACTION_REASON_TYPE_REUNION_FIRST_GIFT_REWARD = 1068;
+  ACTION_REASON_TYPE_REUNION_SIGN_IN_REWARD = 1069;
+  ACTION_REASON_TYPE_REUNION_WATCHER_REWARD = 1070;
+  ACTION_REASON_TYPE_SALESMAN_MP_REWARD = 1071;
+  ACTION_REASON_TYPE_AVATAR_PROMOTE_REWARD = 1072;
+  ACTION_REASON_TYPE_BLESSING_REDEEM_REWARD = 1073;
+  ACTION_REASON_TYPE_MIRACLE_RING_REWARD = 1074;
+  ACTION_REASON_TYPE_EXPEDITION_REWARD = 1075;
+  ACTION_REASON_TYPE_TREASURE_MAP_REMOVE_DETECTOR = 1076;
+  ACTION_REASON_TYPE_MECHANICUS_DUNGEON_TICKET = 1077;
+  ACTION_REASON_TYPE_MECHANICUS_LEVELUP_GEAR = 1078;
+  ACTION_REASON_TYPE_MECHANICUS_BATTLE_SETTLE = 1079;
+  ACTION_REASON_TYPE_REGION_SEARCH_REWARD = 1080;
+  ACTION_REASON_TYPE_UNLOCK_COOP_CHAPTER = 1081;
+  ACTION_REASON_TYPE_TAKE_COOP_REWARD = 1082;
+  ACTION_REASON_TYPE_FLEUR_FAIR_DUNGEON_REWARD = 1083;
+  ACTION_REASON_TYPE_ACTIVITY_SCORE = 1084;
+  ACTION_REASON_TYPE_CHANNELLER_SLAB_ONEOFF_DUNGEON_REWARD = 1085;
+  ACTION_REASON_TYPE_FURNITURE_MAKE_START = 1086;
+  ACTION_REASON_TYPE_FURNITURE_MAKE_TAKE = 1087;
+  ACTION_REASON_TYPE_FURNITURE_MAKE_CANCEL = 1088;
+  ACTION_REASON_TYPE_FURNITURE_MAKE_FAST_FINISH = 1089;
+  ACTION_REASON_TYPE_CHANNELLER_SLAB_LOOP_DUNGEON_FIRST_PASS_REWARD = 1090;
+  ACTION_REASON_TYPE_CHANNELLER_SLAB_LOOP_DUNGEON_SCORE_REWARD = 1091;
+  ACTION_REASON_TYPE_HOME_LIMITED_SHOP_BUY = 1092;
+  ACTION_REASON_TYPE_HOME_COIN_COLLECT = 1093;
+  ACTION_REASON_TYPE_SUMMER_TIME_SENTRY_TOWER_REWARD = 1094;
+  ACTION_REASON_TYPE_SUMMER_TIME_SPRINT_BOAT_REWARD = 1095;
+  ACTION_REASON_TYPE_SUMMER_TIME_BOSS_REWARD = 1096;
+  ACTION_REASON_TYPE_SUMMER_TIME_BOMB_REWARD = 1097;
+  ACTION_REASON_TYPE_HOME_FETTER_COLLECT = 1098;
+  ACTION_REASON_TYPE_ECHO_SHELL_REWARD = 1099;
+  ACTION_REASON_TYPE_HOME_EVENT_REWARD = 1100;
+  ACTION_REASON_TYPE_BLITZ_RUSH_DUNGEON_REWARD = 1101;
+  ACTION_REASON_TYPE_FURNITURE_MAKE_RETURN = 1102;
+  ACTION_REASON_TYPE_HOME_PLANT_BOX_GATHER = 1103;
+  ACTION_REASON_TYPE_HOME_PLANT_SEED = 1104;
+  ACTION_REASON_TYPE_HOME_PLANT_GATHER = 1105;
+  ACTION_REASON_TYPE_CHESS_DUNGEON_REWARD = 1106;
+  ACTION_REASON_TYPE_GROUP_LINK_BUNDLE_FINISH = 1107;
+  ACTION_REASON_TYPE_LUNA_RITE_SACRIFICE = 1108;
+  ACTION_REASON_TYPE_LUNA_RITE_TAKE_SACRIFICE_REWARD = 1109;
+  ACTION_REASON_TYPE_FISH_BITE = 1110;
+  ACTION_REASON_TYPE_FISH_SUCC = 1111;
+  ACTION_REASON_TYPE_PLANT_FLOWER_REWARD = 1112;
+  ACTION_REASON_TYPE_PLANT_FLOWER_DELIVER_ITEM = 1113;
+  ACTION_REASON_TYPE_PLANT_FLOWER_GIVE_FLOWER = 1114;
+  ACTION_REASON_TYPE_PLANT_FLOWER_RECV_FLOWER = 1115;
+  ACTION_REASON_TYPE_ROGUE_CHALLENGE_SETTLE = 1116;
+  ACTION_REASON_TYPE_ROGUE_TAKE_FIRST_PASS_REWARD = 1117;
+  ACTION_REASON_TYPE_ROGUE_UPGRADE_SHIKIGAMI = 1118;
+  ACTION_REASON_TYPE_ROGUE_REFRESH_CARD = 1119;
+  ACTION_REASON_TYPE_USE_WIDGET_CAPTURE_ANIMAL = 1120;
+  ACTION_REASON_TYPE_CAPTURE_ANIMAL_SUCC = 1121;
+  ACTION_REASON_TYPE_SNOW_DRIFTS = 1122;
+  ACTION_REASON_TYPE_WINTER_CAMP_GIVE_ITEM = 1123;
+  ACTION_REASON_TYPE_WINTER_CAMP_RECV_ITEM = 1124;
+  ACTION_REASON_TYPE_WINTER_CAMP_EXPLORE_REWARD = 1125;
+  ACTION_REASON_TYPE_WINTER_CAMP_BATTLE_REWARD = 1126;
+  ACTION_REASON_TYPE_LANTERN_RITE_SKIN_REWARD = 1127;
+  ACTION_REASON_TYPE_LANTERN_RITE_DUNGEON_REWARD = 1128;
+  ACTION_REASON_TYPE_MICHIAE_MATSURI_DARK_CHALLENGE_REWARD = 1129;
+  ACTION_REASON_TYPE_MICHIAE_MATSURI_UNLOCK_CRYSTAL_SKILL = 1130;
+  ACTION_REASON_TYPE_LANTERN_RITE_GROUP_REWARD = 1131;
+  ACTION_REASON_TYPE_COSTUME_DEFAULT_UNLOCK = 1132;
+  ACTION_REASON_TYPE_SPICE_ACTIVITY_MAKE_SPICE = 1133;
+  ACTION_REASON_TYPE_SPICE_ACTIVITY_PROCESS_FOOD = 1134;
+  ACTION_REASON_TYPE_SPICE_ADD_AVATAR_FETTER = 1135;
+  ACTION_REASON_TYPE_GACHA_ACTIVITY_ROBOT_REWARD = 1136;
+  ACTION_REASON_TYPE_GIVING_TAKE_BACK = 1137;
+  ACTION_REASON_TYPE_SUMMER_TIME_V2_DUNGEON_REWARD = 1138;
+  ACTION_REASON_TYPE_GRAVEN_INNOCENCE_CAMP_REWARD = 1139;
+  ACTION_REASON_TYPE_TREASURE_SEELIE_CHEST_REWARD = 1140;
+  ACTION_REASON_TYPE_GCG_TAVERN_CHALLENGE_UNLOCK_CHARACTER = 1141;
+  ACTION_REASON_TYPE_GCG_LEVEL_REWARD = 1143;
+  ACTION_REASON_TYPE_GCG_CHALLENGE_FINISH = 1144;
+  ACTION_REASON_TYPE_VINTAGE_MARKET_DEAL = 1145;
+  ACTION_REASON_TYPE_VINTAGE_MARKET_BARGAIN = 1146;
+  ACTION_REASON_TYPE_VINTAGE_MARKET_STORE = 1147;
+  ACTION_REASON_TYPE_VINTAGE_PRESENT = 1148;
+  ACTION_REASON_TYPE_VINTAGE_OPEN_STORE = 1149;
+  ACTION_REASON_TYPE_VINTAGE_STORE_UNLOCK_SLOT = 1150;
+  ACTION_REASON_TYPE_VINTAGE_STORE_NPC_EVENT = 1151;
+  ACTION_REASON_TYPE_ROCK_BOARD_EXPLORE_REWARD = 1152;
+  ACTION_REASON_TYPE_VINTAGE_STORE_DIVIDEND = 1153;
+  ACTION_REASON_TYPE_AVATAR_RENAME = 1154;
+  ACTION_REASON_TYPE_GCG_FINISH_LEVEL_QUEST = 1155;
+  ACTION_REASON_TYPE_GCG_PROFICIENCY_REWARD = 1156;
+  ACTION_REASON_TYPE_TEAM_CHAIN_COSTUME_REWARD = 1157;
+  ACTION_REASON_TYPE_OFFERING_PARI_FINISH_REWARD = 1158;
+  ACTION_REASON_TYPE_REUNION_WP_REWARD = 1193;
+  ACTION_REASON_TYPE_LEY_LINE_CHALLENGE = 1202;
+  ACTION_REASON_TYPE_WORLD_WATCHER = 1206;
+  ACTION_REASON_TYPE_AVATAR_EXTRA_LEVEL_UPGRADE = 1214;
+}
+
+enum ActivityPushTipsState {
+  ACTIVITY_PUSH_TIPS_STATE_NONE = 0;
+  ACTIVITY_PUSH_TIPS_STATE_START = 1;
+  ACTIVITY_PUSH_TIPS_STATE_READ = 2;
+}
+
+enum AnecdoteDeleteReason {
+  ANECDOTE_DELETE_REASON_NONE = 0;
+  ANECDOTE_DELETE_REASON_ACTIVITY_SETTLE = 1;
+  ANECDOTE_DELETE_REASON_CYCLE_REFRESH = 2;
+  ANECDOTE_DELETE_REASON_FORCE_COND = 3;
+  ANECDOTE_DELETE_REASON_QUEST_OCCUPIED = 4;
+  ANECDOTE_DELETE_REASON_REPEAT_ACCEPT = 5;
+}
+
+enum AranaraCollectionState {
+  ARANARA_COLLECTION_STATE_NONE = 0;
+  ARANARA_COLLECTION_STATE_COLLECTABLE = 1;
+  ARANARA_COLLECTION_STATE_COLLECTED = 2;
+  ARANARA_COLLECTION_STATE_FINISHED = 3;
+}
+
+enum AreaPlayType {
+  AREA_PLAY_TYPE_NONE = 0;
+  AREA_PLAY_TYPE_CLIMATE = 1;
+  AREA_PLAY_TYPE_REGIONAL_PLAY = 2;
+}
+
+enum AsterLittleStageState {
+  ASTER_LITTLE_STAGE_STATE_NONE = 0;
+  ASTER_LITTLE_STAGE_STATE_UNSTARTED = 1;
+  ASTER_LITTLE_STAGE_STATE_STARTED = 2;
+  ASTER_LITTLE_STAGE_STATE_FINISHED = 3;
+}
+
+enum AuditState {
+  AUDIT_STATE_NONE = 0;
+  AUDIT_STATE_WAITING = 1;
+  AUDIT_STATE_FAILED = 2;
+}
+
+enum AuthkeySignType {
+  AUTHKEY_SIGN_TYPE_NONE = 0;
+  AUTHKEY_SIGN_TYPE_DEFAULT = 1;
+  AUTHKEY_SIGN_TYPE_RSA = 2;
+}
+
+enum AvatarChangeCostumeReason {
+  AVATAR_CHANGE_COSTUME_REASON_NONE = 0;
+  AVATAR_CHANGE_COSTUME_REASON_SAVE = 1;
+  AVATAR_CHANGE_COSTUME_REASON_SWITCH = 2;
+  AVATAR_CHANGE_COSTUME_REASON_DELETE = 3;
+  AVATAR_CHANGE_COSTUME_REASON_TRIAL_TIMEOUT = 4;
+  AVATAR_CHANGE_COSTUME_REASON_CLIENT_REQ = 5;
+}
+
+enum AvatarExpeditionState {
+  AVATAR_EXPEDITION_STATE_NONE = 0;
+  AVATAR_EXPEDITION_STATE_DOING = 1;
+  AVATAR_EXPEDITION_STATE_FINISH_WAIT_REWARD = 2;
+  AVATAR_EXPEDITION_STATE_CALLBACK_WAIT_REWARD = 3;
+  AVATAR_EXPEDITION_STATE_LOCKED = 4;
+}
+
+enum AvatarRenameAuditSourceType {
+  AVATAR_RENAME_AUDIT_SOURCE_NONE = 0;
+  AVATAR_RENAME_AUDIT_SOURCE_ITEM = 1;
+  AVATAR_RENAME_AUDIT_SOURCE_QUEST = 2;
+}
+
+enum AvatarType {
+  AVATAR_TYPE_NONE = 0;
+  AVATAR_TYPE_FORMAL = 1;
+  AVATAR_TYPE_TRIAL = 2;
+  AVATAR_TYPE_MIRROR = 3;
+}
+
+enum BargainResultType {
+  BARGAIN_RESULT_TYPE_COMPLETE_SUCC = 0;
+  BARGAIN_RESULT_TYPE_SINGLE_FAIL = 1;
+  BARGAIN_RESULT_TYPE_COMPLETE_FAIL = 2;
+}
+
+enum BattlePassUnlockStatus {
+  BATTLE_PASS_UNLOCK_STATUS_INVALID = 0;
+  BATTLE_PASS_UNLOCK_STATUS_FREE = 1;
+  BATTLE_PASS_UNLOCK_STATUS_PAID = 2;
+}
+
+enum BeyondBattlePassLevelRewardType {
+  BEYOND_BATTLE_PASS_LEVEL_REWARD_TYPE_INVALID = 0;
+  BEYOND_BATTLE_PASS_LEVEL_REWARD_TYPE_FREE = 1;
+  BEYOND_BATTLE_PASS_LEVEL_REWARD_TYPE_PAID = 2;
+}
+
+enum BeyondBattlePassPaidRewardType {
+  BEYOND_BATTLE_PASS_PAID_REWARD_TYPE_INVALID = 0;
+  BEYOND_BATTLE_PASS_PAID_REWARD_TYPE_NORMAL = 1;
+  BEYOND_BATTLE_PASS_PAID_REWARD_TYPE_ADVANCED = 2;
+}
+
+enum BeyondBattlePassUnlockStatus {
+  BEYOND_BATTLE_PASS_UNLOCK_STATUS_INVALID = 0;
+  BEYOND_BATTLE_PASS_UNLOCK_STATUS_FREE = 1;
+  BEYOND_BATTLE_PASS_UNLOCK_STATUS_NORMAL = 2;
+  BEYOND_BATTLE_PASS_UNLOCK_STATUS_ADVANCED = 3;
+}
+
+enum BeyondHallAuthMode {
+  BEYOND_HALL_AUTH_MODE_HALL_AUTH_MODE_NONE = 0;
+  BEYOND_HALL_AUTH_MODE_HALL_AUTH_MODE_ONLY_INVITE = 1;
+  BEYOND_HALL_AUTH_MODE_HALL_AUTH_MODE_NEED_PASSCODE = 2;
+  BEYOND_HALL_AUTH_MODE_HALL_AUTH_MODE_FREEDOM = 3;
+}
+
+enum BeyondSeasonPhase {
+  BEYOND_SEASON_PHASE_NONE = 0;
+  BEYOND_SEASON_PHASE_PREPARE = 1;
+  BEYOND_SEASON_PHASE_ON_GOING = 2;
+  BEYOND_SEASON_PHASE_DISPLAY = 3;
+}
+
+enum BlossomScheduleState {
+  BLOSSOM_SCHEDULE_STATE_NONE = 0;
+  BLOSSOM_SCHEDULE_STATE_INIT = 1;
+  BLOSSOM_SCHEDULE_STATE_IN_PROGRESS = 2;
+  BLOSSOM_SCHEDULE_STATE_REWARD = 3;
+}
+
+enum BrickBreakerStageType {
+  BRICK_BREAKER_STAGE_TYPE_PREPARE = 0;
+  BRICK_BREAKER_STAGE_TYPE_PICK = 1;
+  BRICK_BREAKER_STAGE_TYPE_GAME = 2;
+  BRICK_BREAKER_STAGE_TYPE_PLAY = 3;
+  BRICK_BREAKER_STAGE_TYPE_SETTLE = 4;
+}
+
+enum ChallengeFinishType {
+  CHALLENGE_FINISH_TYPE_NONE = 0;
+  CHALLENGE_FINISH_TYPE_FAIL = 1;
+  CHALLENGE_FINISH_TYPE_SUCC = 2;
+  CHALLENGE_FINISH_TYPE_PAUSE = 3;
+}
+
+enum ChangeEnergyReason {
+  CHANGE_ENERGY_REASON_NONE = 0;
+  CHANGE_ENERGY_REASON_SKILL_START = 1;
+}
+
+enum ChangeHpDebts {
+  CHANGE_HP_DEBTS_NONE = 0;
+  CHANGE_HP_DEBTS_PAY = 1;
+  CHANGE_HP_DEBTS_PAY_FINISH = 2;
+  CHANGE_HP_DEBTS_CLEAR = 21;
+  CHANGE_HP_DEBTS_REDUCE_ABILITY = 41;
+  CHANGE_HP_DEBTS_ADD_ABILITY = 51;
+}
+
+enum ChangeHpReason {
+  CHANGE_HP_REASON_NONE = 0;
+  CHANGE_HP_REASON_SUB_AVATAR = 1;
+  CHANGE_HP_REASON_SUB_MONSTER = 2;
+  CHANGE_HP_REASON_SUB_GEAR = 3;
+  CHANGE_HP_REASON_SUB_ENVIR = 4;
+  CHANGE_HP_REASON_SUB_FALL = 5;
+  CHANGE_HP_REASON_SUB_DRAWN = 6;
+  CHANGE_HP_REASON_SUB_ABYSS = 7;
+  CHANGE_HP_REASON_SUB_ABILITY = 8;
+  CHANGE_HP_REASON_SUB_SUMMON = 9;
+  CHANGE_HP_REASON_SUB_SCRIPT = 10;
+  CHANGE_HP_REASON_SUB_GM = 11;
+  CHANGE_HP_REASON_SUB_KILL_SELF = 12;
+  CHANGE_HP_REASON_SUB_CLIMATE_COLD = 13;
+  CHANGE_HP_REASON_SUB_STORM_LIGHTNING = 14;
+  CHANGE_HP_REASON_SUB_KILL_SERVER_GADGET = 15;
+  CHANGE_HP_REASON_SUB_REPLACE = 16;
+  CHANGE_HP_REASON_SUB_PLAYER_LEAVE = 17;
+  CHANGE_HP_REASON_ATTACK_BY_ENERGY = 18;
+  CHANGE_HP_REASON_ATTACK_BY_RECYCLE = 19;
+  CHANGE_HP_REASON_SUB_PLAYER_BACK = 20;
+  CHANGE_HP_REASON_SUB_UGC = 21;
+  CHANGE_HP_REASON_BY_LUA = 51;
+  CHANGE_HP_REASON_ADD_ABILITY = 101;
+  CHANGE_HP_REASON_ADD_ITEM = 102;
+  CHANGE_HP_REASON_ADD_REVIVE = 103;
+  CHANGE_HP_REASON_ADD_UPGRADE = 104;
+  CHANGE_HP_REASON_ADD_STATUE = 105;
+  CHANGE_HP_REASON_ADD_BACKGROUND = 106;
+  CHANGE_HP_REASON_ADD_GM = 107;
+  CHANGE_HP_REASON_ADD_TRIAL_AVATAR_ACTIVITY = 108;
+  CHANGE_HP_REASON_ADD_ROGUELIKE_SPRING = 109;
+}
+
+enum ChannelIdType {
+  CHANNEL_ID_NONE = 0;
+  CHANNEL_ID_MIHOYO = 1;
+  CHANNEL_ID_XIAOMI = 11;
+  CHANNEL_ID_COOLPAD = 12;
+  CHANNEL_ID_YYB = 13;
+  CHANNEL_ID_BILI = 14;
+  CHANNEL_ID_HUAWEI = 15;
+  CHANNEL_ID_MEIZU = 16;
+  CHANNEL_ID_360 = 17;
+  CHANNEL_ID_OPPO = 18;
+  CHANNEL_ID_VIVO = 19;
+  CHANNEL_ID_UC = 20;
+  CHANNEL_ID_LENOVO = 22;
+  CHANNEL_ID_JINLI = 23;
+  CHANNEL_ID_BAIDU = 25;
+  CHANNEL_ID_DANGLE = 26;
+}
+
+enum ChapterState {
+  CHAPTER_STATE_INVALID = 0;
+  CHAPTER_STATE_UNABLE_TO_BEGIN = 1;
+  CHAPTER_STATE_BEGIN = 2;
+  CHAPTER_STATE_END = 3;
+}
+
+enum ChatChannel {
+  CHAT_CHANNEL_TEAM = 0;
+  CHAT_CHANNEL_FRIEND = 1;
+  CHAT_CHANNEL_NONE = 2;
+  CHAT_CHANNEL_HIDEANDSEEK = 3;
+  CHAT_CHANNEL_HIDEANDSEEK_TEAM = 5;
+  CHAT_CHANNEL_LAN_V3_BOAT = 6;
+  CHAT_CHANNEL_ALL = 10;
+  CHAT_CHANNEL_TEST = 100;
+}
+
+enum CityReputationRewardType {
+  CITY_REPUTATION_REWARD_TYPE_NONE = 0;
+  CITY_REPUTATION_REWARD_TYPE_LEVEL = 1;
+  CITY_REPUTATION_REWARD_TYPE_QUEST = 2;
+  CITY_REPUTATION_REWARD_TYPE_EXPLORE = 3;
+  CITY_REPUTATION_REWARD_TYPE_HUNTING = 4;
+  CITY_REPUTATION_REWARD_TYPE_TOTAL = 5;
+}
+
+enum CityidConstValue {
+  CITYID_CONST_NONE = 0;
+  CITYID_CONST_MENGDE = 1;
+  CITYID_CONST_LIYUE = 2;
+  CITYID_CONST_DAOQI = 3;
+  CITYID_CONST_XUMI = 4;
+}
+
+enum ClientInputType {
+  CLIENT_INPUT_TYPE_NONE = 0;
+  CLIENT_INPUT_TYPE_KEYBOARD_MOUSE = 1;
+  CLIENT_INPUT_TYPE_GAMEPAD = 2;
+  CLIENT_INPUT_TYPE_TOUCH_PANEL = 3;
+}
+
+enum ClientPlayType {
+  CLIENT_PLAY_TYPE_NONE_TYPE = 0;
+  CLIENT_PLAY_TYPE_FILMFEST_SHOOTING_TYPE = 1;
+  CLIENT_PLAY_TYPE_COOK_GAME_TYPE = 2;
+  CLIENT_PLAY_TYPE_LAN_V4_PUSH_BOX_TYPE = 3;
+  CLIENT_PLAY_TYPE_CATCAFE_LAYOUT_TYPE = 4;
+  CLIENT_PLAY_TYPE_CATCAFE_CAT_TYPE = 5;
+  CLIENT_PLAY_TYPE_GREAT_FESTIVAL_V2_SHEET_RESTORE_TYPE = 6;
+  CLIENT_PLAY_TYPE_BIRD_BALL_TYPE = 7;
+  CLIENT_PLAY_TYPE_FAIRY_TALES_FLYPPY_HAT_TOY_TYPE = 8;
+  CLIENT_PLAY_TYPE_NAHIDA_BIRTH_FLOAT_TOY_TYPE = 9;
+  CLIENT_PLAY_TYPE_CEREMONY_DOODLE_TYPE = 10;
+  CLIENT_PLAY_TYPE_LAN_V5_CARD_TYPE = 12;
+  CLIENT_PLAY_TYPE_LAN_V5_CARD_NPC_LEVEL_TYPE = 13;
+  CLIENT_PLAY_TYPE_DREAM_SWITCHING = 14;
+  CLIENT_PLAY_TYPE_NATLAN_DRILL_COLLECT = 15;
+  CLIENT_PLAY_TYPE_HOLIDAY_RESORT_ADVENTURE = 16;
+  CLIENT_PLAY_TYPE_AUTOCHESS_FRUIT_PICK = 17;
+  CLIENT_PLAY_TYPE_LAN_V6_DANMAKU = 18;
+  CLIENT_PLAY_TYPE_PAINTING_REPAIR_V2 = 19;
+  CLIENT_PLAY_TYPE_LOLI_JUMP = 20;
+  CLIENT_PLAY_TYPE_AQUARIUM_SELL = 21;
+}
+
+enum ClientReconnectReason {
+  CLIENT_RECONNECT_REASON_NONE = 0;
+  CLIENT_RECONNECT_REASON_QUIT_MP = 1;
+}
+
+enum ClientType {
+  CLIENT_PRODUCT = 0;
+  CLIENT_DEV = 1;
+}
+
+enum CodexType {
+  CODEX_TYPE_NONE = 0;
+  CODEX_TYPE_QUEST = 1;
+  CODEX_TYPE_WEAPON = 2;
+  CODEX_TYPE_ANIMAL = 3;
+  CODEX_TYPE_MATERIAL = 4;
+  CODEX_TYPE_BOOKS = 5;
+  CODEX_TYPE_PUSHTIPS = 6;
+  CODEX_TYPE_VIEW = 7;
+  CODEX_TYPE_RELIQUARY = 8;
+}
+
+enum CombatTypeArgument {
+  COMBAT_TYPE_ARGUMENT_NONE = 0;
+  COMBAT_TYPE_ARGUMENT_EVT_BEING_HIT = 1 [(open_shen.payload) = "EvtBeingHitInfo"];
+  COMBAT_TYPE_ARGUMENT_ANIMATOR_STATE_CHANGED = 2 [(open_shen.payload) = "EvtAnimatorStateChangedInfo"];
+  COMBAT_TYPE_ARGUMENT_FACE_TO_DIR = 3 [(open_shen.payload) = "EvtFaceToDirInfo"];
+  COMBAT_TYPE_ARGUMENT_SET_ATTACK_TARGET = 4 [(open_shen.payload) = "EvtSetAttackTargetInfo"];
+  COMBAT_TYPE_ARGUMENT_RUSH_MOVE = 5 [(open_shen.payload) = "EvtRushMoveInfo"];
+  COMBAT_TYPE_ARGUMENT_ANIMATOR_PARAMETER_CHANGED = 6 [(open_shen.payload) = "EvtAnimatorParameterInfo"];
+  COMBAT_TYPE_ARGUMENT_ENTITY_MOVE = 7 [(open_shen.payload) = "EntityMoveInfo"];
+  COMBAT_TYPE_ARGUMENT_SYNC_ENTITY_POSITION = 8 [(open_shen.payload) = "EvtSyncEntityPositionInfo"];
+  COMBAT_TYPE_ARGUMENT_STEER_MOTION_INFO = 9 [(open_shen.payload) = "EvtCombatSteerMotionInfo"];
+  COMBAT_TYPE_ARGUMENT_FORCE_SET_POS_INFO = 10 [(open_shen.payload) = "EvtCombatForceSetPosInfo"];
+  COMBAT_TYPE_ARGUMENT_COMPENSATE_POS_DIFF = 11 [(open_shen.payload) = "EvtCompensatePosDiffInfo"];
+  COMBAT_TYPE_ARGUMENT_MONSTER_DO_BLINK = 12 [(open_shen.payload) = "EvtMonsterDoBlink"];
+  COMBAT_TYPE_ARGUMENT_FIXED_RUSH_MOVE = 13 [(open_shen.payload) = "EvtFixedRushMove"];
+  COMBAT_TYPE_ARGUMENT_SYNC_TRANSFORM = 14 [(open_shen.payload) = "EvtSyncTransform"];
+  COMBAT_TYPE_ARGUMENT_LIGHT_CORE_MOVE = 15 [(open_shen.payload) = "EvtLightCoreMove"];
+  COMBAT_TYPE_ARGUMENT_BEING_HEALED_NTF = 16 [(open_shen.payload) = "EvtBeingHealedNotify"];
+  COMBAT_TYPE_ARGUMENT_SKILL_ANCHOR_POSITION_NTF = 17 [(open_shen.payload) = "EvtSyncSkillAnchorPosition"];
+  COMBAT_TYPE_ARGUMENT_GRAPPLING_HOOK_MOVE = 18 [(open_shen.payload) = "EvtGrapplingHookMove"];
+  COMBAT_TYPE_ARGUMENT_SPECIAL_MOTION_INFO = 19 [(open_shen.payload) = "EvtSpecialMotionInfo"];
+  COMBAT_TYPE_ARGUMENT_FIXED_AVATAR_FLASH_MOVE = 20 [(open_shen.payload) = "EvtFixedAvatarFlashMove"];
+  COMBAT_TYPE_ARGUMENT_MULTI_OVERRIDE_ANIM = 21 [(open_shen.payload) = "EvtMultiOverrideAnim"];
+  COMBAT_TYPE_ARGUMENT_DEBUG_SYNC_MOTION = 22;
+  COMBAT_TYPE_ARGUMENT_ENTITY_INTERPOLATE_MOVE = 24 [(open_shen.payload) = "InterpolateMoveInfo"];
+  COMBAT_TYPE_ARGUMENT_DIE_ANIMATOR_CHANGE = 25 [(open_shen.payload) = "EvtDieAnimatorChange"];
+  COMBAT_TYPE_ARGUMENT_AVATAR_TRANSFER_BY_SERVER = 26 [(open_shen.payload) = "EvtAvatarTransferByServer"];
+  COMBAT_TYPE_ARGUMENT_MONSTER_DISTURBER_SYNC_INFO = 27 [(open_shen.payload) = "EvtMonsterDisturberSyncInfo"];
+}
+
+enum CompoundBoostTakeStatusType {
+  COMPOUND_BOOST_TAKE_STATUS_TYPE_NONE = 0;
+  COMPOUND_BOOST_TAKE_STATUS_TYPE_BOOST_ONLY = 1;
+  COMPOUND_BOOST_TAKE_STATUS_TYPE_BOOST_AND_TAKE = 2;
+  COMPOUND_BOOST_TAKE_STATUS_TYPE_BAG_FULL = 3;
+}
+
+enum CreateGadgetReason {
+  CREATE_GADGET_NONE = 0;
+  CREATE_GADGET_PLAYER = 1;
+  CREATE_GADGET_MISSION = 2;
+  CREATE_GADGET_GM = 3;
+}
+
+enum CreateReason {
+  CREATE_REASON_NONE = 0;
+  CREATE_REASON_QUEST = 1;
+  CREATE_REASON_ENERGY = 2;
+}
+
+enum CustomDungeonBanType {
+  CUSTOM_DUNGEON_BAN_TYPE_NONE = 0;
+  CUSTOM_DUNGEON_BAN_TYPE_LAYOUT = 1;
+}
+
+enum CustomDungeonEvent {
+  CUSTOM_DUNGEON_EVENT_NONE = 0;
+  CUSTOM_DUNGEON_EVENT_OFFICIAL_RESTART = 1;
+  CUSTOM_DUNGEON_EVENT_OUT_STUCK = 2;
+}
+
+enum CustomDungeonFinishType {
+  CUSTOM_DUNGEON_FINISH_TYPE_PLAY_NORMAL = 0;
+  CUSTOM_DUNGEON_FINISH_TYPE_PLAY_TRY = 1;
+  CUSTOM_DUNGEON_FINISH_TYPE_EDIT_TRY = 2;
+  CUSTOM_DUNGEON_FINISH_TYPE_SELF_PLAY_NORMAL = 3;
+}
+
+enum CustomDungeonState {
+  CUSTOM_DUNGEON_STATE_EDIT = 0;
+  CUSTOM_DUNGEON_STATE_SELF_PASS = 1;
+  CUSTOM_DUNGEON_STATE_PUBLISHED = 2;
+}
+
+enum CustomGalleryScoreBoardType {
+  CUSTOM_GALLERY_SCORE_BOARD_TYPE_NORMAL = 0;
+  CUSTOM_GALLERY_SCORE_BOARD_TYPE_COUNTDOWN = 1;
+  CUSTOM_GALLERY_SCORE_BOARD_TYPE_TIMER = 2;
+}
+
+enum DealAddFriendResultType {
+  DEAL_ADD_FRIEND_RESULT_TYPE_REJECT = 0;
+  DEAL_ADD_FRIEND_RESULT_TYPE_ACCEPT = 1;
+}
+
+enum DraftInviteFailReason {
+  DRAFT_INVITE_FAIL_REASON_UNKNOWN = 0;
+  DRAFT_INVITE_FAIL_REASON_ACTIVITY_NOT_OPEN = 1;
+  DRAFT_INVITE_FAIL_REASON_ACTIVITY_PLAY_NOT_OPEN = 2;
+  DRAFT_INVITE_FAIL_REASON_SCENE_NOT_MEET = 3;
+  DRAFT_INVITE_FAIL_REASON_WORLD_NOT_MEET = 4;
+  DRAFT_INVITE_FAIL_REASON_PLAY_LIMIT_NOT_MEET = 5;
+}
+
+enum DungeonCandidateTeamDismissReason {
+  DUNGEON_CANDIDATE_TEAM_DISMISS_REASON_TPDR_NORMAL = 0;
+  DUNGEON_CANDIDATE_TEAM_DISMISS_REASON_TPDR_DIE = 1;
+  DUNGEON_CANDIDATE_TEAM_DISMISS_REASON_TPDR_DISCONNECT = 2;
+}
+
+enum DungeonCandidateTeamInviteState {
+  DUNGEON_CANDIDATE_TEAM_INVITE_STATE_NONE = 0;
+  DUNGEON_CANDIDATE_TEAM_INVITE_STATE_SEND = 1;
+  DUNGEON_CANDIDATE_TEAM_INVITE_STATE_ACCEPT = 2;
+  DUNGEON_CANDIDATE_TEAM_INVITE_STATE_REFUSE = 3;
+}
+
+enum DungeonCandidateTeamPlayerLeaveReason {
+  DUNGEON_CANDIDATE_TEAM_PLAYER_LEAVE_REASON_TPLR_NORMAL = 0;
+  DUNGEON_CANDIDATE_TEAM_PLAYER_LEAVE_REASON_TPLR_DIE = 1;
+  DUNGEON_CANDIDATE_TEAM_PLAYER_LEAVE_REASON_TPLR_BE_KICK = 2;
+  DUNGEON_CANDIDATE_TEAM_PLAYER_LEAVE_REASON_TPLR_DISCONNECT = 3;
+}
+
+enum DungeonCandidateTeamPlayerState {
+  DUNGEON_CANDIDATE_TEAM_PLAYER_STATE_IDLE = 0;
+  DUNGEON_CANDIDATE_TEAM_PLAYER_STATE_CHANGING_AVATAR = 1;
+  DUNGEON_CANDIDATE_TEAM_PLAYER_STATE_READY = 2;
+}
+
+enum DungeonDataType {
+  DUNGEON_DATA_NONE = 0;
+  DUNGEON_DATA_END_TIME = 1;
+  DUNGEON_DATA_MONSTER_DIE_COUNT = 2;
+  DUNGEON_DATA_LEVEL_CONFIG_ID = 3;
+  DUNGEON_DATA_TOWER_MONTHLY_LEVEL_CONFIG_ID = 4;
+  DUNGEON_DATA_TOWER_FLOOR_LEVEL_CONFIG_ID = 5;
+}
+
+enum DungeonEntryBlockReason {
+  DUNGEON_ENTRY_BLOCK_REASON_NONE = 0;
+  DUNGEON_ENTRY_BLOCK_REASON_LEVEL = 1;
+  DUNGEON_ENTRY_BLOCK_REASON_QUEST = 2;
+  DUNGEON_ENTRY_BLOCK_REASON_MULIPLE = 3;
+}
+
+enum DungeonRestartReason {
+  DUNGEON_RESTART_REASON_NONE = 0;
+  DUNGEON_RESTART_REASON_DAILY_RESTART = 1;
+  DUNGEON_RESTART_REASON_DIE_RETRY = 2;
+}
+
+enum DungeonTeamBuilderPlayerState {
+  DUNGEON_TEAM_BUILDER_PLAYER_STATE_IDLE = 0;
+  DUNGEON_TEAM_BUILDER_PLAYER_STATE_CHANGING_AVATAR = 1;
+  DUNGEON_TEAM_BUILDER_PLAYER_STATE_READY = 2;
+}
+
+enum ENetReason {
+  ENET_TIMEOUT = 0;
+  ENET_CLIENT_CLOSE = 1;
+  ENET_CLIENT_REBIND_FAIL = 2;
+  ENET_CLIENT_SHUTDOWN = 3;
+  ENET_SERVER_RELOGIN = 4;
+  ENET_SERVER_KICK = 5;
+  ENET_SERVER_SHUTDOWN = 6;
+  ENET_NOT_FOUND_SESSION = 7;
+  ENET_LOGIN_UNFINISHED = 8;
+  ENET_PACKET_FREQ_TOO_HIGH = 9;
+  ENET_PING_TIMEOUT = 10;
+  ENET_TRANFER_FAILED = 11;
+  ENET_SERVER_KILL_CLIENT = 12;
+  ENET_CHECK_MOVE_SPEED = 13;
+  ENET_ACCOUNT_PASSWORD_CHANGE = 14;
+  ENET_SECURITY_KICK = 15;
+  ENET_LUA_SHELL_TIMEOUT = 16;
+  ENET_SDKFAIL_KICK = 17;
+  ENET_PACKET_COST_TIME = 18;
+  ENET_PACKET_UNION_FREQ = 19;
+  ENET_WAIT_SND_MAX = 20;
+  ENET_CLIENT_EDITOR_CONNECT_KEY = 987654321;
+  ENET_CLIENT_CONNECT_KEY = 1234567890;
+}
+
+enum EditUgcDungeon {
+  EDIT_UGC_DUNGEON_EDIT = 0;
+  EDIT_UGC_DUNGEON_AUDIT = 1;
+  EDIT_UGC_DUNGEON_PUBLISHED = 2;
+}
+
+enum EditUgcDungeonState {
+  EditUgcDungeonState_EDIT_UGC_DUNGEON_EDIT = 0;
+  EditUgcDungeonState_EDIT_UGC_DUNGEON_AUDIT = 1;
+  EditUgcDungeonState_EDIT_UGC_DUNGEON_PUBLISHED = 2;
+}
+
+enum EffigyChallengeV4PrepareState {
+  EFFIGY_CHALLENGE_V4_PREPARE_STATE_IDLE = 0;
+  EFFIGY_CHALLENGE_V4_PREPARE_STATE_CHANGING_AVATAR = 1;
+  EFFIGY_CHALLENGE_V4_PREPARE_STATE_READY = 2;
+}
+
+enum EffigyChallengeV4RestartDungeonEndReason {
+  EFFIGY_CHALLENGE_V4_RESTART_DUNGEON_END_REASON_NONE = 0;
+  EFFIGY_CHALLENGE_V4_RESTART_DUNGEON_END_REASON_TIMEOUT = 1;
+  EFFIGY_CHALLENGE_V4_RESTART_DUNGEON_END_REASON_REJECT = 2;
+}
+
+enum EnetReason {
+  ENET_REASON_TIMEOUT = 0;
+  ENET_REASON_CLIENT_CLOSE = 1;
+  ENET_REASON_CLIENT_REBIND_FAIL = 2;
+  ENET_REASON_CLIENT_SHUTDOWN = 3;
+  ENET_REASON_SERVER_RELOGIN = 4;
+  ENET_REASON_SERVER_KICK = 5;
+  ENET_REASON_SERVER_SHUTDOWN = 6;
+  ENET_REASON_NOT_FOUND_SESSION = 7;
+  ENET_REASON_LOGIN_UNFINISHED = 8;
+  ENET_REASON_PACKET_FREQ_TOO_HIGH = 9;
+  ENET_REASON_PING_TIMEOUT = 10;
+  ENET_REASON_TRANSFER_FAILED = 11;
+  ENET_REASON_SERVER_KILL_CLIENT = 12;
+  ENET_REASON_CHECK_MOVE_SPEED = 13;
+  ENET_REASON_ACCOUNT_PASSWORD_CHANGE = 14;
+  ENET_REASON_SECURITY_KICK = 15;
+  ENET_REASON_LUA_SHELL_TIMEOUT = 16;
+  ENET_REASON_SDKFAIL_KICK = 17;
+  ENET_REASON_PACKET_COST_TIME = 18;
+  ENET_REASON_PACKET_UNION_FREQ = 19;
+  ENET_REASON_WAIT_SND_MAX = 20;
+  ENET_REASON_ACCOUNT_TYPE_BLOCK_LOGIN = 21;
+  ENET_REASON_CLIENT_EDITOR_CONNECT_KEY = 987654321;
+  ENET_REASON_CLIENT_CONNECT_KEY = 1234567890;
+}
+
+enum EnterCustomDungeonType {
+  ENTER_CUSTOM_DUNGEON_TYPE_NONE = 0;
+  ENTER_CUSTOM_DUNGEON_TYPE_EDIT = 1;
+  ENTER_CUSTOM_DUNGEON_TYPE_PLAY = 2;
+  ENTER_CUSTOM_DUNGEON_TYPE_OFFICIAL = 3;
+}
+
+enum EnterReason {
+  ENTER_REASON_NONE = 0;
+  ENTER_REASON_LOGIN = 1;
+  ENTER_REASON_DUNGEON_REPLAY = 11;
+  ENTER_REASON_DUNGEON_REVIVE_ON_WAYPOINT = 12;
+  ENTER_REASON_DUNGEON_ENTER = 13;
+  ENTER_REASON_DUNGEON_QUIT = 14;
+  ENTER_REASON_GM = 21;
+  ENTER_REASON_QUEST_ROLLBACK = 31;
+  ENTER_REASON_REVIVAL = 32;
+  ENTER_REASON_PERSONAL_SCENE = 41;
+  ENTER_REASON_TRANS_POINT = 42;
+  ENTER_REASON_CLIENT_TRANSMIT = 43;
+  ENTER_REASON_FORCE_DRAG_BACK = 44;
+  ENTER_REASON_TEAM_KICK = 51;
+  ENTER_REASON_TEAM_JOIN = 52;
+  ENTER_REASON_TEAM_BACK = 53;
+  ENTER_REASON_MUIP = 54;
+  ENTER_REASON_DUNGEON_INVITE_ACCEPT = 55;
+  ENTER_REASON_LUA = 56;
+  ENTER_REASON_ACTIVITY_LOAD_TERRAIN = 57;
+  ENTER_REASON_HOST_FROM_SINGLE_TO_MP = 58;
+  ENTER_REASON_MP_PLAY = 59;
+  ENTER_REASON_ANCHOR_POINT = 60;
+  ENTER_REASON_LUA_SKIP_UI = 61;
+  ENTER_REASON_RELOAD_TERRAIN = 62;
+  ENTER_REASON_DRAFT_TRANSFER = 63;
+  ENTER_REASON_ENTER_HOME = 64;
+  ENTER_REASON_EXIT_HOME = 65;
+  ENTER_REASON_CHANGE_HOME_MODULE = 66;
+  ENTER_REASON_GALLERY = 67;
+  ENTER_REASON_HOME_SCENE_JUMP = 68;
+  ENTER_REASON_HIDE_AND_SEEK = 69;
+  ENTER_REASON_SUMMER_TIME_MIST_ZONE = 70;
+  ENTER_REASON_FORCE_QUIT_SCENE = 71;
+  ENTER_REASON_HERO_COURSE = 72;
+  ENTER_REASON_TRANS_CLIMATE = 73;
+  ENTER_REASON_SUMMER_TIME_BOAT_RESTART = 74;
+  ENTER_REASON_TSURUMI_MIST_CLIMATE = 75;
+  ENTER_REASON_TSURUMI_REGIONAL_MIST_CLIMATE = 76;
+  ENTER_REASON_WINTER_CAMP_RESTART = 77;
+  ENTER_REASON_TALK_EXEC_TRANSFER = 78;
+  ENTER_REASON_SEALAMP_BOAT_RESTART = 79;
+  ENTER_REASON_SEALAMP_BOAT_BACK = 80;
+  ENTER_REASON_CHALLENGE_INTERRUPT_BACK = 81;
+  ENTER_REASON_IRODORI_MASTER_TRANSFER = 82;
+  ENTER_REASON_GALLERY_BACK = 83;
+  ENTER_REASON_SUMMER_TIME_V2_BOAT_RESTART = 84;
+  ENTER_REASON_ISLAND_PARTY_GALLERY_START_FAILED = 85;
+  ENTER_REASON_GRAVEN_INNOCENCE_RACE_RESTART = 86;
+  ENTER_REASON_VINTAGE_HUNTING_TRANSFER = 87;
+  ENTER_REASON_FUNGUS_FIGHTER_TRANSFER = 88;
+  ENTER_REASON_BRICK_BREAKER = 89;
+  ENTER_REASON_BRICK_BREAKER_SINGLE = 90;
+  ENTER_REASON_TRANSFER_GUARD_STOP = 91;
+  ENTER_REASON_COIN_COLLECT_SINGLE = 92;
+  ENTER_REASON_LAN_V3_BOAT_TRANSFER = 93;
+  ENTER_REASON_LAN_V3_RACE_RESTART = 94;
+}
+
+enum EnterType {
+  ENTER_TYPE_ENTER_NONE = 0;
+  ENTER_TYPE_ENTER_SELF = 1;
+  ENTER_TYPE_ENTER_GOTO = 2;
+  ENTER_TYPE_ENTER_JUMP = 3;
+  ENTER_TYPE_ENTER_OTHER = 4;
+  ENTER_TYPE_ENTER_BACK = 5;
+  ENTER_TYPE_ENTER_DUNGEON = 6;
+  ENTER_TYPE_ENTER_DUNGEON_REPLAY = 7;
+  ENTER_TYPE_ENTER_GOTO_BY_PORTAL = 8;
+  ENTER_TYPE_ENTER_SELF_HOME = 9;
+  ENTER_TYPE_ENTER_OTHER_HOME = 10;
+  ENTER_TYPE_ENTER_GOTO_RECREATE = 11;
+}
+
+enum EnterUgcDungeon {
+  ENTER_UGC_DUNGEON_NONE = 0;
+  ENTER_UGC_DUNGEON_TRIAL_IN_EDIT_DUNGEON = 1;
+  ENTER_UGC_DUNGEON_TRIAL_IN_WORLD = 2;
+  ENTER_UGC_DUNGEON_PLAY = 3;
+  ENTER_UGC_DUNGEON_OFFICIAL = 4;
+  ENTER_UGC_DUNGEON_BY_GM = 5;
+  ENTER_UGC_DUNGEON_BY_EDIT = 6;
+  ENTER_UGC_DUNGEON_TRIAL_ONE_ROOM = 7;
+}
+
+enum EnterUgcDungeonType {
+  ENTER_UGC_DUNGEON_TYPE_NONE = 0;
+  ENTER_UGC_DUNGEON_TYPE_TRIAL_IN_EDIT_DUNGEON = 1;
+  ENTER_UGC_DUNGEON_TYPE_TRIAL_IN_WORLD = 2;
+  ENTER_UGC_DUNGEON_TYPE_PLAY = 3;
+  ENTER_UGC_DUNGEON_TYPE_OFFICIAL = 4;
+  ENTER_UGC_DUNGEON_TYPE_BY_GM = 5;
+  ENTER_UGC_DUNGEON_TYPE_BY_EDIT = 6;
+  ENTER_UGC_DUNGEON_TYPE_TRIAL_ONE_ROOM = 7;
+}
+
+enum EventTriggerType {
+  EVENT_TRIGGER_TYPE_NONE = 0;
+  EVENT_TRIGGER_TYPE_ENTER_FORCE = 1;
+}
+
+enum ExchangeMcoinType {
+  EXCHANGEMCOIN_NONE = 0;
+  EXCHANGEMCOIN_PCM_TO_PSN = 1;
+  EXCHANGEMCOIN_PSN_TO_PCM = 2;
+}
+
+enum ExpeditionState {
+  EXPEDITION_STATE_NONE = 0;
+  EXPEDITION_STATE_STARTED = 1;
+  EXPEDITION_STATE_FINISHED = 2;
+  EXPEDITION_STATE_REWARDED = 3;
+  EXPEDITION_STATE_LOCKED = 4;
+}
+
+enum ExploreType {
+  EXPLORE_NONE = 0;
+  EXPLORE_CRYSTAL = 1;
+  EXPLORE_CHEST = 2;
+  EXPLORE_TEMPLE = 3;
+  EXPLORE_TELEPORT = 4;
+}
+
+enum FeatureBlockType {
+  FEATURE_BLOCK_TYPE_NONE = 0;
+  FEATURE_BLOCK_TYPE_CHAT = 1;
+  FEATURE_BLOCK_TYPE_MP = 2;
+  FEATURE_BLOCK_TYPE_CRC = 3;
+  FEATURE_BLOCK_TYPE_HOME = 4;
+  FEATURE_BLOCK_TYPE_HALL_CUSTOM = 5;
+  FEATURE_BLOCK_TYPE_BEYOND = 6;
+  FEATURE_BLOCK_TYPE_BEYOND_MP = 7;
+  FEATURE_BLOCK_TYPE_BEYOND_DISPLAY_COSTUME = 8;
+  FEATURE_BLOCK_TYPE_BEYOND_UPDATE_COSTUME = 9;
+  FEATURE_BLOCK_TYPE_BEYOND_ARCHIVE = 10;
+  FEATURE_BLOCK_TYPE_BEYOND_ROOM = 11;
+  FEATURE_BLOCK_TYPE_BEYOND_GACHA_GIFT = 12;
+  FEATURE_BLOCK_TYPE_BEYOND_SHOP_GIFT = 13;
+  FEATURE_BLOCK_TYPE_BEYOND_VOICE_CHAT = 14;
+}
+
+enum FetterState {
+  FETTER_STATE_NONE = 0;
+  FETTER_STATE_NOT_OPEN = 1;
+  FETTER_STATE_OPEN = 2;
+  FETTER_STATE_FINISH = 3;
+  FETTER_STATE_CONCEAL = 4;
+}
+
+enum FireworksLaunchParamType {
+  FIREWORKS_LAUNCH_PARAM_TYPE_NONE = 0;
+  FIREWORKS_LAUNCH_PARAM_TYPE_REPEAT = 1;
+  FIREWORKS_LAUNCH_PARAM_TYPE_INTERVAL = 2;
+  FIREWORKS_LAUNCH_PARAM_TYPE_DELAY = 3;
+  FIREWORKS_LAUNCH_PARAM_TYPE_ROUND_INTERVAL = 4;
+  FIREWORKS_LAUNCH_PARAM_TYPE_MAX = 5;
+}
+
+enum FireworksReformParamType {
+  FIREWORKS_REFORM_PARAM_TYPE_NONE = 0;
+  FIREWORKS_REFORM_PARAM_TYPE_COLOR = 1;
+  FIREWORKS_REFORM_PARAM_TYPE_HEIGHT = 2;
+  FIREWORKS_REFORM_PARAM_TYPE_SIZE = 3;
+  FIREWORKS_REFORM_PARAM_TYPE_DENSITY = 4;
+  FIREWORKS_REFORM_PARAM_TYPE_ROTATION = 5;
+}
+
+enum FishBattleResult {
+  FISH_BATTLE_RESULT_NONE = 0;
+  FISH_BATTLE_RESULT_SUCC = 1;
+  FISH_BATTLE_RESULT_FAIL = 2;
+  FISH_BATTLE_RESULT_TIMEOUT = 3;
+  FISH_BATTLE_RESULT_CANCEL = 4;
+  FISH_BATTLE_RESULT_EXIT = 5;
+}
+
+enum FishEscapeReason {
+  FISH_ESCAPE_REASON_NONE = 0;
+  FISH_ESCAPE_REASON_SHOCKED = 1;
+  FISH_ESCAPE_REASON_UNHOOK = 2;
+}
+
+enum ForgeQueueManipulateType {
+  FORGE_QUEUE_MANIPULATE_TYPE_RECEIVE_OUTPUT = 0;
+  FORGE_QUEUE_MANIPULATE_TYPE_STOP_FORGE = 1;
+}
+
+enum ForwardType {
+  FORWARD_TYPE_LOCAL = 0;
+  FORWARD_TYPE_TO_ALL = 1;
+  FORWARD_TYPE_TO_ALL_EXCEPT_CUR = 2;
+  FORWARD_TYPE_TO_HOST = 3;
+  FORWARD_TYPE_TO_ALL_GUEST = 4;
+  FORWARD_TYPE_TO_PEER = 5;
+  FORWARD_TYPE_TO_PEERS = 6;
+  FORWARD_TYPE_ONLY_SERVER = 7;
+  FORWARD_TYPE_TO_ALL_EXIST_EXCEPT_CUR = 8;
+}
+
+enum FoundationOpType {
+  FOUNDATION_OP_TYPE_NONE = 0;
+  FOUNDATION_OP_TYPE_BUILD = 1;
+  FOUNDATION_OP_TYPE_DEMOLITION = 2;
+  FOUNDATION_OP_TYPE_REBUILD = 3;
+  FOUNDATION_OP_TYPE_ROTATE = 4;
+  FOUNDATION_OP_TYPE_LOCK = 5;
+  FOUNDATION_OP_TYPE_UNLOCK = 6;
+}
+
+enum FoundationStatus {
+  FOUNDATION_STATUS_NONE = 0;
+  FOUNDATION_STATUS_INIT = 1;
+  FOUNDATION_STATUS_BUILDING = 2;
+  FOUNDATION_STATUS_BUILT = 3;
+}
+
+enum FriendEnterHomeOption {
+  FRIEND_ENTER_HOME_OPTION_NEED_CONFIRM = 0;
+  FRIEND_ENTER_HOME_OPTION_REFUSE = 1;
+  FRIEND_ENTER_HOME_OPTION_DIRECT = 2;
+}
+
+enum FriendOnlineState {
+  FRIEND_ONLINE_STATE_DISCONNECT = 0;
+  FRIEND_ONLINE_STATE_ONLINE = 1;
+}
+
+enum GCGActionType {
+  GCG_ACTION_TYPE_NONE = 0;
+  GCG_ACTION_TYPE_SPECIAL_PHASE = 1;
+  GCG_ACTION_TYPE_NEXT_PHASE = 2;
+  GCG_ACTION_TYPE_DRAW = 3;
+  GCG_ACTION_TYPE_REDRAW = 4;
+  GCG_ACTION_TYPE_SELECT_ONSTAGE = 5;
+  GCG_ACTION_TYPE_ROLL = 6;
+  GCG_ACTION_TYPE_REROLL = 7;
+  GCG_ACTION_TYPE_ATTACK = 8;
+  GCG_ACTION_TYPE_PLAY_CARD = 9;
+  GCG_ACTION_TYPE_PASS = 10;
+  GCG_ACTION_TYPE_REBOOT = 11;
+  GCG_ACTION_TYPE_GAME_OVER = 12;
+  GCG_ACTION_TYPE_TRIGGER = 13;
+  GCG_ACTION_TYPE_PHASE_EXIT = 14;
+  GCG_ACTION_TYPE_CUSTOM = 15;
+  GCG_ACTION_TYPE_NOTIFY_COST = 16;
+  GCG_ACTION_TYPE_AFTER_OPERATION = 17;
+  GCG_ACTION_TYPE_USE_SKILL = 18;
+  GCG_ACTION_TYPE_NOTIFY_SKILL_PREVIEW = 19;
+  GCG_ACTION_TYPE_PREVIEW_ATTACK = 20;
+  GCG_ACTION_TYPE_PREVIEW_AFTER_ATTACK = 21;
+  GCG_ACTION_TYPE_SEND_MESSAGE = 22;
+  GCG_ACTION_TYPE_WAITING_CHARACTER = 23;
+  GCG_ACTION_TYPE_TRIGGER_SKILL = 24;
+  GCG_ACTION_TYPE_BEFORE_NEXT_OPERATION = 25;
+  GCG_ACTION_TYPE_REMOVE_CHARACTER_CARD = 26;
+}
+
+enum GCGCardState {
+  GCG_CARD_STATE_HIDE = 0;
+  GCG_CARD_STATE_SELF = 1;
+  GCG_CARD_STATE_SHOW = 2;
+}
+
+enum GCGChallengeType {
+  GCG_CHALLENGE_NONE = 0;
+  GCG_CHALLENGE_CONST = 1;
+  GCG_CHALLENGE_WEEK = 2;
+  GCG_CHALLENGE_WORLD = 3;
+}
+
+enum GCGClientPerformType {
+  GCG_CLIENT_PERFORM_TYPE_INVALID = 0;
+  GCG_CLIENT_PERFORM_TYPE_CARD_EXCHANGE = 1;
+  GCG_CLIENT_PERFORM_TYPE_FIRST_HAND = 2;
+  GCG_CLIENT_PERFORM_TYPE_REROLL = 3;
+  GCG_CLIENT_PERFORM_TYPE_PREFORM_COST_REVISE = 4;
+  GCG_CLIENT_PERFORM_TYPE_REDRAW = 5;
+  GCG_CLIENT_PERFORM_TYPE_HISTORY = 6;
+}
+
+enum GCGControllerValue {
+  GCG_CONTROLLER_NONE = 0;
+  GCG_CONTROLLER_A = 1;
+  GCG_CONTROLLER_B = 2;
+}
+
+enum GCGDiceSideType {
+  GCG_DICE_SIDE_TYPE_INVALID = 0;
+  GCG_DICE_SIDE_TYPE_CRYO = 1;
+  GCG_DICE_SIDE_TYPE_HYDRO = 2;
+  GCG_DICE_SIDE_TYPE_PYRO = 3;
+  GCG_DICE_SIDE_TYPE_ELECTRO = 4;
+  GCG_DICE_SIDE_TYPE_GEO = 5;
+  GCG_DICE_SIDE_TYPE_DENDRO = 6;
+  GCG_DICE_SIDE_TYPE_ANEMO = 7;
+  GCG_DICE_SIDE_TYPE_PAIMON = 8;
+}
+
+enum GCGEndReason {
+  GCG_END_REASON_DEFAULT = 0;
+  GCG_END_REASON_DIE = 1;
+  GCG_END_REASON_SURRENDER = 2;
+  GCG_END_REASON_DISCONNECTED = 3;
+  GCG_END_REASON_ROUND_LIMIT = 4;
+  GCG_END_REASON_GM = 5;
+  GCG_END_REASON_NO_PLAYER = 6;
+  GCG_END_REASON_GIVE_UP = 7;
+  GCG_END_REASON_INIT_TIMEOUT = 8;
+  GCG_END_REASON_EFFECT = 9;
+  GCG_END_REASON_EXPIRE_TIMEOUT = 10;
+}
+
+enum GCGGameBusinessType {
+  GCG_GAME_BUSINESS_TYPE_NONE = 0;
+  GCG_GAME_BUSINESS_TYPE_GM = 1;
+  GCG_GAME_BUSINESS_TYPE_MATCH = 2;
+  GCG_GAME_BUSINESS_TYPE_PVP = 3;
+  GCG_GAME_BUSINESS_TYPE_TAVERN_CHALLENGE = 4;
+  GCG_GAME_BUSINESS_TYPE_CONST_CHALLENGE = 5;
+  GCG_GAME_BUSINESS_TYPE_WORLD_CHALLENGE = 6;
+  GCG_GAME_BUSINESS_TYPE_BOSS_CHALLENGE = 7;
+  GCG_GAME_BUSINESS_TYPE_WEEK_CHALLENGE = 8;
+  GCG_GAME_BUSINESS_TYPE_BREAK_CHALLENGE = 9;
+  GCG_GAME_BUSINESS_TYPE_QUEST = 10;
+  GCG_GAME_BUSINESS_TYPE_GUIDE_GROUP = 11;
+  GCG_GAME_BUSINESS_TYPE_OTHER = 12;
+  GCG_GAME_BUSINESS_TYPE_ACTIVITY_JOURNEY = 13;
+  GCG_GAME_BUSINESS_TYPE_PVE_ACTIVITY = 14;
+  GCG_GAME_BUSINESS_TYPE_ARENA = 15;
+  GCG_GAME_BUSINESS_TYPE_ACTIVITY_PVE_INFINITE = 16;
+  GCG_GAME_BUSINESS_TYPE_ACTIVITY_PVE_PUZZLE = 17;
+  GCG_GAME_BUSINESS_TYPE_ACTIVITY_PVE_AUTO_BATTLE_CARD = 18;
+}
+
+enum GCGIntentionChangeType {
+  GCG_INTENTION_CHANGE_TYPE_NONE = 0;
+  GCG_INTENTION_CHANGE_TYPE_RM = 1;
+}
+
+enum GCGLevelType {
+  GCG_LEVEL_TYPE_NONE = 0;
+  GCG_LEVEL_TYPE_CONST = 1;
+  GCG_LEVEL_TYPE_WEEK = 2;
+  GCG_LEVEL_TYPE_WORLD = 3;
+  GCG_LEVEL_TYPE_BOSS = 4;
+  GCG_LEVEL_TYPE_CHARACTER = 5;
+  GCG_LEVEL_TYPE_BREAK = 6;
+  GCG_LEVEL_TYPE_QUEST = 7;
+  GCG_LEVEL_TYPE_GUIDE_GROUP = 8;
+  GCG_LEVEL_TYPE_OTHER = 9;
+  GCG_LEVEL_TYPE_JOURNEY = 10;
+  GCG_LEVEL_TYPE_PVE = 11;
+  GCG_LEVEL_TYPE_PVE_INFINITE = 12;
+  GCG_LEVEL_TYPE_PVE_PUZZLE = 13;
+}
+
+enum GCGPhaseType {
+  GCG_PHASE_TYPE_INVALID = 0;
+  GCG_PHASE_TYPE_START = 1;
+  GCG_PHASE_TYPE_DRAW = 2;
+  GCG_PHASE_TYPE_ON_STAGE = 3;
+  GCG_PHASE_TYPE_DICE = 4;
+  GCG_PHASE_TYPE_MAIN = 5;
+  GCG_PHASE_TYPE_END = 6;
+  GCG_PHASE_TYPE_DIE = 7;
+  GCG_PHASE_TYPE_FIN = 8;
+  GCG_PHASE_TYPE_PRE_MAIN = 9;
+  GCG_PHASE_TYPE_REROLL = 10;
+  GCG_PHASE_TYPE_REDRAW = 11;
+  GCG_PHASE_TYPE_DISCOVER = 12;
+  GCG_PHASE_TYPE_AUTO_BATTLE_CARD_START = 13;
+  GCG_PHASE_TYPE_AUTO_BATTLE_CARD_MAIN = 14;
+  GCG_PHASE_TYPE_AUTO_BATTLE_CARD_PRE_MAIN = 15;
+}
+
+enum GCGReason {
+  GCG_REASON_DEFAULT = 0;
+  GCG_REASON_EFFECT = 1;
+  GCG_REASON_COST = 2;
+  GCG_REASON_GM = 3;
+  GCG_REASON_ATTACK = 4;
+  GCG_REASON_REBOOT = 5;
+  GCG_REASON_PLAY_CARD = 6;
+  GCG_REASON_QUICKLY_ONSTAGE = 7;
+  GCG_REASON_REMOVE_AFTER_DIE = 8;
+  GCG_REASON_INIT = 9;
+  GCG_REASON_EFFECT_DAMAGE = 10;
+  GCG_REASON_EFFECT_HEAL = 11;
+  GCG_REASON_EFFECT_REVIVE = 12;
+  GCG_REASON_INIT_ONSTAGE = 13;
+  GCG_REASON_DIE_ONSTAGE = 14;
+  GCG_REASON_SELECT_ONSTAGE = 15;
+  GCG_REASON_CHARACTER_DIE = 16;
+  GCG_REASON_REVIVE_WHEN_DEATH = 17;
+  GCG_REASON_TRANSFER_TO_OPPONENT = 18;
+  GCG_REASON_TRANSFER_DICE = 19;
+}
+
+enum GCGSettleOption {
+  GCG_SETTLE_OPTION_OPT_NONE = 0;
+  GCG_SETTLE_OPTION_OPT_EXIT = 1;
+  GCG_SETTLE_OPTION_OPT_CONTINUE = 2;
+  GCG_SETTLE_OPTION_OPT_RESTART = 3;
+}
+
+enum GCGSkillHpChangeType {
+  GCG_SKILL_HP_CHANGE_TYPE_NONE = 0;
+  GCG_SKILL_HP_CHANGE_TYPE_DAMAGE = 1;
+  GCG_SKILL_HP_CHANGE_TYPE_HEAL = 2;
+}
+
+enum GCGTargetType {
+  GCG_TARGET_NONE = 0;
+  GCG_TARGET_CARD = 1;
+  GCG_TARGET_DICE = 2;
+}
+
+enum GCGTavernNPCState {
+  GCG_TRAVERN_NPC_STATE_NONE = 0;
+  GCG_TRAVERN_NPC_STATE_DUEL = 1;
+  GCG_TRAVERN_NPC_STATE_STAND = 2;
+}
+
+enum GCGZoneType {
+  GCG_ZONE_TYPE_INVALID = 0;
+  GCG_ZONE_TYPE_DECK = 1;
+  GCG_ZONE_TYPE_HAND = 2;
+  GCG_ZONE_TYPE_CHARACTER = 3;
+  GCG_ZONE_TYPE_MODIFY = 4;
+  GCG_ZONE_TYPE_SUMMON = 5;
+  GCG_ZONE_TYPE_ASSIST = 7;
+  GCG_ZONE_TYPE_ONSTAGE = 8;
+  GCG_ZONE_TYPE_RULE = 9;
+}
+
+enum GadgetBornType {
+  GADGET_BORN_TYPE_NONE = 0;
+  GADGET_BORN_TYPE_IN_AIR = 1;
+  GADGET_BORN_TYPE_PLAYER = 2;
+  GADGET_BORN_TYPE_MONSTER_HIT = 3;
+  GADGET_BORN_TYPE_MONSTER_DIE = 4;
+  GADGET_BORN_TYPE_GADGET = 5;
+  GADGET_BORN_TYPE_GROUND = 6;
+}
+
+enum GadgetGuestBanDrop {
+  GADGET_GUEST_BAN_NONE = 0;
+  GADGET_GUEST_BAN_DIE_LUA = 1;
+  GADGET_GUEST_BAN_SUBFIELD = 2;
+}
+
+enum GadgetPlayType {
+  GADGET_PLAY_NONE = 0;
+  GADGET_PLAY_CRUSIBLE = 1;
+}
+
+enum GalleryStageType {
+  GALLERY_STAGE_TYPE_NONE = 0;
+  GALLERY_STAGE_TYPE_PRESTART = 1;
+  GALLERY_STAGE_TYPE_START = 2;
+}
+
+enum GalleryStartSource {
+  GALLERY_START_SOURCE_BY_NONE = 0;
+  GALLERY_START_SOURCE_BY_MATCH = 1;
+  GALLERY_START_SOURCE_BY_DRAFT = 2;
+}
+
+enum GalleryStopReason {
+  GALLERY_STOP_REASON_NONE = 0;
+  GALLERY_STOP_REASON_TIMEUP = 1;
+  GALLERY_STOP_REASON_CLIENT_INTERRUPT = 2;
+  GALLERY_STOP_REASON_LUA_INTERRUPT_SUCCESS = 3;
+  GALLERY_STOP_REASON_LUA_INTERRUPT_FAIL = 4;
+  GALLERY_STOP_REASON_OWNER_LEAVE_SCENE = 5;
+  GALLERY_STOP_REASON_PLAY_INIT_FAILED = 6;
+  GALLERY_STOP_REASON_OTHER_PLAYER_ENTER = 7;
+  GALLERY_STOP_REASON_AVATAR_DIE = 8;
+  GALLERY_STOP_REASON_FINISHED = 9;
+  GALLERY_STOP_REASON_FUNGUS_ALL_DIE = 10;
+  GALLERY_STOP_REASON_LIFE_COUNT_ZERO = 11;
+  GALLERY_STOP_REASON_ACTIVITY_CLOSED = 12;
+  GALLERY_STOP_REASON_LEAVE_REGION_FAIL = 13;
+  GALLERY_STOP_REASON_HEART_BLOOD_USED_OUT = 14;
+  GALLERY_STOP_REASON_GUARDIAN_STONE_DIE = 15;
+}
+
+enum GetUgcDungeonBriefType {
+  GET_UGC_DUNGEON_BRIEF_TYPE_NONE = 0;
+  GET_UGC_DUNGEON_BRIEF_TYPE_STARRED_DUNGEON = 1;
+  GET_UGC_DUNGEON_BRIEF_TYPE_STARRED_ROOM = 2;
+  GET_UGC_DUNGEON_BRIEF_TYPE_OWNER = 3;
+  GET_UGC_DUNGEON_BRIEF_TYPE_HISTORY = 4;
+  GET_UGC_DUNGEON_BRIEF_TYPE_SEARCH = 5;
+  GET_UGC_DUNGEON_BRIEF_TYPE_OFFICIAL = 6;
+  GET_UGC_DUNGEON_BRIEF_TYPE_TEMPLATE = 7;
+}
+
+enum GetUgcType {
+  GET_UGC_TYPE_NONE = 0;
+  GET_UGC_TYPE_MINE = 1;
+  GET_UGC_TYPE_PUBLISH = 2;
+}
+
+enum GroupLinkShowAreaState {
+  GROUP_LINK_SHOW_AREA_STATE_NONE = 0;
+  GROUP_LINK_SHOW_AREA_STATE_TRANSCULENT = 1;
+}
+
+enum GroupLoadStrategy {
+  GROUP_LOAD_NONE = 0;
+  GROUP_LOAD_SINGLE = 1;
+  GROUP_LOAD_MULTI = 2;
+  GROUP_LOAD_ALL = 3;
+}
+
+enum GroupVariableType {
+  VARIABLE_TYPE_NORMAL = 0;
+  VARIABLE_TYPE_LOGIC_STATE = 1;
+}
+
+enum HideAndSeekStageType {
+  HIDE_AND_SEEK_STAGE_TYPE_PREPARE = 0;
+  HIDE_AND_SEEK_STAGE_TYPE_PICK = 1;
+  HIDE_AND_SEEK_STAGE_TYPE_GAME = 2;
+  HIDE_AND_SEEK_STAGE_TYPE_HIDE = 3;
+  HIDE_AND_SEEK_STAGE_TYPE_SEEK = 4;
+  HIDE_AND_SEEK_STAGE_TYPE_SETTLE = 5;
+}
+
+enum HitColliderType {
+  HIT_COLLIDER_TYPE_INVALID = 0;
+  HIT_COLLIDER_TYPE_HIT_BOX = 1;
+  HIT_COLLIDER_TYPE_WET_HIT_BOX = 2;
+  HIT_COLLIDER_TYPE_HEAD_BOX = 3;
+}
+
+enum HomePlantFieldStatus {
+  HOME_PLANT_FIELD_STATUS_STATUE_NONE = 0;
+  HOME_PLANT_FIELD_STATUS_STATUE_SEED = 1;
+  HOME_PLANT_FIELD_STATUS_STATUE_SPROUT = 2;
+  HOME_PLANT_FIELD_STATUS_STATUE_GATHER = 3;
+}
+
+enum HuntingOfferState {
+  HUNTING_OFFER_STATE_NONE = 0;
+  HUNTING_OFFER_STATE_STARTED = 1;
+  HUNTING_OFFER_STATE_UNSTARTED = 2;
+  HUNTING_OFFER_STATE_SUCC = 3;
+}
+
+enum HuntingV2FailReason {
+  HUNTING_V2_FAIL_REASON_NONE = 0;
+  HUNTING_V2_FAIL_REASON_GIVEUP = 1;
+  HUNTING_V2_FAIL_REASON_TIMEOUT = 2;
+  HUNTING_V2_FAIL_REASON_LEAVE_REGION = 3;
+  HUNTING_V2_FAIL_REASON_LEAVE_SCENE = 4;
+  HUNTING_V2_FAIL_REASON_CROSS_WEEK = 5;
+  HUNTING_V2_FAIL_REASON_AVATAR_DIE = 6;
+}
+
+enum InBattleMechanicusCardChallengeState {
+  IN_BATTLE_MECHANICUS_CARD_CHALLENGE_STATE_NONE = 0;
+  IN_BATTLE_MECHANICUS_CARD_CHALLENGE_STATE_ON_GOING = 1;
+  IN_BATTLE_MECHANICUS_CARD_CHALLENGE_STATE_FAIL = 2;
+  IN_BATTLE_MECHANICUS_CARD_CHALLENGE_STATE_SUCCESS = 3;
+}
+
+enum InBattleMechanicusStageType {
+  IN_BATTLE_MECHANICUS_STAGE_TYPE_NONE = 0;
+  IN_BATTLE_MECHANICUS_STAGE_TYPE_BUILD = 1;
+  IN_BATTLE_MECHANICUS_STAGE_TYPE_CARD_FLIP = 2;
+  IN_BATTLE_MECHANICUS_STAGE_TYPE_KILL = 3;
+}
+
+enum InterOpType {
+  INTER_OP_TYPE_FINISH = 0;
+  INTER_OP_TYPE_START = 1;
+}
+
+enum InteractType {
+  INTERACT_TYPE_NONE = 0;
+  INTERACT_TYPE_PICK_ITEM = 1;
+  INTERACT_TYPE_GATHER = 2;
+  INTERACT_TYPE_OPEN_CHEST = 3;
+  INTERACT_TYPE_OPEN_STATUE = 4;
+  INTERACT_TYPE_CONSUME = 5;
+  INTERACT_TYPE_MP_PLAY_REWARD = 6;
+  INTERACT_TYPE_VIEW = 7;
+  INTERACT_TYPE_GENERAL_REWARD = 8;
+  INTERACT_TYPE_MIRACLE_RING = 9;
+  INTERACT_TYPE_FOUNDATION = 10;
+  INTERACT_TYPE_ECHO_SHELL = 11;
+  INTERACT_TYPE_HOME_GATHER = 12;
+  INTERACT_TYPE_ENV_ANIMAL = 13;
+  INTERACT_TYPE_QUEST_GADGET = 14;
+  INTERACT_TYPE_UI_INTERACT = 15;
+  INTERACT_TYPE_DESHRET_OBELISK = 16;
+}
+
+enum IslandPartySailStage {
+  ISLAND_PARTY_SAIL_STAGE_NONE = 0;
+  ISLAND_PARTY_SAIL_STAGE_SAIL = 1;
+  ISLAND_PARTY_SAIL_STAGE_BATTLE = 2;
+}
+
+enum LanV3BoatKickReason {
+  LAN_V3_KICK_REASON_NONE = 0;
+  LAN_V3_KICK_REASON_EXIT_VEHICLE = 1;
+  LAN_V3_KICK_REASON_AVATAR_DIE = 2;
+  LAN_V3_KICK_REASON_SLOW_ENTER = 3;
+}
+
+enum LanguageType {
+  LANGUAGE_TYPE_NONE = 0;
+  LANGUAGE_TYPE_EN = 1;
+  LANGUAGE_TYPE_SC = 2;
+  LANGUAGE_TYPE_TC = 3;
+  LANGUAGE_TYPE_FR = 4;
+  LANGUAGE_TYPE_DE = 5;
+  LANGUAGE_TYPE_ES = 6;
+  LANGUAGE_TYPE_PT = 7;
+  LANGUAGE_TYPE_RU = 8;
+  LANGUAGE_TYPE_JP = 9;
+  LANGUAGE_TYPE_KR = 10;
+  LANGUAGE_TYPE_TH = 11;
+  LANGUAGE_TYPE_VN = 12;
+  LANGUAGE_TYPE_ID = 13;
+  LANGUAGE_TYPE_TR = 14;
+  LANGUAGE_TYPE_IT = 15;
+}
+
+enum LeaveWorldReason {
+  LEAVE_WORLD_REASON_NONE = 0;
+  LEAVE_WORLD_REASON_LOGOUT = 1;
+  LEAVE_WORLD_REASON_BACK_MY_WORLD = 2;
+  LEAVE_WORLD_REASON_KICK_BY_OWNER = 3;
+}
+
+enum LifeByOwner {
+  LIFE_BY_OWNER_NONE = 0;
+  LIFE_BY_OWNER_V2 = 1;
+  LIFE_BY_OWNER_V3 = 2;
+}
+
+enum LoginRewardConfigType {
+  LOGIN_REWARD_IMMEDIDATE = 0;
+  LOGIN_REWARD_FIRST = 1;
+}
+
+enum LuaShellNotifyType {
+  LUASHELL_NOTIFY = 0;
+  LUASHELL_HIDE = 1;
+}
+
+enum LuaShellType {
+  LUA_SHELL_TYPE_LUASHELL_NONE = 0;
+  LUA_SHELL_TYPE_LUASHELL_NORMAL = 1;
+  LUA_SHELL_TYPE_LUASHELL_SECURITY = 2;
+  LUA_SHELL_TYPE_LUASHELL_SHELL_CODE = 3;
+}
+
+enum LunaRiteHintPointType {
+  LUNA_RITE_HINT_POINT_TYPE_NONE = 0;
+  LUNA_RITE_HINT_POINT_TYPE_RUNE = 1;
+  LUNA_RITE_HINT_POINT_TYPE_CHEST = 2;
+}
+
+enum LunaRiteHintStatusType {
+  LUNA_RITE_HINT_STATUS_TYPE_DEFAULT = 0;
+  LUNA_RITE_HINT_STATUS_TYPE_NO_COUNT = 1;
+  LUNA_RITE_HINT_STATUS_TYPE_FINISH = 2;
+}
+
+enum LunchBoxSlotType {
+  LUNCH_BOX_SLOT_NONE = 0;
+  LUNCH_BOX_SLOT_REVIVE = 1;
+  LUNCH_BOX_SLOT_HEAL = 2;
+}
+
+enum MailCollectState {
+  MAIL_COLLECT_STATE_COLLECTIBLE_UNKONW = 0;
+  MAIL_COLLECT_STATE_NOT_COLLECTIBLE = 1;
+  MAIL_COLLECT_STATE_COLLECTIBLE_UNCOLLECTED = 2;
+  MAIL_COLLECT_STATE_COLLECTIBLE_COLLECTED = 3;
+}
+
+enum MapMarkFromType {
+  MAP_MARK_FROM_TYPE_NONE = 0;
+  MAP_MARK_FROM_TYPE_MONSTER = 1;
+  MAP_MARK_FROM_TYPE_QUEST = 2;
+}
+
+enum MapMarkPointType {
+  MAP_MARK_POINT_TYPE_NPC = 0;
+  MAP_MARK_POINT_TYPE_QUEST = 1;
+  MAP_MARK_POINT_TYPE_SPECIAL = 2;
+  MAP_MARK_POINT_TYPE_MINE = 3;
+  MAP_MARK_POINT_TYPE_COLLECTION = 4;
+  MAP_MARK_POINT_TYPE_MONSTER = 5;
+  MAP_MARK_POINT_TYPE_FISH_POOL = 6;
+}
+
+enum MapMarkTipsType {
+  MAP_MARK_TIPS_TYPE_DUNGEON_ELEMENT_TRIAL = 0;
+}
+
+enum MarkNewType {
+  MARK_NEW_TYPE_NONE = 0;
+  MARK_NEW_TYPE_COMBINE = 1;
+  MARK_NEW_TYPE_FORGE = 2;
+}
+
+enum MatchReason {
+  MATCH_REASON_NONE = 0;
+  MATCH_REASON_FINISH = 1;
+  MATCH_REASON_PLAYER_CANCEL = 2;
+  MATCH_REASON_TIMEOUT = 3;
+  MATCH_REASON_PLAYER_CONFIRM = 4;
+  MATCH_REASON_FAILED = 5;
+  MATCH_REASON_SYSTEM_ERROR = 6;
+  MATCH_REASON_INTERRUPTED = 7;
+  MATCH_REASON_MP_UNAVAILABLE = 8;
+  MATCH_REASON_CONFIRM_TIMEOUT = 9;
+}
+
+enum MatchType {
+  MATCH_TYPE_NONE = 0;
+  MATCH_TYPE_DUNGEON = 1;
+  MATCH_TYPE_MP_PLAY = 2;
+  MATCH_TYPE_MECHANICUS = 3;
+  MATCH_TYPE_GENERAL = 4;
+  MATCH_TYPE_GCG = 5;
+}
+
+enum MaterialDeleteReturnType {
+  MATERIAL_DELETE_RETURN_TYPE_BAG = 0;
+  MATERIAL_DELETE_RETURN_TYPE_SEED = 1;
+}
+
+enum MathExpressionType {
+  MATH_EXPR_NONE = 0;
+  MATH_EXPR_LEVEL = 1;
+  MATH_EXPR_REGISTER_TIME = 2;
+  MATH_EXPR_LAST_LOGIN_TIME = 3;
+  MATH_EXPR_TOTAL_LOGIN_DAYS = 4;
+  MATH_EXPR_PLATFORM = 5;
+}
+
+enum ModifierAction {
+  MODIFIER_ACTION_ADDED = 0;
+  MODIFIER_ACTION_REMOVED = 1;
+}
+
+enum ModifierSource {
+  MODIFIER_SOURCE_NORMAL = 0;
+  MODIFIER_SOURCE_SERVER_BUFF = 1;
+  MODIFIER_SOURCE_SERVER = 2;
+}
+
+enum MonsterBornType {
+  MONSTER_BORN_TYPE_NONE = 0;
+  MONSTER_BORN_TYPE_DEFAULT = 1;
+  MONSTER_BORN_TYPE_RANDOM = 2;
+}
+
+enum MonsterChessPhase {
+  MONSTER_CHESS_PHASE_NONE = 0;
+  MONSTER_CHESS_PHASE_PREPARE = 1;
+  MONSTER_CHESS_PHASE_UI_SHOW = 2;
+  MONSTER_CHESS_PHASE_FIGHT = 3;
+  MONSTER_CHESS_PHASE_SETTLE = 4;
+}
+
+enum MonsterChessV2Phase {
+  MONSTER_CHESS_V2_PHASE_NONE = 0;
+  MONSTER_CHESS_V2_PHASE_PREPARE = 1;
+  MONSTER_CHESS_V2_PHASE_UI_SHOW = 2;
+  MONSTER_CHESS_V2_PHASE_FIGHT = 3;
+  MONSTER_CHESS_V2_PHASE_SETTLE = 4;
+}
+
+enum MonsterGuestBanDrop {
+  MONSTER_GUEST_BAN_NONE = 0;
+  MONSTER_GUEST_BAN_DIE_EXP = 1;
+  MONSTER_GUEST_BAN_DIE_LUA = 2;
+  MONSTER_GUEST_BAN_DIE_EXCEL = 4;
+  MONSTER_GUEST_BAN_DIE_ACTIVITY = 8;
+  MONSTER_GUEST_BAN_DROP_HP = 16;
+  MONSTER_GUEST_BAN_SUBFIELD = 32;
+}
+
+enum MotionState {
+  MOTION_STATE_NONE = 0;
+  MOTION_STATE_RESET = 1;
+  MOTION_STATE_STANDBY = 2;
+  MOTION_STATE_STANDBY_MOVE = 3;
+  MOTION_STATE_WALK = 4;
+  MOTION_STATE_RUN = 5;
+  MOTION_STATE_DASH = 6;
+  MOTION_STATE_CLIMB = 7;
+  MOTION_STATE_CLIMB_JUMP = 8;
+  MOTION_STATE_STANDBY_TO_CLIMB = 9;
+  MOTION_STATE_FIGHT = 10;
+  MOTION_STATE_JUMP = 11;
+  MOTION_STATE_DROP = 12;
+  MOTION_STATE_FLY = 13;
+  MOTION_STATE_SWIM_MOVE = 14;
+  MOTION_STATE_SWIM_IDLE = 15;
+  MOTION_STATE_SWIM_DASH = 16;
+  MOTION_STATE_SWIM_JUMP = 17;
+  MOTION_STATE_SLIP = 18;
+  MOTION_STATE_GO_UPSTAIRS = 19;
+  MOTION_STATE_FALL_ON_GROUND = 20;
+  MOTION_STATE_JUMP_UP_WALL_FOR_STANDBY = 21;
+  MOTION_STATE_JUMP_OFF_WALL = 22;
+  MOTION_STATE_POWERED_FLY = 23;
+  MOTION_STATE_LADDER_IDLE = 24;
+  MOTION_STATE_LADDER_MOVE = 25;
+  MOTION_STATE_LADDER_SLIP = 26;
+  MOTION_STATE_STANDBY_TO_LADDER = 27;
+  MOTION_STATE_LADDER_TO_STANDBY = 28;
+  MOTION_STATE_DANGER_STANDBY = 29;
+  MOTION_STATE_DANGER_STANDBY_MOVE = 30;
+  MOTION_STATE_DANGER_WALK = 31;
+  MOTION_STATE_DANGER_RUN = 32;
+  MOTION_STATE_DANGER_DASH = 33;
+  MOTION_STATE_CROUCH_IDLE = 34;
+  MOTION_STATE_CROUCH_MOVE = 35;
+  MOTION_STATE_CROUCH_ROLL = 36;
+  MOTION_STATE_NOTIFY = 37;
+  MOTION_STATE_LAND_SPEED = 38;
+  MOTION_STATE_MOVE_FAIL_ACK = 39;
+  MOTION_STATE_WATERFALL = 40;
+  MOTION_STATE_DASH_BEFORE_SHAKE = 41;
+  MOTION_STATE_SIT_IDLE = 42;
+  MOTION_STATE_FORCE_SET_POS = 43;
+  MOTION_STATE_QUEST_FORCE_DRAG = 44;
+  MOTION_STATE_FOLLOW_ROUTE = 45;
+  MOTION_STATE_SKIFF_BOARDING = 46;
+  MOTION_STATE_SKIFF_NORMAL = 47;
+  MOTION_STATE_SKIFF_DASH = 48;
+  MOTION_STATE_SKIFF_POWERED_DASH = 49;
+  MOTION_STATE_DESTROY_VEHICLE = 50;
+  MOTION_STATE_FLY_IDLE = 51;
+  MOTION_STATE_FLY_SLOW = 52;
+  MOTION_STATE_FLY_FAST = 53;
+  MOTION_STATE_AIM_MOVE = 54;
+  MOTION_STATE_AIR_COMPENSATION = 55;
+  MOTION_STATE_SORUSH_NORMAL = 56;
+  MOTION_STATE_NUM = 57;
+  MOTION_STATE_VEHICLE_FALL_ON_GROUND = 84;
+}
+
+enum MovingPlatformType {
+  MOVING_PLATFORM_TYPE_NONE = 0;
+  MOVING_PLATFORM_TYPE_USE_CONFIG = 1;
+  MOVING_PLATFORM_TYPE_ABILITY = 2;
+  MOVING_PLATFORM_TYPE_ROUTE = 3;
+}
+
+enum MpPlayType {
+  MP_PLAY_NONE = 0;
+  MP_PLAY_DUNGEON = 1;
+  MP_PLAY_CRUCIBLE = 2;
+}
+
+enum MpSettingType {
+  MP_SETTING_TYPE_NO_ENTER = 0;
+  MP_SETTING_TYPE_ENTER_FREELY = 1;
+  MP_SETTING_TYPE_ENTER_AFTER_APPLY = 2;
+}
+
+enum MultistagePlayType {
+  MULTISTAGE_PLAY_TYPE_NON = 0;
+  MULTISTAGE_PLAY_TYPE_MECHANICUS = 1;
+  MULTISTAGE_PLAY_TYPE_FLEUR_FAIR = 2;
+  MULTISTAGE_PLAY_TYPE_HIDE_AND_SEEK = 3;
+  MULTISTAGE_PLAY_TYPE_BOUNCE_CONJURING = 4;
+  MULTISTAGE_PLAY_TYPE_CHESS = 5;
+  MULTISTAGE_PLAY_TYPE_IRODORI_CHESS = 6;
+  MULTISTAGE_PLAY_TYPE_CHAR_AMUSEMENT = 7;
+  MULTISTAGE_PLAY_TYPE_BRICK_BREAKER = 8;
+  MULTISTAGE_PLAY_TYPE_COIN_COLLECT = 9;
+  MULTISTAGE_PLAY_TYPE_LAN_V3_BOAT = 10;
+  MULTISTAGE_PLAY_TYPE_FLEUR_FAIR_V2_PACMAN = 11;
+}
+
+enum NpcTalkState {
+  NPC_TALK_NONE = 0;
+  NPC_TALK_AUTO = 1;
+  NPC_TALK_MANUAL = 2;
+}
+
+enum OpActivityType {
+  OP_ACTIVITY_NONE = 0;
+  OP_ACTIVITY_SIGN_IN = 1;
+  OP_ACTIVITY_BONUS = 2;
+  OP_ACTIVITY_TRAVEL_BUSINESS = 3;
+  OP_ACTIVITY_CRUCIBLE = 4;
+}
+
+enum PacmanDungeonStopReason {
+  PACMAN_DUNGEON_STOP_REASON_NONE = 0;
+  PACMAN_DUNGEON_STOP_REASON_SUCCESS = 1;
+  PACMAN_DUNGEON_STOP_REASON_TIMEUP = 2;
+  PACMAN_DUNGEON_STOP_REASON_CLIENT_INTERRUPT = 3;
+  PACMAN_DUNGEON_STOP_REASON_CANCEL = 4;
+  PACMAN_DUNGEON_STOP_REASON_ACTIVITY_CLOSED = 5;
+  PACMAN_DUNGEON_STOP_REASON_FAIL = 6;
+}
+
+enum PlatformCategory {
+  PLATFORM_CATEGORY_NONE = 0;
+  PLATFORM_CATEGORY_PCM = 1;
+  PLATFORM_CATEGORY_PSN = 2;
+}
+
+enum PlatformType {
+  PLATFORM_TYPE_EDITOR = 0;
+  PLATFORM_TYPE_IOS = 1;
+  PLATFORM_TYPE_ANDROID = 2;
+  PLATFORM_TYPE_PC = 3;
+  PLATFORM_TYPE_PS4 = 4;
+  PLATFORM_TYPE_SERVER = 5;
+  PLATFORM_TYPE_CLOUD_ANDROID = 6;
+  PLATFORM_TYPE_CLOUD_IOS = 7;
+  PLATFORM_TYPE_PS5 = 8;
+  PLATFORM_TYPE_CLOUD_WEB = 9;
+  PLATFORM_TYPE_CLOUD_TV = 10;
+  PLATFORM_TYPE_CLOUD_MAC = 11;
+  PLATFORM_TYPE_CLOUD_PC = 12;
+  PLATFORM_TYPE_CLOUD_THIRD_PARTY_MOBILE = 13;
+  PLATFORM_TYPE_CLOUD_THIRD_PARTY_PC = 14;
+}
+
+enum PlayerDieOption {
+  PLAYER_DIE_OPTION_OPT_NONE = 0;
+  PLAYER_DIE_OPTION_OPT_REPLAY = 1;
+  PLAYER_DIE_OPTION_OPT_CANCEL = 2;
+  PLAYER_DIE_OPTION_OPT_REVIVE = 3;
+}
+
+enum PlayerDieType {
+  PLAYER_DIE_TYPE_NONE = 0;
+  PLAYER_DIE_TYPE_KILL_BY_MONSTER = 1;
+  PLAYER_DIE_TYPE_KILL_BY_GEAR = 2;
+  PLAYER_DIE_TYPE_FALL = 3;
+  PLAYER_DIE_TYPE_DRAWN = 4;
+  PLAYER_DIE_TYPE_ABYSS = 5;
+  PLAYER_DIE_TYPE_GM = 6;
+  PLAYER_DIE_TYPE_CLIMATE_COLD = 7;
+  PLAYER_DIE_TYPE_STORM_LIGHTING = 8;
+}
+
+enum PlayerTag {
+  PLAYER_TAG_NORMAL = 0;
+  PLAYER_TAG_SUB_ACCOUNT = 3;
+  PLAYER_TAG_SUB_ACCOUNT_TRANS_TO_NORMAL = 5;
+}
+
+enum PropChangeReason {
+  PROP_CHANGE_REASON_NONE = 0;
+  PROP_CHANGE_REASON_STATUE_RECOVER = 1;
+  PROP_CHANGE_REASON_ENERGY_BALL = 2;
+  PROP_CHANGE_REASON_ABILITY = 3;
+  PROP_CHANGE_REASON_LEVELUP = 4;
+  PROP_CHANGE_REASON_ITEM = 5;
+  PROP_CHANGE_REASON_AVATAR_CARD = 6;
+  PROP_CHANGE_REASON_CITY_LEVELUP = 7;
+  PROP_CHANGE_REASON_AVATAR_UPGRADE = 8;
+  PROP_CHANGE_REASON_AVATAR_PROMOTE = 9;
+  PROP_CHANGE_REASON_PLAYER_ADD_EXP = 10;
+  PROP_CHANGE_REASON_FINISH_QUEST = 11;
+  PROP_CHANGE_REASON_GM = 12;
+  PROP_CHANGE_REASON_MANUAL_ADJUST_WORLD_LEVEL = 13;
+}
+
+enum ProtEntityType {
+  PROT_ENTITY_TYPE_NONE = 0;
+  PROT_ENTITY_TYPE_AVATAR = 1;
+  PROT_ENTITY_TYPE_MONSTER = 2;
+  PROT_ENTITY_TYPE_NPC = 3;
+  PROT_ENTITY_TYPE_GADGET = 4;
+  PROT_ENTITY_TYPE_REGION = 5;
+  PROT_ENTITY_TYPE_WEAPON = 6;
+  PROT_ENTITY_TYPE_WEATHER = 7;
+  PROT_ENTITY_TYPE_SCENE = 8;
+  PROT_ENTITY_TYPE_TEAM = 9;
+  PROT_ENTITY_TYPE_MASSIVE_ENTITY = 10;
+  PROT_ENTITY_TYPE_MP_LEVEL = 11;
+  PROT_ENTITY_TYPE_PLAY_TEAM_ENTITY = 12;
+  PROT_ENTITY_TYPE_EYE_POINT = 13;
+  PROT_ENTITY_TYPE_MAX = 14;
+}
+
+enum PushTipsState {
+  PUSH_TIPS_STATE_NONE = 0;
+  PUSH_TIPS_STATE_START = 1;
+  PUSH_TIPS_STATE_READ = 2;
+  PUSH_TIPS_STATE_FINISH = 3;
+}
+
+enum QuestAbyssWarLevelStatus {
+  QUEST_ABYSS_WAR_LEVEL_STATUS_NONE = 0;
+  QUEST_ABYSS_WAR_LEVEL_STATUS_NOT_REFRESH = 1;
+  QUEST_ABYSS_WAR_LEVEL_STATUS_READY_TO_ACCEPT = 2;
+  QUEST_ABYSS_WAR_LEVEL_STATUS_RUNNING = 3;
+  QUEST_ABYSS_WAR_LEVEL_STATUS_FINISH = 4;
+  QUEST_ABYSS_WAR_LEVEL_STATUS_UNAVALIABLE = 5;
+}
+
+enum QuestAbyssWarLimitRegionStatus {
+  QUEST_ABYSS_WAR_LIMIT_REGION_STATUS_NONE = 0;
+  QUEST_ABYSS_WAR_LIMIT_REGION_STATUS_CLOSE = 1;
+  QUEST_ABYSS_WAR_LIMIT_REGION_STATUS_TO_BE_STARTED = 2;
+  QUEST_ABYSS_WAR_LIMIT_REGION_STATUS_START = 3;
+  QUEST_ABYSS_WAR_LIMIT_REGION_STATUS_TO_BE_CLOSED = 4;
+}
+
+enum QuestEventArchiveState {
+  QUEST_EVENT_ARCHIVE_STATE_NONE = 0;
+  QUEST_EVENT_ARCHIVE_STATE_AVALIABLE = 1;
+  QUEST_EVENT_ARCHIVE_STATE_RUNNING = 2;
+  QUEST_EVENT_ARCHIVE_STATE_FINISH = 3;
+}
+
+enum QuestSceneryState {
+  QUEST_SCENERY_STATE_NONE = 0;
+  QUEST_SCENERY_STATE_PAUSING = 1;
+  QUEST_SCENERY_STATE_RUNNING = 2;
+  QUEST_SCENERY_STATE_FINISH = 3;
+}
+
+enum QuestState {
+  QUEST_STATE_NONE = 0;
+  QUEST_STATE_UNSTARTED = 1;
+  QUEST_STATE_UNFINISHED = 2;
+  QUEST_STATE_FINISHED = 3;
+  QUEST_STATE_FAILED = 4;
+}
+
+enum QuitFocusReason {
+  QUIT_FOCUS_REASON_DEFAULT = 0;
+  QUIT_FOCUS_REASON_MUTUAL = 1;
+}
+
+enum RecordUsage {
+  RECORD_USAGE_UGC_RECORD_USAGE_NONE = 0;
+  RECORD_USAGE_UGC_RECORD_USAGE_IMPORT = 1;
+  RECORD_USAGE_UGC_RECORD_USAGE_PLAY = 2;
+  RECORD_USAGE_UGC_RECORD_USAGE_TRIAL = 3;
+  RECORD_USAGE_UGC_RECORD_USAGE_COMPARE = 4;
+}
+
+enum RegionSearchState {
+  REGION_SEARCH_STATE_NONE = 0;
+  REGION_SEARCH_STATE_UNSTARTED = 1;
+  REGION_SEARCH_STATE_STARTED = 2;
+  REGION_SEARCH_STATE_WAIT_REWARD = 3;
+  REGION_SEARCH_STATE_FINISHED = 4;
+}
+
+enum RegionType {
+  REGION_PRODUCT = 0;
+  REGION_EXAM = 1;
+  REGION_DEV_PUB = 2;
+  REGION_DEV_PRI = 3;
+}
+
+enum ReliquaryFilterKey {
+  RELIQUARY_FILTER_KEY_NONE = 0;
+  RELIQUARY_FILTER_KEY_LOCK = 1;
+  RELIQUARY_FILTER_KEY_LEVEL = 2;
+  RELIQUARY_FILTER_KEY_WEARING = 3;
+}
+
+enum ReliquaryFilterLevelState {
+  RELIQUARY_FILTER_LEVEL_STATE_NONE = 0;
+  RELIQUARY_FILTER_LEVEL_STATE_FULL_LEVEL = 1;
+  RELIQUARY_FILTER_LEVEL_STATE_NOT_FULL_LEVEL = 2;
+}
+
+enum ReliquaryFilterLockState {
+  RELIQUARY_FILTER_LOCK_STATE_NONE = 0;
+  RELIQUARY_FILTER_LOCK_STATE_LOCK = 1;
+  RELIQUARY_FILTER_LOCK_STATE_UNLOCK = 2;
+}
+
+enum ReliquaryFilterWearedState {
+  RELIQUARY_FILTER_WEARED_STATE_NONE = 0;
+  RELIQUARY_FILTER_WEARED_STATE_HAS_BEEN_WEARED = 1;
+  RELIQUARY_FILTER_WEARED_STATE_HAS_NOT_BEEN_WEARED = 2;
+}
+
+enum ReportReasonType {
+  REPORT_REASON_TYPE_NONE = 0;
+  REPORT_REASON_TYPE_DECEPTIVE_ADS = 1;
+  REPORT_REASON_TYPE_ABUSING = 2;
+  REPORT_REASON_TYPE_CHEAT = 3;
+  REPORT_REASON_TYPE_POLITICAL = 4;
+  REPORT_REASON_TYPE_OTHER = 5;
+  REPORT_REASON_TYPE_HOME = 6;
+  REPORT_REASON_TYPE_FLOOD = 7;
+  REPORT_REASON_TYPE_DLC_BUG = 8;
+  REPORT_REASON_TYPE_DLC_NOT_MATCH = 9;
+  REPORT_REASON_TYPE_TRICK_CONSUME = 10;
+  REPORT_REASON_TYPE_TRICK_THIRD_PARTY_TRANSACTION = 11;
+}
+
+enum ReportSubtype {
+  REPORT_SUBTYPE_REASON_SUBTYPE_NONE = 0;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_NICKNAME = 1;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_SIGNATURE = 2;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_ARRANGEMENT = 3;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_CHAT = 4;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_AVATAR_NAME = 5;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_OTHER = 6;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_LITTLE_DRILL_NAME = 7;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_UGC = 8;
+  REPORT_SUBTYPE_REASON_SUBTYPE_HALL_EDIT = 9;
+  REPORT_SUBTYPE_REASON_SUBTYPE_INVALID_CHAT_V2 = 10;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_COSTUME = 11;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_GIFT_TEXT = 12;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_LEVEL_DEPLOYMENT = 13;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_LEVEL_DESC = 14;
+  REPORT_SUBTYPE_REASON_SUBTYPE_HALL_DESC = 15;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_LEVEL_MAP = 16;
+  REPORT_SUBTYPE_REASON_SUBTYPE_CUSTOM_PROFILE_PICTURE = 17;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_DLC = 19;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_VOICE_CHAT = 20;
+  REPORT_SUBTYPE_REASON_SUBTYPE_BEYOND_MINIMAP = 21;
+  REPORT_SUBTYPE_REASON_SUBTYPE_ICE_CREATURE = 22;
+}
+
+enum ResetAvatarRenameReason {
+  RESET_AVATAR_RENAME_REASON_NONE = 0;
+  RESET_AVATAR_RENAME_REASON_IP_BLACK_LIST = 1;
+  RESET_AVATAR_RENAME_REASON_QUEST_AUDIT = 2;
+  RESET_AVATAR_RENAME_REASON_ACTIVE = 3;
+}
+
+enum ResinCostType {
+  RESIN_COST_TYPE_NONE = 0;
+  RESIN_COST_TYPE_NORMAL = 1;
+  RESIN_COST_TYPE_CONDENSE = 2;
+  RESIN_COST_TYPE_REUNION_PRIVILEGE = 3;
+  RESIN_COST_TYPE_OP_ACTIVITY = 4;
+  RESIN_COST_TYPE_MATERIAL = 5;
+  RESIN_COST_TYPE_FRAGILE = 6;
+  RESIN_COST_TYPE_TIMING = 7;
+  RESIN_COST_TYPE_HCOIN = 8;
+}
+
+enum ReunionReportedType {
+  REUNION_REPORTED_TYPE_REPORT_TYPE_NONE = 0;
+  REUNION_REPORTED_TYPE_REPORT_TYPE_START = 1;
+  REUNION_REPORTED_TYPE_REPORT_TYPE_DOUBLE = 2;
+}
+
+enum RogueCellState {
+  ROGUE_CELL_STATE_NONE = 0;
+  ROGUE_CELL_STATE_BATTLE = 1;
+  ROGUE_CELL_STATE_SUCCESS = 2;
+  ROGUE_CELL_STATE_FINISH = 3;
+  ROGUE_CELL_STATE_TAKEN_CHEST = 4;
+}
+
+enum RogueDiaryAvatarDisableStatus {
+  ROGUE_DIARY_AVATAR_DISABLE_STATUS_NONE = 0;
+  ROGUE_DIARY_AVATAR_DISABLE_STATUS_DEATH = 1;
+  ROGUE_DIARY_AVATAR_DISABLE_STATUS_TIRED = 2;
+  ROGUE_DIARY_AVATAR_DISABLE_STATUS_DUPLICATED = 3;
+}
+
+enum RogueEliteCellDifficultyType {
+  ROGUE_ELITE_CELL_DIFFICULTY_TYPE_NORMAL = 0;
+  ROGUE_ELITE_CELL_DIFFICULTY_TYPE_HARD = 1;
+}
+
+enum RoleCombatAvatarType {
+  ROLE_COMBAT_AVATAR_TYPE_NONE = 0;
+  ROLE_COMBAT_AVATAR_TYPE_FORMAL_MIRROR = 1;
+  ROLE_COMBAT_AVATAR_TYPE_TRIAL_MIRROR = 2;
+  ROLE_COMBAT_AVATAR_TYPE_RENT_MIRROR = 3;
+}
+
+enum RoleCombatCoinChangeReason {
+  ROLE_COMBAT_COIN_CHANGE_REASON_NONE = 0;
+  ROLE_COMBAT_COIN_CHANGE_REASON_INIT = 1;
+  ROLE_COMBAT_COIN_CHANGE_REASON_LEVEL_REWARD = 2;
+  ROLE_COMBAT_COIN_CHANGE_REASON_CARD_COST = 3;
+  ROLE_COMBAT_COIN_CHANGE_REASON_CHANCE_EFFECT = 4;
+  ROLE_COMBAT_COIN_CHANGE_REASON_GM = 5;
+  ROLE_COMBAT_COIN_CHANGE_REASON_BONUS_REBATE = 6;
+  ROLE_COMBAT_COIN_CHANGE_REASON_TAROT_LEVEL_REWARD = 7;
+}
+
+enum RoleCombatState {
+  ROLE_COMBAT_STATE_NONE = 0;
+  ROLE_COMBAT_STATE_READY_SELECT_AVATAR = 1;
+  ROLE_COMBAT_STATE_READY_SELECT_CARD = 2;
+  ROLE_COMBAT_STATE_READY_ENTER_FIGHT = 3;
+  ROLE_COMBAT_STATE_ALL_FINISH = 4;
+  ROLE_COMBAT_STATE_WAIT_ALL_FINISH = 5;
+}
+
+enum SalesmanStatusType {
+  SALESMAN_STATUS_TYPE_NONE = 0;
+  SALESMAN_STATUS_TYPE_UNSTARTED = 1;
+  SALESMAN_STATUS_TYPE_STARTED = 2;
+  SALESMAN_STATUS_TYPE_DELIVERED = 3;
+}
+
+enum SalvageEscortStopReason {
+  SALVAGE_ESCORT_STOP_REASON_NONE = 0;
+  SALVAGE_ESCORT_STOP_REASON_SUCCESS = 1;
+  SALVAGE_ESCORT_STOP_REASON_DUMP = 2;
+  SALVAGE_ESCORT_STOP_REASON_TIME = 3;
+  SALVAGE_ESCORT_STOP_REASON_INTERRUPT = 4;
+  SALVAGE_ESCORT_STOP_REASON_LEAVE = 5;
+  SALVAGE_ESCORT_STOP_REASON_FULL = 6;
+}
+
+enum SalvagePreventStopReason {
+  SALVAGE_PREVENT_STOP_REASON_NONE = 0;
+  SALVAGE_PREVENT_STOP_REASON_SUCCESS = 1;
+  SALVAGE_PREVENT_STOP_REASON_ARRIVAL = 2;
+  SALVAGE_PREVENT_STOP_REASON_INTERRUPT = 3;
+  SALVAGE_PREVENT_STOP_REASON_LEAVE = 4;
+  SALVAGE_PREVENT_STOP_REASON_FULL = 5;
+  SALVAGE_PREVENT_STOP_REASON_AWAY = 6;
+}
+
+enum SandwormLevelStateType {
+  SANDWORM_LEVEL_STATE_TYPE_NOT_OPEN = 0;
+  SANDWORM_LEVEL_STATE_TYPE_PRE_QUEST = 1;
+  SANDWORM_LEVEL_STATE_TYPE_START = 2;
+  SANDWORM_LEVEL_STATE_TYPE_SEQUEL_QUEST = 3;
+}
+
+enum SceneGallerySandwormCannonSpecialEffectType {
+  SCENE_GALLERY_SANDWORM_CANNON_SPECIAL_EFFECT_TYPE_NONE_EFFECT = 0;
+  SCENE_GALLERY_SANDWORM_CANNON_SPECIAL_EFFECT_TYPE_WEAK_EFFECT = 1;
+  SCENE_GALLERY_SANDWORM_CANNON_SPECIAL_EFFECT_TYPE_STRONG_EFFECT = 2;
+}
+
+enum ScenePlayBattleState {
+  SCENE_PLAY_BATTLE_STATE_NONE = 0;
+  SCENE_PLAY_BATTLE_STATE_INIT = 1;
+  SCENE_PLAY_BATTLE_STATE_PREPARE = 2;
+  SCENE_PLAY_BATTLE_STATE_READY = 3;
+  SCENE_PLAY_BATTLE_STATE_PRESTART = 4;
+  SCENE_PLAY_BATTLE_STATE_START = 5;
+  SCENE_PLAY_BATTLE_STATE_STOP = 6;
+}
+
+enum SceneidConstValue {
+  SCENEID_CONST_NONE = 0;
+  SCENEID_CONST_MAIN = 3;
+  SCENEID_CONST_ISLAND = 4;
+  SCENEID_CONST_ENKANOMIYA = 5;
+  SCENEID_CONST_MICHIAE_MATSURI = 7;
+  SCENEID_CONST_28_ISLAND = 9;
+}
+
+enum SealBattleType {
+  SEAL_BATTLE_TYPE_KEEP_ALIVE = 0;
+  SEAL_BATTLE_TYPE_KILL_MONSTER = 1;
+  SEAL_BATTLE_TYPE_ENERGY_CHARGE = 2;
+}
+
+enum SecurityCheckType {
+  SECURITY_CHECK_NONE = 0;
+  SECURITY_CHECK_LOGIN = 1;
+}
+
+enum SegmentCRCModuleType {
+  MODULE_NONE = 0;
+  PC_UNITYPLAYER = 1;
+  PC_USERASSEMBLY = 2;
+  PC_XLUA = 3;
+  ANDROID_LIBIL2CPP = 11;
+  ANDROID_LIBUNITY = 12;
+  ANDROID_LIBXLUA = 13;
+  IOS_HK4E = 21;
+}
+
+enum ServerLogLevel {
+  SERVER_LOG_LEVEL_NONE = 0;
+  SERVER_LOG_LEVEL_DEBUG = 1;
+  SERVER_LOG_LEVEL_INFO = 2;
+  SERVER_LOG_LEVEL_WARNING = 3;
+  SERVER_LOG_LEVEL_ERROR = 4;
+}
+
+enum ServerLogType {
+  SERVER_LOG_TYPE_NONE = 0;
+  SERVER_LOG_TYPE_ABILITY = 1;
+  SERVER_LOG_TYPE_LEVEL = 2;
+  SERVER_LOG_TYPE_ENTITY = 3;
+  SERVER_LOG_TYPE_LUA = 4;
+}
+
+enum ServiceType {
+  SERVICE_NONE = 0;
+  SERVICE_CLIENT = 1;
+  SERVICE_GATE = 2;
+  SERVICE_GAME = 3;
+  SERVICE_NODE = 4;
+  SERVICE_DB = 5;
+  SERVICE_SNS = 6;
+  SERVICE_DISPATCH = 7;
+  SERVICE_MUIP = 8;
+  SERVICE_OFFLINE_MSG = 9;
+  SERVICE_MAIL = 10;
+  SERVICE_MP = 11;
+  SERVICE_HTTPPROXY = 12;
+  SERVICE_ACTIVITY = 13;
+  SERVICE_PATHFINDING = 14;
+  SERVICE_SOCIAL = 15;
+  SERVICE_OA = 16;
+  SERVICE_MATCH = 17;
+  SERVICE_OFFLINE_OP = 18;
+  SERVICE_TOTHEMOON = 19;
+  SERVICE_GCG = 20;
+}
+
+enum ShopGoodsDisableType {
+  SHOP_GOODS_DISABLE_TYPE_NONE = 0;
+  SHOP_GOODS_DISABLE_TYPE_TALENT_FULL = 1;
+  SHOP_GOODS_DISABLE_TYPE_FURNITURE_FORMULA_UNLOCKED = 2;
+  SHOP_GOODS_DISABLE_TYPE_COSTUME_UNLOCKED = 3;
+  SHOP_GOODS_DISABLE_TYPE_BGM_UNLOCKED = 4;
+  SHOP_GOODS_DISABLE_TYPE_GCG_CARD_EXCEED = 5;
+  SHOP_GOODS_DISABLE_TYPE_GCG_CARD_FACE_UNLOCKED = 6;
+  SHOP_GOODS_DISABLE_TYPE_GCG_CARD_BACK_UNLOCKED = 7;
+  SHOP_GOODS_DISABLE_TYPE_GCG_FIELD_UNLOCKED = 8;
+  SHOP_GOODS_DISABLE_TYPE_FORMULA_HAS_LEARNED = 9;
+  SHOP_GOODS_DISABLE_TYPE_ITEM_REACHED_STACK_LIMIT = 10;
+  SHOP_GOODS_DISABLE_TYPE_ITEM_REACHED_GLOBAL_OUTPUT_LIMIT = 11;
+}
+
+enum StoreType {
+  STORE_TYPE_NONE = 0;
+  STORE_TYPE_PACK = 1;
+  STORE_TYPE_DEPOT = 2;
+}
+
+enum SvrMsgId {
+  SVR_MSG_ID_UNKNOWN = 0;
+  SVR_MSG_ID_BLOCK_REFRESH_COUNTDOWN = 1;
+  SVR_MSG_ID_AVATAR_REVIVE_BY_STATUE = 2;
+  SVR_MSG_ID_DAILY_TASK_REWARD_MAX_NUM = 3;
+  SVR_MSG_ID_ROUTINE_TYPE_NOT_OPEN = 4;
+  SVR_MSG_ID_ROUTINE_TYPE_REWARD_MAX_NUM = 5;
+  SVR_MSG_ID_MECHANICUS_COIN_LIMIT = 6;
+}
+
+enum TransmitReason {
+  TRANSMIT_REASON_NONE = 0;
+  TRANSMIT_REASON_QUEST = 1;
+}
+
+enum TribalChapterState {
+  TRIBAL_CHAPTER_STATE_TRIBAL_CHAPTER_NONE = 0;
+  TRIBAL_CHAPTER_STATE_TRIBAL_CHAPTER_NOT_OPEN = 1;
+  TRIBAL_CHAPTER_STATE_TRIBAL_CHAPTER_LOCK = 2;
+  TRIBAL_CHAPTER_STATE_TRIBAL_CHAPTER_UNLOCK = 3;
+  TRIBAL_CHAPTER_STATE_TRIBAL_CHAPTER_FINISH = 4;
+}
+
+enum TryCustomDungeonType {
+  TRY_CUSTOM_DUNGEON_TYPE_NONE = 0;
+  TRY_CUSTOM_DUNGEON_TYPE_ROOM = 1;
+  TRY_CUSTOM_DUNGEON_TYPE_ALL = 2;
+  TRY_CUSTOM_DUNGEON_TYPE_OFFICIAL_PLAY = 3;
+}
+
+enum UgcDungeonCandidateAvatarType {
+  UGC_DUNGEON_CANDIDATE_AVATAR_TYPE_NONE = 0;
+  UGC_DUNGEON_CANDIDATE_AVATAR_TYPE_FORMAL = 1;
+  UGC_DUNGEON_CANDIDATE_AVATAR_TYPE_UGC = 2;
+}
+
+enum UgcDungeonImportOpType {
+  UGC_DUNGEON_IMPORT_OP_TYPE_NONE = 0;
+  UGC_DUNGEON_IMPORT_OP_TYPE_DUNGEON = 1;
+  UGC_DUNGEON_IMPORT_OP_TYPE_ROOM = 2;
+}
+
+enum UgcDungeonImportSourceType {
+  UGC_DUNGEON_IMPORT_SOURCE_TYPE_NONE = 0;
+  UGC_DUNGEON_IMPORT_SOURCE_TYPE_STARRED = 1;
+  UGC_DUNGEON_IMPORT_SOURCE_TYPE_OFFICIAL = 2;
+  UGC_DUNGEON_IMPORT_SOURCE_TYPE_TEMPLATE = 3;
+}
+
+enum UgcDungeonSettleType {
+  UGC_DUNGEON_SETTLE_TYPE_NONE = 0;
+  UGC_DUNGEON_SETTLE_TYPE_REACH_SCORE = 1;
+  UGC_DUNGEON_SETTLE_TYPE_TIME_UP = 2;
+}
+
+enum UgcDungeonSwitchRoomInviteState {
+  UGC_DUNGEON_SWITCH_ROOM_INVITE_STATE_NONE = 0;
+  UGC_DUNGEON_SWITCH_ROOM_INVITE_STATE_SEND = 1;
+  UGC_DUNGEON_SWITCH_ROOM_INVITE_STATE_ACCEPT = 2;
+  UGC_DUNGEON_SWITCH_ROOM_INVITE_STATE_REFUSE = 3;
+}
+
+enum UgcType {
+  UGC_TYPE_NONE = 0;
+  UGC_TYPE_MUSIC_GAME = 1;
+}
+
+enum UgcVote {
+  UGC_VOTE_NONE = 0;
+  UGC_VOTE_POSITIVE = 1;
+  UGC_VOTE_NEUTRAL = 2;
+  UGC_VOTE_NEGATIVE = 3;
+}
+
+enum UiSettingInputType {
+  UI_SETTING_INPUT_TYPE_UNKNOWN = 0;
+  UI_SETTING_INPUT_TYPE_KEYBOARD = 1;
+  UI_SETTING_INPUT_TYPE_CONTROLLER = 2;
+  UI_SETTING_INPUT_TYPE_TOUCHSCREEN = 3;
+}
+
+enum VehicleInteractReason {
+  NONE = 0;
+  DESTORY_VEHCILE = 1;
+  ENTER_SCENE = 2;
+  LEAVE_SCENE = 3;
+  ACTIVE_VEHCILE = 4;
+  ENTER_VEHICLE = 5;
+  SPEED_CHECK = 6;
+  GM = 7;
+  USE_WIDGET_TP = 8;
+  USE_WIDGET_NOT_TP = 9;
+  GALLERY_VEHCILE_NOT_TP = 10;
+  QUEST_EXEC = 11;
+}
+
+enum VehicleInteractType {
+  VEHICLE_INTERACT_TYPE_NONE = 0;
+  VEHICLE_INTERACT_TYPE_IN = 1;
+  VEHICLE_INTERACT_TYPE_OUT = 2;
+}
+
+enum VehicleSlot {
+  VEHICLE_SLOT_OPERATOR = 0;
+}
+
+enum VirtualItem {
+  ITEM_VIRTUAL_NONE = 0;
+  ITEM_VIRTUAL_AVATAR_EXP = 101;
+  ITEM_VIRTUAL_PLAYER_EXP = 102;
+  ITEM_VIRTUAL_FETTER_EXP = 105;
+  ITEM_VIRTUAL_RESIN = 106;
+  ITEM_VIRTUAL_LEGENDARY_KEY = 107;
+  ITEM_VIRTUAL_ASTER_PROGRESS = 108;
+  ITEM_VIRTUAL_ASTER_CREDIT = 109;
+  ITEM_VIRTUAL_ASTER_TOKEN = 110;
+  ITEM_VIRTUAL_SHIMMERING_ESSENCE = 111;
+  ITEM_VIRTUAL_WARM_ESSENCE = 112;
+  ITEM_VIRTUAL_WONDROUS_ESSENCE = 113;
+  ITEM_VIRTUAL_TREASURE_MAP_TOKEN = 114;
+  ITEM_VIRTUAL_SEA_LAMP_COIN = 115;
+  ITEM_VIRTUAL_SEA_LAMP_POPULARITY = 116;
+  ITEM_VIRTUAL_MECHANICUS_COIN = 117;
+  ITEM_VIRTUAL_FLEUR_FAIR_CREDIT = 118;
+  ITEM_VIRTUAL_FLEUR_FAIR_TOKEN = 119;
+  ITEM_VIRTUAL_WATER_SPIRIT_COIN = 120;
+  ITEM_VIRTUAL_HOME_EXP = 121;
+  ITEM_VIRTUAL_CHANNELLER_SLAB_TOKEN = 122;
+  ITEM_VIRTUAL_HIDE_AND_SEEK_COIN = 123;
+  ITEM_VIRTUAL_SUMMER_TIME_DRAFT_WOOD = 124;
+  ITEM_VIRTUAL_SUMMER_TIME_MINI_HARPASTUM = 125;
+  ITEM_VIRTUAL_BOUNCE_CONJURING_COIN = 126;
+  ITEM_VIRTUAL_BLITZ_RUSH_COIN_A = 127;
+  ITEM_VIRTUAL_BLITZ_RUSH_COIN_B = 128;
+  ITEM_VIRTUAL_CHESS_EXP = 129;
+  ITEM_VIRTUAL_CHESS_COIN = 130;
+  ITEM_VIRTUAL_LUNA_RITE_ATMOSPHERE = 131;
+  ITEM_VIRTUAL_ROGUELIKE_COIN_A = 132;
+  ITEM_VIRTUAL_ROGUELIKE_COIN_B = 133;
+  ITEM_VIRTUAL_ROGUELIKE_COIN_C = 134;
+  ITEM_VIRTUAL_WINTER_CAMP_COIN_A = 135;
+  ITEM_VIRTUAL_WINTER_CAMP_COIN_B = 136;
+  ITEM_VIRTUAL_LANTERN_RITE_COIN_A = 137;
+  ITEM_VIRTUAL_LANTERN_RITE_COIN_B = 138;
+  ITEM_VIRTUAL_LANTERN_RITE_COIN_C = 139;
+  ITEM_VIRTUAL_ROGUE_DIARY_COIN = 140;
+  ITEM_VIRTUAL_SUMMER_TIME_V2_COIN = 141;
+  ITEM_VIRTUAL_ROGUE_DIARY_DUNGEON_COIN = 142;
+  ITEM_VIRTUAL_GRAVEN_INNOCENCE_COIN_A = 143;
+  ITEM_VIRTUAL_GRAVEN_INNOCENCE_COIN_B = 144;
+  ITEM_VIRTUAL_TREASURE_SEELIE_COIN = 145;
+  ITEM_VIRTUAL_GCG_EXP = 146;
+  ITEM_VIRTUAL_VINTAGE_POPULARITY = 147;
+  ITEM_VIRTUAL_VINTAGE_MARKET_COIN_A = 148;
+  ITEM_VIRTUAL_VINTAGE_MARKET_COIN_B = 149;
+  ITEM_VIRTUAL_VINTAGE_MARKET_COIN_C = 150;
+  ITEM_VIRTUAL_FUNGUS_FIGHTER_CAPTURE_COIN = 151;
+  ITEM_VIRTUAL_FUNGUS_FIGHTER_TRAINING_COIN = 152;
+  ITEM_VIRTUAL_EFFIGY_CHALLENGE_V2_COIN = 153;
+  ITEM_VIRTUAL_TEAM_CHAIN_COIN = 154;
+  ITEM_VIRTUAL_BRICK_BREAKER_COIN = 155;
+  ITEM_VIRTUAL_SEA_LAMP_V3_COIN = 156;
+  ITEM_VIRTUAL_HCOIN = 201;
+  ITEM_VIRTUAL_SCOIN = 202;
+  ITEM_VIRTUAL_MCOIN = 203;
+  ITEM_VIRTUAL_HOME_COIN = 204;
+  ITEM_VIRTUAL_GCG_COIN = 205;
+  ITEM_VIRTUAL_INAZUMA_REPUTATION = 314;
+  ITEM_VIRTUAL_MENGDE_REPUTATION = 315;
+  ITEM_VIRTUAL_SUMERU_REPUTATION = 316;
+  ITEM_VIRTUAL_LIYUE_REPUTATION = 317;
+}
+
+enum VisionType {
+  VISION_TYPE_NONE = 0;
+  VISION_TYPE_MEET = 1;
+  VISION_TYPE_REBORN = 2;
+  VISION_TYPE_REPLACE = 3;
+  VISION_TYPE_WAYPOINT_REBORN = 4;
+  VISION_TYPE_MISS = 5;
+  VISION_TYPE_DIE = 6;
+  VISION_TYPE_GATHER_ESCAPE = 7;
+  VISION_TYPE_REFRESH = 8;
+  VISION_TYPE_TRANSPORT = 9;
+  VISION_TYPE_REPLACE_DIE = 10;
+  VISION_TYPE_REPLACE_NO_NOTIFY = 11;
+  VISION_TYPE_BORN = 12;
+  VISION_TYPE_PICKUP = 13;
+  VISION_TYPE_REMOVE = 14;
+  VISION_TYPE_CHANGE_COSTUME = 15;
+  VISION_TYPE_FISH_REFRESH = 16;
+  VISION_TYPE_FISH_BIG_SHOCK = 17;
+  VISION_TYPE_FISH_QTE_SUCC = 18;
+  VISION_TYPE_CAPTURE_DISAPPEAR = 19;
+}
+
+enum WeaponAvailabilityStatus {
+  WeaponAvailabilityStatus_NONE = 0;
+  WeaponAvailabilityStatus_IN_BAG = 1;
+  WeaponAvailabilityStatus_CAN_FORGE = 2;
+}
+
+enum WeaponTier {
+  WeaponTier_NONE = 0;
+  WeaponTier_LOW = 1;
+  WeaponTier_MID = 2;
+  WeaponTier_HIGH = 3;
+}
+
+enum WidgetCreatorOpType {
+  WIDGET_CREATOR_OP_TYPE_NONE = 0;
+  WIDGET_CREATOR_OP_TYPE_RETRACT = 1;
+  WIDGET_CREATOR_OP_TYPE_RETRACT_AND_CREATE = 2;
+}
+
+enum WidgetExtraCdType {
+  WIDGET_EXTRA_CD_TYPE_NONE = 0;
+  WIDGET_EXTRA_CD_TYPE_E_SKILL_SHARED = 1;
+}
+
+enum WidgetSlotOp {
+  WIDGET_SLOT_OP_ATTACH = 0;
+  WIDGET_SLOT_OP_DETACH = 1;
+}
+
+enum WidgetSlotTag {
+  WIDGET_SLOT_TAG_QUICK_USE = 0;
+  WIDGET_SLOT_TAG_ATTACH_AVATAR = 1;
+}
+
+enum WindFieldDungeonFailReason {
+  WIND_FIELD_DUNGEON_FAIL_REASON_NONE = 0;
+  WIND_FIELD_DUNGEON_FAIL_REASON_CANCEL = 1;
+  WIND_FIELD_DUNGEON_FAIL_REASON_TIMEOUT = 2;
+  WIND_FIELD_DUNGEON_FAIL_REASON_ALL_AVATAR_DIE = 3;
+  WIND_FIELD_DUNGEON_FAIL_REASON_LUA_INTERRUPT = 4;
+}
+
+enum WispCageState {
+  WISP_CAGE_STATE_NOT_EXIST = 0;
+  WISP_CAGE_STATE_CREATED = 1;
+  WISP_CAGE_STATE_MATERIAL_DELIVERED = 2;
+  WISP_CAGE_STATE_NOT_TAKE_REWARD = 3;
+}

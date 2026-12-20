@@ -1,0 +1,125 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message ActivityShopSheetInfo {
+  uint32 begin_time = 1;
+  uint32 end_time = 2;
+  uint32 sheet_id = 3;
+}
+
+message BatchBuyGoodsReq {
+  option (open_shen.command) = 150;
+  repeated .open_shen.proto.BuyGoodsParam buy_goods_list = 1;
+  uint32 shop_type = 2;
+}
+
+message BatchBuyGoodsRsp {
+  option (open_shen.command) = 151;
+  repeated .open_shen.proto.ShopGoods goods_list = 1;
+  repeated .open_shen.proto.BuyGoodsParam buy_goods_list = 2;
+  int32 retcode = 3;
+  uint32 shop_type = 4;
+}
+
+message BuyGoodsParam {
+  .open_shen.proto.ShopGoods goods = 1;
+  uint32 buy_count = 2;
+}
+
+message BuyGoodsReq {
+  option (open_shen.command) = 183;
+  .open_shen.proto.ShopGoods goods = 1;
+  uint32 shop_type = 2;
+  uint32 buy_count = 3;
+}
+
+message BuyGoodsRsp {
+  option (open_shen.command) = 184;
+  repeated .open_shen.proto.ShopGoods goods_list = 1;
+  .open_shen.proto.ShopGoods goods = 2;
+  uint32 buy_count = 3;
+  int32 retcode = 4;
+  uint32 shop_type = 5;
+}
+
+message GetActivityShopSheetInfoReq {
+  option (open_shen.command) = 664;
+  uint32 shop_type = 1;
+}
+
+message GetActivityShopSheetInfoRsp {
+  option (open_shen.command) = 665;
+  repeated .open_shen.proto.ActivityShopSheetInfo sheet_info_list = 1;
+  uint32 shop_type = 2;
+  int32 retcode = 3;
+}
+
+message GetShopBatchReq {
+  option (open_shen.command) = 2226;
+  repeated uint32 shop_type_list = 1;
+}
+
+message GetShopBatchRsp {
+  option (open_shen.command) = 2227;
+  repeated .open_shen.proto.Shop shop_list = 1;
+  int32 retcode = 2;
+}
+
+message GetShopReq {
+  option (open_shen.command) = 765;
+  uint32 shop_type = 1;
+}
+
+message GetShopRsp {
+  option (open_shen.command) = 766;
+  .open_shen.proto.Shop shop = 1;
+  int32 retcode = 2;
+}
+
+message GetShopmallDataReq {
+  option (open_shen.command) = 767;
+}
+
+message GetShopmallDataRsp {
+  option (open_shen.command) = 768;
+  repeated uint32 shop_type_list = 1;
+  int32 retcode = 2;
+  uint32 unknown_1 = 5000;
+}
+
+message Shop {
+  repeated .open_shen.proto.ShopGoods goods_list = 1;
+  repeated .open_shen.proto.ShopMcoinProduct mcoin_product_list = 2;
+  repeated .open_shen.proto.ShopCardProduct card_product_list = 3;
+  repeated .open_shen.proto.ShopConcertProduct concert_product_list = 4;
+  uint32 next_refresh_time = 5;
+  uint32 shop_type = 6;
+  uint32 city_reputation_level = 7;
+  uint32 city_id = 8;
+}
+
+message ShopGoods {
+  .open_shen.proto.ItemParam goods_item = 1;
+  repeated .open_shen.proto.ItemParam cost_item_list = 2;
+  repeated uint32 pre_goods_id_list = 3;
+  uint32 secondary_sheet_id = 4;
+  uint32 bought_num = 5;
+  uint32 max_level = 6;
+  uint32 next_refresh_time = 7;
+  uint32 discount_end_time = 8;
+  uint32 min_level = 9;
+  uint32 disable_type = 10;
+  uint32 discount_begin_time = 11;
+  uint32 mcoin = 12;
+  uint32 end_time = 13;
+  uint32 goods_id = 14;
+  uint32 hcoin = 15;
+  uint32 begin_time = 16;
+  uint32 single_limit = 17;
+  uint32 discount_id = 18;
+  uint32 buy_limit = 19;
+  uint32 scoin = 20;
+}

@@ -1,0 +1,638 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "define_base.proto";
+import "open_shen/options.proto";
+
+message AbilityArgument {
+  oneof arg {
+    uint32 int_arg = 1;
+    float float_arg = 2;
+    string str_arg = 3;
+  }
+}
+
+message AbilityIdentifier {
+  reserved 3;
+  uint32 ability_caster_id = 1;
+  uint32 instanced_modifier_id = 2;
+  int32 local_id = 4;
+  uint32 instanced_ability_id = 5;
+  uint32 modifier_owner_id = 6;
+  .open_shen.proto.ModifierSource is_serverbuff_modifier = 7;
+}
+
+message AiSkillCdInfo {
+  map<uint32, uint32> skill_group_cd_map = 1;
+  map<uint32, uint32> skill_cd_map = 2;
+}
+
+message AiSyncInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  bool is_self_killing = 2;
+  bool has_path_to_target = 3;
+}
+
+message AiThreatInfo {
+  map<uint32, uint32> ai_threat_map = 1 [(open_shen.entity_id) = true];
+}
+
+message AnimatorForceSetAirMoveNotify {
+  option (open_shen.command) = 65;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  .open_shen.proto.ForwardType forward_type = 2;
+  bool in_air_move = 3;
+}
+
+message AttackHitEffectResult {
+  float retreat_strength = 1;
+  uint32 original_hit_eff_level = 2;
+  float air_strength = 3;
+  uint32 hit_eff_level = 4;
+  float hit_halt_time_scale = 5;
+  float hit_halt_time = 6;
+}
+
+message AttackResult {
+  .open_shen.proto.Vector resolved_dir = 1;
+  .open_shen.proto.HitCollision hit_collision = 2;
+  .open_shen.proto.AttackHitEffectResult hit_eff_result = 3;
+  .open_shen.proto.AbilityIdentifier ability_identifier = 4;
+  string anim_event_id = 5;
+  uint32 hashed_anim_event_id = 6;
+  uint32 bullet_fly_time_ms = 7;
+  uint32 endure_break = 8;
+  uint32 attack_timestamp_ms = 9;
+  uint32 amplify_reaction_type = 10;
+  float element_amplify_rate = 11;
+  uint32 gadget_damage_action_idx = 12;
+  bool is_resist_text = 13;
+  bool is_crit = 14;
+  bool mute_element_hurt = 15;
+  bool use_gadget_damage_action = 16;
+  uint32 attack_count = 17;
+  float element_durability_attenuation = 18;
+  uint32 target_type = 19;
+  float damage = 20;
+  float damage_shield = 21;
+  float endure_delta = 22;
+  uint32 defense_id = 23 [(open_shen.entity_id) = true];
+  uint32 addhurt_reaction_type = 24;
+  uint32 critical_rand = 25;
+  uint32 create_count_sync_to_server = 26;
+  uint32 attacker_id = 27 [(open_shen.entity_id) = true];
+  int32 hit_retreat_angle_compat = 28;
+  uint32 element_type = 29;
+  uint32 hit_pos_type = 30;
+}
+
+message AuthorityChange {
+  .open_shen.proto.EntityAuthorityInfo entity_authority_info = 1;
+  uint32 authority_peer_id = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message AvatarBuffAddNotify {
+  uint32 buff_id = 1;
+  uint64 avatar_guid = 2;
+}
+
+message AvatarBuffDelNotify {
+  uint64 avatar_guid = 1;
+  uint32 buff_id = 2;
+}
+
+message AvatarEnterElementViewNotify {
+  option (open_shen.command) = 93;
+  bool is_triggered = 1;
+  uint32 avatar_entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message CombatInvocationsNotify {
+  option (open_shen.command) = 283;
+  repeated .open_shen.proto.CombatInvokeEntry invoke_list = 1;
+  uint32 client_sequence_id = 5000;
+}
+
+message CombatInvokeEntry {
+  bytes combat_data = 1 [(open_shen.payload_by) = "argument_type"];
+  .open_shen.proto.CombatTypeArgument argument_type = 2;
+  .open_shen.proto.ForwardType forward_type = 3;
+}
+
+message CreateMassiveEntityNotify {
+  repeated .open_shen.proto.ServerMassiveEntity massive_entity_list = 1;
+}
+
+message CreateMassiveEntityReq {
+  repeated .open_shen.proto.ClientMassiveEntity massive_entity_list = 1;
+}
+
+message CreateMassiveEntityRsp {
+  int32 retcode = 1;
+}
+
+message DelTeamEntityNotify {
+  option (open_shen.command) = 327;
+  repeated uint32 del_entity_id_list = 1 [(open_shen.entity_id) = true];
+  uint32 scene_id = 2;
+}
+
+message DestroyMassiveEntityNotify {
+  repeated .open_shen.proto.ClientMassiveEntity massive_entity_list = 1;
+}
+
+message EntityAiKillSelfNotify {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EntityAiSyncNotify {
+  option (open_shen.command) = 438;
+  repeated uint32 local_avatar_alerted_monster_list = 1 [(open_shen.entity_id) = true];
+  repeated .open_shen.proto.AiSyncInfo info_list = 2;
+}
+
+message EntityAuthorityChangeNotify {
+  option (open_shen.command) = 439;
+  repeated .open_shen.proto.AuthorityChange authority_change_list = 1;
+}
+
+message EvtAiSyncCombatThreatInfoNotify {
+  option (open_shen.command) = 452;
+  map<uint32, .open_shen.proto.AiThreatInfo> combat_threat_info_map = 1;
+}
+
+message EvtAiSyncSkillCdNotify {
+  option (open_shen.command) = 453;
+  map<uint32, .open_shen.proto.AiSkillCdInfo> ai_cd_map = 1;
+}
+
+message EvtAnimatorParameterInfo {
+  .open_shen.proto.AnimatorParameterValueInfo value = 1;
+  int32 name_id = 2;
+  bool is_server_cache = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message EvtAnimatorParameterListNotify {
+  option (open_shen.command) = 1823;
+  repeated .open_shen.proto.AnimatorParameterValueInfoPair value_list = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message EvtAnimatorParameterNotify {
+  option (open_shen.command) = 454;
+  .open_shen.proto.EvtAnimatorParameterInfo animator_param_info = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtAnimatorStateChangedInfo {
+  .open_shen.proto.Vector pos = 1;
+  float fade_duration = 2;
+  uint32 normalized_time_compact = 3;
+  bool handle_animator_state_immediately = 4;
+  bool force_sync = 5;
+  uint32 entity_id = 6 [(open_shen.entity_id) = true];
+  uint32 to_state_hash = 7;
+  int32 face_angle_compact = 8;
+  uint32 layer = 9;
+}
+
+message EvtAnimatorStateChangedNotify {
+  option (open_shen.command) = 455;
+  .open_shen.proto.EvtAnimatorStateChangedInfo evt_animator_state_changed_info = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtAvatarEnterFocusNotify {
+  option (open_shen.command) = 456;
+  .open_shen.proto.Vector focus_forward = 1;
+  bool use_auto_focus = 2;
+  bool use_focus_sticky = 3;
+  bool fast_focus = 4;
+  bool enter_holding_focus_shoot = 5;
+  .open_shen.proto.ForwardType forward_type = 6;
+  uint32 entity_id = 7 [(open_shen.entity_id) = true];
+  bool use_gyro = 8;
+  bool disable_aim_layer = 9;
+  bool disable_anim = 10;
+  bool can_move = 11;
+  bool enter_normal_focus_shoot = 12;
+  bool show_cross_hair = 13;
+  int32 unknown_01 = 5000;
+}
+
+message EvtAvatarExitFocusNotify {
+  option (open_shen.command) = 457;
+  .open_shen.proto.Vector finish_forward = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message EvtAvatarLockChairReq {
+  option (open_shen.command) = 458;
+  .open_shen.proto.Vector position = 1;
+  uint64 chair_id = 2;
+  int32 direction = 5000;
+}
+
+message EvtAvatarLockChairRsp {
+  option (open_shen.command) = 459;
+  .open_shen.proto.Vector position = 1;
+  uint64 chair_id = 2;
+  int32 retcode = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+  int32 unknown_01 = 5000;
+}
+
+message EvtAvatarSitDownNotify {
+  option (open_shen.command) = 460;
+  .open_shen.proto.Vector position = 1;
+  uint64 chair_id = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  int32 direction = 5000;
+}
+
+message EvtAvatarStandUpNotify {
+  option (open_shen.command) = 461;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint64 chair_id = 2;
+  int32 direction = 4;
+  int32 performID = 5;
+}
+
+message EvtAvatarTransferByServer {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EvtAvatarUpdateFocusNotify {
+  option (open_shen.command) = 462;
+  .open_shen.proto.Vector focus_forward = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  .open_shen.proto.ForwardType forward_type = 3;
+}
+
+message EvtBeingHealedNotify {
+  option (open_shen.command) = 463;
+  float real_heal_amount = 1;
+  uint32 target_id = 2 [(open_shen.entity_id) = true];
+  float heal_amount = 3;
+  uint32 source_id = 4 [(open_shen.entity_id) = true];
+  string heal_tag = 5000;
+}
+
+message EvtBeingHitInfo {
+  .open_shen.proto.AttackResult attack_result = 1;
+  uint32 peer_id = 2;
+  uint32 frame_num = 3;
+}
+
+message EvtBeingHitNotify {
+  option (open_shen.command) = 464;
+  .open_shen.proto.EvtBeingHitInfo being_hit_info = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtBeingHitsCombineNotify {
+  option (open_shen.command) = 465;
+  repeated .open_shen.proto.EvtBeingHitInfo evt_being_hit_info_list = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtBulletDeactiveNotify {
+  option (open_shen.command) = 466;
+  .open_shen.proto.Vector disappear_pos = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message EvtBulletHitNotify {
+  option (open_shen.command) = 467;
+  .open_shen.proto.Vector hit_normal = 1;
+  .open_shen.proto.Vector hit_point = 2;
+  .open_shen.proto.ForwardType forward_type = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+  int32 hit_box_index = 5;
+  uint32 forward_peer = 6;
+  uint32 single_bullet_id = 7;
+  uint32 hit_entity_id = 8 [(open_shen.entity_id) = true];
+  .open_shen.proto.HitColliderType hit_collider_type = 9;
+}
+
+message EvtBulletMoveNotify {
+  option (open_shen.command) = 468;
+  .open_shen.proto.Vector cur_pos = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  bool unknown_01 = 5000;
+}
+
+message EvtCombatForceSetPosInfo {
+  .open_shen.proto.Vector target_pos = 1;
+  uint32 collider_entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 ice_id = 4;
+}
+
+message EvtCombatSteerMotionInfo {
+  .open_shen.proto.Vector velocity = 1;
+  .open_shen.proto.Vector face_dir = 2;
+  .open_shen.proto.Vector pos = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message EvtCompensatePosDiffInfo {
+  .open_shen.proto.Vector cur_pos = 1;
+  uint32 cur_hash = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  int32 face_angle_compact = 4;
+  uint32 normalized_time_compact = 5;
+}
+
+message EvtCostStaminaNotify {
+  option (open_shen.command) = 469;
+  uint32 skill_id = 1;
+  float cost_stamina = 2;
+}
+
+message EvtCreateGadgetNotify {
+  option (open_shen.command) = 470;
+  .open_shen.proto.Vector init_pos = 1;
+  .open_shen.proto.Vector init_euler_angles = 2;
+  repeated uint32 target_lock_point_index_list = 3;
+  repeated uint32 target_entity_id_list = 4 [(open_shen.entity_id) = true];
+  uint32 owner_entity_id = 5 [(open_shen.entity_id) = true];
+  uint32 prop_owner_entity_id = 6 [(open_shen.entity_id) = true];
+  uint32 config_id = 7;
+  uint64 guid = 8;
+  uint32 entity_id = 9 [(open_shen.entity_id) = true];
+  bool sight_group_with_owner = 10;
+  bool is_true_life_time_by_owner = 11;
+  bool is_async_load = 12;
+  bool is_peer_id_from_player = 13;
+  .open_shen.proto.ForwardType forward_type = 14;
+  uint32 room_id = 15;
+  uint32 camp_type = 16;
+  uint32 target_lock_point_index = 17;
+  uint32 target_entity_id = 18 [(open_shen.entity_id) = true];
+  uint32 camp_id = 19;
+  .open_shen.proto.LifeByOwner life_by_owner_type = 500;
+}
+
+message EvtDestroyGadgetNotify {
+  option (open_shen.command) = 471;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtDestroyServerGadgetNotify {
+  option (open_shen.command) = 1839;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EvtDoSkillSuccNotify {
+  option (open_shen.command) = 472;
+  .open_shen.proto.Vector forward = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+  uint32 skill_id = 3;
+  uint32 caster_id = 4 [(open_shen.entity_id) = true];
+}
+
+message EvtEntityRenderersChangedNotify {
+  option (open_shen.command) = 473;
+  .open_shen.proto.EntityRendererChangedInfo renderer_changed_info = 1;
+  bool is_server_cache = 2;
+  .open_shen.proto.ForwardType forward_type = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message EvtEntityStartDieEndNotify {
+  option (open_shen.command) = 474;
+  bool immediately = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  .open_shen.proto.ForwardType forward_type = 3;
+  uint32 die_state_flag = 4;
+}
+
+message EvtFaceToDirInfo {
+  .open_shen.proto.Vector face_dir = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message EvtFaceToDirNotify {
+  option (open_shen.command) = 475;
+  .open_shen.proto.EvtFaceToDirInfo evt_face_to_dir_info = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtFaceToEntityNotify {
+  option (open_shen.command) = 476;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 face_entity_id = 2 [(open_shen.entity_id) = true];
+  .open_shen.proto.ForwardType forward_type = 3;
+}
+
+message EvtFixedAvatarFlashMove {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EvtFixedRushMove {
+  repeated uint32 animator_state_id_list = 1;
+  .open_shen.proto.Vector target_pos = 2;
+  string override_collider = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+  float speed = 5;
+  bool need_set_is_in_air = 6;
+  bool check_animator_state_on_exit_only = 7;
+}
+
+message EvtGrapplingHookMove {
+  string override_collider = 1;
+  .open_shen.proto.Vector target_pos = 2;
+  repeated uint32 animator_state_id_list = 3;
+  float max_speed = 4;
+  float acceleration = 5;
+  float speed = 6;
+  uint32 entity_id = 7 [(open_shen.entity_id) = true];
+  bool need_set_is_in_air = 8;
+  bool check_animator_state_on_exit_only = 9;
+}
+
+message EvtHittingOtherInfo {
+  .open_shen.proto.AttackResult attack_result = 1;
+  uint32 peer_id = 2;
+}
+
+message EvtLightCoreMove {
+  .open_shen.proto.Vector target_pos = 1;
+  float accelerate = 2;
+  float max_absorb_time = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+  float speed = 5;
+}
+
+message EvtLocalGadgetOwnerLeaveSceneNotify {
+  option (open_shen.command) = 477;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  repeated .open_shen.proto.LifeByOwner life_by_owners = 2;
+}
+
+message EvtMonsterDisturberSyncInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EvtMonsterDoBlink {
+  .open_shen.proto.Vector target_rot = 1;
+  .open_shen.proto.Vector target_pos = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message EvtMotionInfoDuringSteerAttack {
+  .open_shen.proto.Vector face_dir = 1;
+  .open_shen.proto.Vector velocity = 2;
+  .open_shen.proto.Vector pos = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message EvtRushMoveInfo {
+  .open_shen.proto.Vector velocity = 1;
+  .open_shen.proto.Vector rush_attack_target_pos = 2;
+  .open_shen.proto.Vector pos = 3;
+  .open_shen.proto.Vector rush_to_pos = 4;
+  uint32 entity_id = 5 [(open_shen.entity_id) = true];
+  float time_range = 6;
+  int32 state_name_hash = 7;
+  int32 face_angle_compact = 8;
+}
+
+message EvtRushMoveNotify {
+  option (open_shen.command) = 478;
+  .open_shen.proto.EvtRushMoveInfo evt_rush_move_info = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtSetAttackTargetInfo {
+  uint32 select_point_index = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 attack_target_id = 3 [(open_shen.entity_id) = true];
+}
+
+message EvtSetAttackTargetNotify {
+  option (open_shen.command) = 479;
+  .open_shen.proto.EvtSetAttackTargetInfo evt_set_attack_target_info = 1;
+  .open_shen.proto.ForwardType forward_type = 2;
+}
+
+message EvtSyncEntityPositionInfo {
+  .open_shen.proto.Vector pos = 1;
+  int32 face_angle_compact = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 normalized_time_compact = 4;
+  uint32 state_hash = 5;
+}
+
+message EvtSyncSkillAnchorPosition {
+  .open_shen.proto.Vector skill_anchor_position = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message EvtSyncTransform {
+  .open_shen.proto.Vector entity_pos = 1;
+  .open_shen.proto.Vector entity_rot = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message HitCollision {
+  .open_shen.proto.Vector hit_dir = 1;
+  .open_shen.proto.Vector hit_point = 2;
+  .open_shen.proto.HitColliderType hit_collider_type = 3;
+  int32 hit_box_index = 4;
+  float attackee_hit_entity_angle = 5;
+  float attackee_hit_force_angle = 6;
+}
+
+message HostPlayerNotify {
+  option (open_shen.command) = 904;
+  uint32 host_uid = 1;
+  uint32 host_peer_id = 2;
+}
+
+message LuaSetOptionNotify {
+  option (open_shen.command) = 957;
+  enum LuaOptionType {
+    LUA_OPTION_TYPE_NONE = 0;
+    LUA_OPTION_TYPE_PLAYER_INPUT = 1;
+  }
+  string lua_set_param = 1;
+  .open_shen.proto.LuaSetOptionNotify.LuaOptionType option_type = 2;
+}
+
+message MassiveEntityElementOpBatchNotify {
+  option (open_shen.command) = 971;
+  int32 entity_type = 1;
+  int32 source_element_type = 2;
+  uint32 user_id = 3;
+  float attack_element_durability = 4;
+  uint32 op_idx = 5;
+  int32 reaction_source_type = 6;
+  uint32 attacker_id = 7;
+  oneof check_shape {
+    .open_shen.proto.ShapeSphere shape_sphere = 8;
+    .open_shen.proto.ShapeBox shape_box = 9;
+  }
+}
+
+message MassiveEntityStateChangedNotify {
+  repeated .open_shen.proto.MassiveEntityState massive_entity_state_list = 1;
+}
+
+message MonsterAlertChangeNotify {
+  option (open_shen.command) = 998;
+  repeated uint32 monster_entity_list = 1 [(open_shen.entity_id) = true];
+  uint32 is_alert = 2;
+  uint32 avatar_entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message MonsterForceAlertNotify {
+  option (open_shen.command) = 999;
+  uint32 monster_entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message ReportFightAntiCheatNotify {
+  uint32 cheat_type = 1;
+  uint32 cheat_count = 2;
+}
+
+message ServerBuffChangeNotify {
+  option (open_shen.command) = 1341;
+  enum ServerBuffChangeType {
+    SERVER_BUFF_CHANGE_TYPE_ADD_SERVER_BUFF = 0;
+    SERVER_BUFF_CHANGE_TYPE_DEL_SERVER_BUFF = 1;
+  }
+  repeated uint64 avatar_guid_list = 1;
+  repeated uint32 entity_id_list = 2 [(open_shen.entity_id) = true];
+  repeated .open_shen.proto.ServerBuff server_buff_list = 3;
+  bool is_creature_buff = 4;
+  .open_shen.proto.ServerBuffChangeNotify.ServerBuffChangeType server_buff_change_type = 5;
+}
+
+message SyncTeamEntityNotify {
+  option (open_shen.command) = 1435;
+  repeated .open_shen.proto.TeamEntityInfo team_entity_info_list = 1;
+  uint32 scene_id = 2;
+}
+
+message TeamEntityInfo {
+  .open_shen.proto.AbilitySyncStateInfo team_ability_info = 1;
+  uint32 team_entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 authority_peer_id = 3;
+}
+
+message TriggerCreateGadgetToEquipPartNotify {
+  option (open_shen.command) = 1524;
+  string equip_part = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 gadget_entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 gadget_id = 4;
+}

@@ -1,0 +1,400 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message AbilityAppliedAbility {
+  .open_shen.proto.AbilityString ability_name = 1;
+  .open_shen.proto.AbilityString ability_override = 2;
+  repeated .open_shen.proto.AbilityScalarValueEntry override_map = 3;
+  uint32 instanced_ability_id = 4;
+}
+
+message AbilityAppliedModifier {
+  reserved 13;
+  int32 modifier_local_id = 1;
+  uint32 parent_ability_entity_id = 2 [(open_shen.entity_id) = true];
+  .open_shen.proto.AbilityString parent_ability_name = 3;
+  .open_shen.proto.AbilityString parent_ability_override = 4;
+  uint32 instanced_ability_id = 5;
+  uint32 instanced_modifier_id = 6;
+  float exist_duration = 7;
+  .open_shen.proto.AbilityAttachedModifier attached_instanced_modifier = 8;
+  uint32 apply_entity_id = 9 [(open_shen.entity_id) = true];
+  bool is_attached_parent_ability = 10;
+  .open_shen.proto.ModifierDurability modifier_durability = 11;
+  uint32 sbuff_uid = 12;
+  .open_shen.proto.ModifierSource is_serverbuff_modifier = 14;
+}
+
+message AbilityAttachedModifier {
+  reserved 4;
+  bool is_invalid = 1;
+  uint32 owner_entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 instanced_modifier_id = 3;
+  int32 attach_name_hash = 5;
+  .open_shen.proto.ModifierSource is_serverbuff_modifier = 6;
+}
+
+message AbilityGadgetInfo {
+  uint32 camp_id = 1;
+  uint32 camp_target_type = 2;
+  uint32 target_entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message AbilityMixinRecoverInfo {
+  reserved 5;
+  oneof source {
+    uint32 instanced_ability_id = 1;
+    uint32 instanced_modifier_id = 2;
+  }
+  uint32 local_id = 3;
+  repeated uint32 data_list = 4;
+  repeated .open_shen.proto.MassivePropSyncInfo massive_prop_list = 6;
+  .open_shen.proto.BreakoutSnapShot breakout_snap_shot = 7;
+  .open_shen.proto.ModifierSource is_serverbuff_modifier = 8;
+  .open_shen.proto.MixinRecoverDrawPlayInfo draw_play_info = 100;
+}
+
+message AbilityScalarValueEntry {
+  .open_shen.proto.AbilityString key = 1;
+  .open_shen.proto.AbilityScalarType value_type = 2;
+  oneof value {
+    float float_value = 3;
+    string string_value = 4;
+    int32 int_value = 5;
+    uint32 uint_value = 6;
+  }
+}
+
+message AbilitySyncStateInfo {
+  bool is_inited = 1;
+  repeated .open_shen.proto.AbilityScalarValueEntry dynamic_value_map = 2;
+  repeated .open_shen.proto.AbilityAppliedAbility applied_abilities = 3;
+  repeated .open_shen.proto.AbilityAppliedModifier applied_modifiers = 4;
+  repeated .open_shen.proto.AbilityMixinRecoverInfo mixin_recover_infos = 5;
+  repeated .open_shen.proto.AbilityScalarValueEntry sgv_dynamic_value_map = 6;
+}
+
+message ClientGadgetInfo {
+  uint32 camp_id = 1;
+  uint32 camp_type = 2;
+  uint64 guid = 3;
+  uint32 owner_entity_id = 4 [(open_shen.entity_id) = true];
+  uint32 target_entity_id = 5 [(open_shen.entity_id) = true];
+  bool async_load = 6;
+  bool is_peer_id_from_player = 7;
+  repeated uint32 target_entity_id_list = 8 [(open_shen.entity_id) = true];
+  repeated uint32 target_lock_point_index_list = 9;
+}
+
+message CurVehicleInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 pos = 2;
+  uint32 gadget_id = 3;
+  .open_shen.proto.Vector enter_pos = 4 [(open_shen.alts) = "vehicle_pos"];
+  uint32 vehicle_type = 5;
+  .open_shen.proto.Vector enter_rot = 6 [(open_shen.alts) = "vehicle_rot"];
+}
+
+message EntityAuthorityInfo {
+  .open_shen.proto.AbilitySyncStateInfo ability_info = 1;
+  .open_shen.proto.EntityRendererChangedInfo renderer_changed_info = 2;
+  .open_shen.proto.SceneEntityAiInfo ai_info = 3;
+  .open_shen.proto.Vector born_pos = 4;
+  repeated .open_shen.proto.AnimatorParameterValueInfoPair pose_para_list = 5;
+  .open_shen.proto.EntityClientExtraInfo client_extra_info = 6;
+}
+
+message EntityMoveInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  .open_shen.proto.MotionInfo motion_info = 2;
+  uint32 scene_time = 3;
+  uint32 reliable_seq = 4;
+  bool is_reliable = 5;
+}
+
+message InterpolateMoveInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  .open_shen.proto.Vector3Int pos = 2;
+  .open_shen.proto.Vector3Int rot = 3;
+  .open_shen.proto.MotionState state = 4;
+  uint32 scene_time = 5;
+}
+
+message IrodoriChessEntranceDetailInfo {
+  repeated .open_shen.proto.IrodoriChessEntranceInfo info_list = 1;
+}
+
+message IrodoriChessEntranceInfo {
+  repeated .open_shen.proto.IrodoriChessMonsterInfo monster_info_list = 1;
+  uint32 entrance_point_id = 2;
+}
+
+message IrodoriChessMonsterInfo {
+  repeated uint32 affix_list = 1;
+  uint32 grant_points = 2;
+  uint32 level = 3;
+  uint32 monster_id = 4;
+}
+
+message LackingResourceInfo {
+  repeated uint32 lacked_npc_list = 1;
+  map<uint32, uint32> lacked_npc_map = 2;
+  repeated uint32 lacked_place_list = 3;
+  map<uint32, uint32> lacked_place_map = 4;
+}
+
+message LeyLineChallengeTeamRecord {
+  bool is_finished = 1;
+  uint32 cost_time = 2;
+}
+
+message PlayTeamEntityInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 player_uid = 2;
+  uint32 authority_peer_id = 3;
+  uint32 gadget_config_id = 5;
+  .open_shen.proto.AbilitySyncStateInfo ability_info = 6;
+}
+
+message Quest {
+  uint32 quest_id = 1;
+  uint32 state = 2;
+  uint32 start_time = 4;
+  bool is_random = 5;
+  uint32 parent_quest_id = 6;
+  uint32 quest_config_id = 7;
+  uint32 start_game_time = 8;
+  uint32 accept_time = 9;
+  repeated uint32 lacked_npc_list = 10;
+  repeated uint32 finish_progress_list = 11;
+  repeated uint32 fail_progress_list = 12;
+  map<uint32, uint32> lacked_npc_map = 13;
+  repeated uint32 lacked_place_list = 14;
+  map<uint32, uint32> lacked_place_map = 15;
+  .open_shen.proto.LackingResourceInfo lacking_resource_info = 16;
+}
+
+message QuestCheckRecord {
+  uint32 check_id = 1;
+  bool is_success = 2;
+  uint32 dice_point = 3;
+  uint32 total_point = 4;
+}
+
+message ReunionGiftsInfo {
+  uint32 cur_score = 1;
+  uint32 reward_group_id = 2;
+  repeated .open_shen.proto.ReunionWatcherInfo watcher_list = 3;
+  bool is_activated = 4;
+  repeated uint32 taken_reward_id_list = 5;
+}
+
+message ReunionSignInInfo {
+  repeated uint32 reward_day_list = 1;
+  uint32 last_sign_in_time = 2;
+  uint32 sign_in_count = 3;
+  uint32 config_id = 4;
+}
+
+message ReunionWatcherInfo {
+  uint32 reward_unlock_time = 1;
+  uint32 total_progress = 2;
+  bool is_taken_reward = 3;
+  uint32 watcher_id = 4;
+  uint32 cur_progress = 5;
+}
+
+message SceneAvatarInfo {
+  uint32 uid = 1;
+  uint32 avatar_id = 2;
+  uint64 guid = 3;
+  uint32 peer_id = 4;
+  repeated uint32 equip_id_list = 5;
+  uint32 skill_depot_id = 6;
+  repeated uint32 talent_id_list = 7;
+  .open_shen.proto.SceneWeaponInfo weapon = 8;
+  repeated .open_shen.proto.SceneReliquaryInfo reliquary_list = 9;
+  uint32 core_proud_skill_level = 11;
+  repeated uint32 inherent_proud_skill_list = 12;
+  map<uint32, uint32> skill_level_map = 13;
+  map<uint32, uint32> proud_skill_extra_level_map = 14;
+  repeated .open_shen.proto.ServerBuff server_buff_list = 15;
+  repeated uint32 team_resonance_list = 16;
+  uint32 wearing_flycloak_id = 17;
+  uint32 born_time = 18;
+  uint32 costume_id = 19;
+  .open_shen.proto.CurVehicleInfo cur_vehicle_info = 20;
+  .open_shen.proto.AvatarExcelInfo excel_info = 21;
+  uint32 anim_hash = 22;
+  uint32 trace_effect_id = 23;
+  uint32 weapon_skin_id = 24;
+  uint32 voice_id = 26;
+  repeated uint32 special_proud_skill_list = 29;
+  repeated uint32 unlocked_skill_depot_id_list = 30;
+}
+
+message SceneEntityAiInfo {
+  bool is_ai_open = 1;
+  .open_shen.proto.Vector born_pos = 2;
+  map<uint32, uint32> skill_cd_map = 3;
+  .open_shen.proto.ServantInfo servant_info = 4;
+  map<uint32, uint32> ai_threat_map = 5 [(open_shen.entity_id) = true];
+  map<uint32, uint32> skill_group_cd_map = 6;
+  uint32 cur_tactic = 7;
+  bool is_entered_combat = 8;
+  .open_shen.proto.MonsterRoute monster_route = 9;
+}
+
+message SceneEntityInfo {
+  .open_shen.proto.ProtEntityType entity_type = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  string name = 3;
+  .open_shen.proto.MotionInfo motion_info = 4;
+  repeated .open_shen.proto.PropPair prop_list = 5;
+  repeated .open_shen.proto.FightPropPair fight_prop_list = 6;
+  uint32 life_state = 7;
+  repeated .open_shen.proto.AnimatorParameterValueInfoPair animator_para_list = 9;
+  oneof entity {
+    .open_shen.proto.SceneAvatarInfo avatar = 10;
+    .open_shen.proto.SceneMonsterInfo monster = 11;
+    .open_shen.proto.SceneNpcInfo npc = 12;
+    .open_shen.proto.SceneGadgetInfo gadget = 13;
+  }
+  uint32 last_move_scene_time_ms = 17;
+  uint32 last_move_reliable_seq = 18;
+  .open_shen.proto.EntityClientData entity_client_data = 19;
+  repeated .open_shen.proto.EntityEnvironmentInfo entity_environment_info_list = 20;
+  .open_shen.proto.EntityAuthorityInfo entity_authority_info = 21;
+  repeated string tag_list = 22;
+  repeated .open_shen.proto.ServerBuff server_buff_list = 23;
+  .open_shen.proto.InterpolateMoveInfo interpolate_move_info = 24;
+}
+
+message SceneFishInfo {
+  uint32 fish_id = 1;
+  uint32 fish_pool_entity_id = 2 [(open_shen.entity_id) = true];
+  .open_shen.proto.Vector fish_pool_pos = 3;
+  uint32 fish_pool_gadget_id = 4;
+  uint32 last_shock_time = 5;
+}
+
+message SceneGadgetInfo {
+  uint32 gadget_id = 1;
+  uint32 group_id = 2;
+  uint32 config_id = 3;
+  uint32 owner_entity_id = 4 [(open_shen.entity_id) = true];
+  .open_shen.proto.GadgetBornType born_type = 5;
+  uint32 gadget_state = 6;
+  uint32 gadget_type = 7;
+  bool is_show_cutscene = 8;
+  uint32 authority_peer_id = 9;
+  bool is_enable_interact = 10;
+  uint32 interact_id = 11;
+  oneof content {
+    .open_shen.proto.Item trifle_item = 12;
+    .open_shen.proto.GatherGadgetInfo gather_gadget = 13;
+    .open_shen.proto.WorktopInfo worktop = 14;
+    .open_shen.proto.ClientGadgetInfo client_gadget = 15;
+    .open_shen.proto.WeatherInfo weather = 17;
+    .open_shen.proto.AbilityGadgetInfo ability_gadget = 18;
+    .open_shen.proto.StatueGadgetInfo statue_gadget = 19;
+    .open_shen.proto.BossChestInfo boss_chest = 20;
+    .open_shen.proto.BlossomChestInfo blossom_chest = 41;
+    .open_shen.proto.MpPlayRewardInfo mp_play_reward = 42;
+    .open_shen.proto.GadgetGeneralRewardInfo general_reward = 43;
+    .open_shen.proto.OfferingInfo offering_info = 44;
+    .open_shen.proto.FoundationInfo foundation_info = 45;
+    .open_shen.proto.VehicleInfo vehicle_info = 46;
+    .open_shen.proto.EchoShellInfo shell_info = 47;
+    .open_shen.proto.ScreenInfo screen_info = 48;
+    .open_shen.proto.FishPoolInfo fish_pool_info = 59;
+    .open_shen.proto.CustomGadgetTreeInfo custom_gadget_tree_info = 60;
+    .open_shen.proto.RoguelikeGadgetInfo roguelike_gadget_info = 61;
+    .open_shen.proto.NightCrowGadgetInfo night_crow_gadget_info = 62;
+    .open_shen.proto.DeshretObeliskGadgetInfo deshret_obelisk_gadget_info = 63;
+    .open_shen.proto.CoinCollectOperatorInfo coin_collect_operator_info = 64;
+    .open_shen.proto.TrifleGadget trifle_gadget = 67;
+  }
+  uint32 mark_flag = 21;
+  uint32 prop_owner_entity_id = 22 [(open_shen.entity_id) = true];
+  .open_shen.proto.PlatformInfo platform = 23;
+  repeated uint32 interact_uid_list = 24;
+  uint32 draft_id = 25;
+  uint32 gadget_talk_state = 26;
+  .open_shen.proto.GadgetPlayInfo play_info = 100;
+  .open_shen.proto.UgcTowerLevelUpGadgetInfo ugc_tower_level_up_gadget_info = 101;
+  .open_shen.proto.JourneyGearGadgetInfo journey_gear_operator_info = 102;
+  .open_shen.proto.UgcSpecialGadgetInfo ugc_v2_special_gadget_info = 103;
+  .open_shen.proto.SnezhnayaTrainState snezhnaya_train_state = 104 [(open_shen.alts) = "train_state"];
+}
+
+message SceneMonsterInfo {
+  uint32 monster_id = 1;
+  uint32 group_id = 2;
+  uint32 config_id = 3;
+  repeated .open_shen.proto.SceneWeaponInfo weapon_list = 4;
+  uint32 authority_peer_id = 5;
+  repeated uint32 affix_list = 6;
+  bool is_elite = 7;
+  uint32 owner_entity_id = 8 [(open_shen.entity_id) = true];
+  uint32 summoned_tag = 9;
+  map<uint32, uint32> summon_tag_map = 10;
+  uint32 pose_id = 11;
+  .open_shen.proto.MonsterBornType born_type = 12;
+  uint32 block_id = 13;
+  uint32 mark_flag = 14;
+  uint32 title_id = 15;
+  uint32 special_name_id = 16;
+  uint32 attack_target_id = 17 [(open_shen.entity_id) = true];
+  .open_shen.proto.MonsterRoute monster_route = 18;
+  uint32 ai_config_id = 19;
+  uint32 level_route_id = 20;
+  uint32 init_pose_id = 21;
+  bool is_light = 22;
+  uint32 kill_num = 23;
+  oneof content {
+    .open_shen.proto.SceneFishInfo fish_info = 50;
+    .open_shen.proto.FishtankFishInfo fishtank_fish_info = 51;
+  }
+}
+
+message SceneWeaponInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 gadget_id = 2;
+  uint32 item_id = 3;
+  uint64 guid = 4;
+  uint32 level = 5;
+  uint32 promote_level = 6;
+  .open_shen.proto.AbilitySyncStateInfo ability_info = 7;
+  map<uint32, uint32> affix_map = 8;
+  .open_shen.proto.EntityRendererChangedInfo renderer_changed_info = 9;
+  uint32 weapon_skin_id = 10;
+}
+
+message ScreenInfo {
+  uint32 live_id = 1;
+  uint32 projector_entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message ServantInfo {
+  uint32 master_entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 born_slot_index = 2;
+}
+
+message SnezhnayaTrainRouteLine {
+  repeated uint32 route_id_list = 1;
+}
+
+message SnezhnayaTrainState {
+  uint64 start_time = 1;
+  uint32 route_id = 2;
+  uint32 point_index = 3;
+  float route_progress = 4;
+  float speed = 5;
+  bool is_started = 6;
+  repeated .open_shen.proto.SnezhnayaTrainRouteLine route_line_list = 7;
+  uint32 start_index = 8;
+}

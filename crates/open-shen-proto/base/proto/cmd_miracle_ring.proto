@@ -1,0 +1,67 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message MiracleRingDataNotify {
+  option (open_shen.command) = 984;
+  uint32 gadget_entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 last_deliver_item_time = 2;
+  bool is_gadget_created = 3;
+  uint32 last_take_reward_time = 4;
+  uint32 miracle_ring_cd = 5;
+}
+
+message MiracleRingDeliverItemReq {
+  option (open_shen.command) = 985;
+  repeated .open_shen.proto.ItemParam item_param_list = 1;
+  repeated uint64 food_weapon_guid_list = 2;
+  uint32 gadget_entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 gadget_id = 4;
+  .open_shen.proto.InterOpType op_type = 5;
+}
+
+message MiracleRingDeliverItemRsp {
+  option (open_shen.command) = 986;
+  .open_shen.proto.InteractType interact_type = 1;
+  int32 retcode = 2;
+  .open_shen.proto.InterOpType op_type = 3;
+  uint32 gadget_entity_id = 4 [(open_shen.entity_id) = true];
+  uint32 gadget_id = 5;
+}
+
+message MiracleRingDestroyNotify {
+  option (open_shen.command) = 987;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message MiracleRingDropResultNotify {
+  option (open_shen.command) = 988;
+  uint32 last_take_reward_time = 1;
+  int32 drop_result = 2;
+}
+
+message MiracleRingTakeRewardReq {
+  option (open_shen.command) = 989;
+  uint32 gadget_entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 gadget_id = 2;
+}
+
+message MiracleRingTakeRewardRsp {
+  option (open_shen.command) = 990;
+  int32 retcode = 1;
+}
+
+message UseMiracleRingReq {
+  option (open_shen.command) = 1579;
+  .open_shen.proto.Vector rot = 1;
+  .open_shen.proto.Vector pos = 2;
+  uint32 miracle_ring_op_type = 3;
+}
+
+message UseMiracleRingRsp {
+  option (open_shen.command) = 1580;
+  int32 retcode = 1;
+  uint32 miracle_ring_op_type = 2;
+}

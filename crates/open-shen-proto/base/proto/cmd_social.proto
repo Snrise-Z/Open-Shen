@@ -1,0 +1,498 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message AddBlacklistReq {
+  option (open_shen.command) = 39;
+  uint32 target_uid = 1;
+}
+
+message AddBlacklistRsp {
+  option (open_shen.command) = 40;
+  .open_shen.proto.FriendBrief target_friend_brief = 1;
+  int32 retcode = 2;
+}
+
+message AddFriendNotify {
+  option (open_shen.command) = 41;
+  .open_shen.proto.FriendBrief target_friend_brief = 1;
+  uint32 target_uid = 2;
+}
+
+message AskAddFriendNotify {
+  option (open_shen.command) = 70;
+  .open_shen.proto.FriendBrief target_friend_brief = 1;
+  uint32 target_uid = 2;
+}
+
+message AskAddFriendReq {
+  option (open_shen.command) = 71;
+  uint32 target_uid = 1;
+}
+
+message AskAddFriendRsp {
+  option (open_shen.command) = 72;
+  uint32 param = 1;
+  uint32 target_uid = 2;
+  int32 retcode = 3;
+}
+
+message ChatEmojiCollectionData {
+  repeated uint32 emoji_id_list = 1;
+}
+
+message DealAddFriendReq {
+  option (open_shen.command) = 318;
+  uint32 target_uid = 1;
+  .open_shen.proto.DealAddFriendResultType deal_add_friend_result = 2;
+}
+
+message DealAddFriendRsp {
+  option (open_shen.command) = 319;
+  uint32 target_uid = 1;
+  int32 retcode = 2;
+  .open_shen.proto.DealAddFriendResultType deal_add_friend_result = 3;
+}
+
+message DeleteFriendNotify {
+  option (open_shen.command) = 328;
+  uint32 target_uid = 1;
+}
+
+message DeleteFriendReq {
+  option (open_shen.command) = 329;
+  uint32 target_uid = 1;
+}
+
+message DeleteFriendRsp {
+  option (open_shen.command) = 330;
+  int32 retcode = 1;
+  uint32 target_uid = 2;
+}
+
+message ForceAddPlayerFriendReq {
+  uint32 target_uid = 1;
+}
+
+message ForceAddPlayerFriendRsp {
+  option (open_shen.command) = 527;
+  .open_shen.proto.FriendBrief target_friend_brief = 1;
+  uint32 target_uid = 2;
+  int32 retcode = 3;
+}
+
+message FriendBrief {
+  uint32 uid = 1;
+  string nickname = 2;
+  uint32 level = 3;
+  uint32 avatar_id = 4;
+  uint32 world_level = 5;
+  string signature = 6;
+  .open_shen.proto.FriendOnlineState online_state = 7;
+  uint32 param = 8;
+  bool is_mp_mode_available = 10;
+  string online_id = 11;
+  uint32 last_active_time = 12;
+  uint32 name_card_id = 13;
+  uint32 mp_player_num = 14;
+  bool is_chat_no_disturb = 15;
+  uint32 chat_sequence = 16;
+  string remark_name = 17;
+  repeated .open_shen.proto.SocialShowAvatarInfo show_avatar_info_list = 22;
+  .open_shen.proto.FriendEnterHomeOption friend_enter_home_option = 23;
+  .open_shen.proto.ProfilePicture profile_picture = 24;
+  bool is_game_source = 25;
+  bool is_psn_source = 26;
+  .open_shen.proto.PlatformType platform_type = 27;
+  bool is_in_duel = 28;
+  bool is_duel_observable = 29;
+  bool unknown_1 = 30;
+  string unknown_2 = 31;
+  string xbox_id = 32;
+  bool unknown_3 = 33;
+}
+
+message FriendInfoChangeNotify {
+  option (open_shen.command) = 540;
+  string online_id = 1;
+  uint32 uid = 2;
+  string unknown_1 = 5000;
+}
+
+message GetAllUnlockNameCardReq {
+  option (open_shen.command) = 675;
+}
+
+message GetAllUnlockNameCardRsp {
+  option (open_shen.command) = 676;
+  repeated uint32 name_card_list = 1;
+  int32 retcode = 2;
+}
+
+message GetChatEmojiCollectionReq {
+  option (open_shen.command) = 689;
+}
+
+message GetChatEmojiCollectionRsp {
+  option (open_shen.command) = 690;
+  .open_shen.proto.ChatEmojiCollectionData chat_emoji_collection_data = 1;
+  int32 retcode = 2;
+}
+
+message GetFriendShowAvatarInfoReq {
+  option (open_shen.command) = 704;
+  uint32 uid = 1;
+}
+
+message GetFriendShowAvatarInfoRsp {
+  option (open_shen.command) = 705;
+  repeated .open_shen.proto.ShowAvatarInfo show_avatar_info_list = 1;
+  uint32 uid = 2;
+  int32 retcode = 3;
+}
+
+message GetFriendShowNameCardInfoReq {
+  uint32 uid = 1;
+}
+
+message GetFriendShowNameCardInfoRsp {
+  option (open_shen.command) = 706;
+  repeated uint32 show_name_card_id_list = 1;
+  int32 retcode = 2;
+  uint32 uid = 3;
+}
+
+message GetPlayerAskFriendListReq {
+  option (open_shen.command) = 732;
+}
+
+message GetPlayerAskFriendListRsp {
+  option (open_shen.command) = 733;
+  repeated .open_shen.proto.FriendBrief ask_friend_list = 1;
+  int32 retcode = 2;
+}
+
+message GetPlayerBlacklistReq {
+  option (open_shen.command) = 734;
+}
+
+message GetPlayerBlacklistRsp {
+  option (open_shen.command) = 735;
+  repeated .open_shen.proto.FriendBrief blacklist = 1;
+  int32 retcode = 2;
+}
+
+message GetPlayerFriendBriefReq {
+  option (open_shen.command) = 2220;
+  uint32 param = 1;
+  repeated uint32 player_uid_list = 2;
+}
+
+message GetPlayerFriendBriefRsp {
+  option (open_shen.command) = 2221;
+  uint32 param = 1;
+  int32 retcode = 2;
+  repeated .open_shen.proto.FriendBrief player_brief_list = 3;
+}
+
+message GetPlayerFriendListReq {
+  option (open_shen.command) = 736;
+}
+
+message GetPlayerFriendListRsp {
+  option (open_shen.command) = 737;
+  repeated .open_shen.proto.FriendBrief ask_friend_list = 1;
+  repeated .open_shen.proto.FriendBrief friend_list = 2;
+  int32 retcode = 3;
+}
+
+message GetPlayerSocialDetailReq {
+  option (open_shen.command) = 741;
+  uint32 uid = 1;
+}
+
+message GetPlayerSocialDetailRsp {
+  option (open_shen.command) = 742;
+  .open_shen.proto.SocialDetail detail_data = 1;
+  int32 retcode = 2;
+  uint32 unknown_1 = 5000;
+}
+
+message GetRecentMpPlayerListReq {
+  option (open_shen.command) = 749;
+}
+
+message GetRecentMpPlayerListRsp {
+  option (open_shen.command) = 750;
+  repeated .open_shen.proto.FriendBrief recent_mp_player_brief_list = 1;
+  int32 retcode = 2;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message PSNBlackListNotify {
+  option (open_shen.command) = 1700;
+  repeated .open_shen.proto.FriendBrief psn_blacklist = 1;
+}
+
+message PSNFriendListNotify {
+  option (open_shen.command) = 1701;
+  repeated .open_shen.proto.FriendBrief psn_friend_list = 1;
+}
+
+message PlayerReportReq {
+  option (open_shen.command) = 1138;
+  string content = 1;
+  string target_home_module_name = 2;
+  uint32 target_uid = 3;
+  .open_shen.proto.ReportSubtype subtype = 4 [(open_shen.alts) = "sub_reason"];
+  uint32 target_home_module_id = 5;
+  .open_shen.proto.ReportReasonType reason = 6;
+}
+
+message PlayerReportRsp {
+  option (open_shen.command) = 1139;
+  uint32 target_uid = 1;
+  uint32 cd_time = 2;
+  int32 retcode = 3;
+}
+
+message PlayerSignatureAuditDataNotify {
+  option (open_shen.command) = 1147;
+  .open_shen.proto.ContentAuditInfo info = 1;
+}
+
+message PlayerSignatureNotify {
+  option (open_shen.command) = 1148;
+  string signature = 1;
+}
+
+message ProfilePictureChangeNotify {
+  .open_shen.proto.ProfilePicture profile_picture = 1;
+}
+
+message ReadSignatureAuditReq {
+}
+
+message ReadSignatureAuditRsp {
+  option (open_shen.command) = 1707;
+  int32 retcode = 1;
+}
+
+message RemoveBlacklistReq {
+  option (open_shen.command) = 1225;
+  uint32 target_uid = 1;
+}
+
+message RemoveBlacklistRsp {
+  option (open_shen.command) = 1226;
+  int32 retcode = 1;
+  uint32 target_uid = 2;
+}
+
+message SetChatEmojiCollectionReq {
+  option (open_shen.command) = 1351;
+  .open_shen.proto.ChatEmojiCollectionData chat_emoji_collection_data = 1;
+}
+
+message SetChatEmojiCollectionRsp {
+  option (open_shen.command) = 1352;
+  int32 retcode = 1;
+}
+
+message SetFriendRemarkNameReq {
+  option (open_shen.command) = 1362;
+  string remark_name = 1;
+  uint32 uid = 2;
+}
+
+message SetFriendRemarkNameRsp {
+  option (open_shen.command) = 1363;
+  string remark_name = 1;
+  int32 retcode = 2;
+  uint32 uid = 3;
+  bool is_clear_remark = 4;
+}
+
+message SetNameCardReq {
+  option (open_shen.command) = 1368;
+  uint32 name_card_id = 1;
+}
+
+message SetNameCardRsp {
+  option (open_shen.command) = 1369;
+  int32 retcode = 1;
+  uint32 name_card_id = 2;
+}
+
+message SetPlayerBirthdayReq {
+  option (open_shen.command) = 1372;
+  .open_shen.proto.Birthday birthday = 1;
+}
+
+message SetPlayerBirthdayRsp {
+  option (open_shen.command) = 1373;
+  .open_shen.proto.Birthday birthday = 1;
+  int32 retcode = 2;
+}
+
+message SetPlayerHeadFrameRsp {
+  option (open_shen.command) = 2303;
+  .open_shen.proto.ProfilePicture profile_picture = 1;
+  int32 retcode = 2;
+}
+
+message SetPlayerHeadImageReq {
+  option (open_shen.command) = 1376;
+  uint32 avatar_id = 1;
+  uint32 profile_picture_id = 2;
+}
+
+message SetPlayerHeadImageRsp {
+  option (open_shen.command) = 1377;
+  .open_shen.proto.ProfilePicture profile_picture = 1;
+  int32 retcode = 2;
+  uint32 avatar_id = 3;
+}
+
+message SetPlayerSignatureReq {
+  option (open_shen.command) = 1382;
+  string signature = 1;
+}
+
+message SetPlayerSignatureRsp {
+  option (open_shen.command) = 1383;
+  string signature = 1;
+  int32 retcode = 2;
+}
+
+message SignatureAuditConfigNotify {
+  option (open_shen.command) = 1715;
+  bool is_open = 1;
+  uint32 submit_limit = 2;
+}
+
+message SocialDataNotify {
+  bool is_have_first_share = 1;
+}
+
+message SocialDetail {
+  enum Version {
+    VERSION_NONE = 0;
+    V50 = 1;
+    V57 = 2;
+  }
+  uint32 uid = 1;
+  string nickname = 2;
+  uint32 level = 3;
+  uint32 avatar_id = 4;
+  string signature = 5;
+  .open_shen.proto.Birthday birthday = 6;
+  uint32 world_level = 7;
+  repeated uint32 reserved_list = 8;
+  .open_shen.proto.FriendOnlineState online_state = 9;
+  uint32 param = 10;
+  bool is_friend = 11;
+  bool is_mp_mode_available = 12;
+  string online_id = 13;
+  uint32 name_card_id = 14;
+  bool is_in_blacklist = 15;
+  bool is_chat_no_disturb = 16;
+  string remark_name = 17;
+  uint32 finish_achievement_num = 18;
+  uint32 tower_floor_index = 19;
+  uint32 tower_level_index = 20;
+  bool is_show_avatar = 21;
+  repeated .open_shen.proto.SocialShowAvatarInfo show_avatar_info_list = 22;
+  repeated uint32 show_name_card_id_list = 23;
+  .open_shen.proto.FriendEnterHomeOption friend_enter_home_option = 24;
+  .open_shen.proto.ProfilePicture profile_picture = 25;
+  string ip_code = 26;
+  uint32 role_combat_round = 27;
+  uint32 role_combat_difficulty_id = 28;
+  string unknown_1 = 29;
+  string xbox_id = 30;
+  .open_shen.proto.PlatformType platform_type = 31;
+  uint32 role_combat_star_count = 32;
+  bool is_show_constellation_num = 33;
+  uint32 friendship_max_count = 34;
+  uint32 tower_star_count = 35;
+  .open_shen.proto.SocialDetail.Version data_version = 36;
+  uint32 ley_line_challenge_last_difficulty = 37;
+  uint32 ley_line_challenge_last_best_time = 38;
+  uint32 ley_line_challenge_last_schedule_id = 39;
+  bool unknown_2 = 40;
+  uint32 unknown_3 = 41;
+  bool unknown_4 = 42;
+  repeated .open_shen.proto.FeatureBlockType unknown_5 = 43;
+}
+
+message SocialShowAvatarInfo {
+  uint32 level = 1;
+  uint32 avatar_id = 2;
+  uint32 costume_id = 3;
+  uint32 talent_level = 4;
+  uint32 avatar_element_type = 5;
+}
+
+message TakeFirstShareRewardReq {
+}
+
+message TakeFirstShareRewardRsp {
+  option (open_shen.command) = 1717;
+  int32 retcode = 1;
+}
+
+message UnlockNameCardNotify {
+  option (open_shen.command) = 1558;
+  uint32 name_card_id = 1;
+}
+
+message UpdatePS4BlockListReq {
+  repeated string psn_id_list = 1;
+}
+
+message UpdatePS4BlockListRsp {
+  option (open_shen.command) = 1720;
+  int32 retcode = 1;
+}
+
+message UpdatePS4FriendListNotify {
+  repeated string psn_id_list = 1;
+}
+
+message UpdatePS4FriendListReq {
+  repeated string psn_id_list = 1;
+}
+
+message UpdatePS4FriendListRsp {
+  option (open_shen.command) = 1566;
+  repeated string psn_id_list = 1;
+  int32 retcode = 2;
+}
+
+message UpdatePlayerShowAvatarListReq {
+  option (open_shen.command) = 1567;
+  repeated uint32 show_avatar_id_list = 1;
+  bool is_show_avatar = 2;
+}
+
+message UpdatePlayerShowAvatarListRsp {
+  option (open_shen.command) = 1568;
+  repeated uint32 show_avatar_id_list = 1;
+  bool is_show_avatar = 2;
+  int32 retcode = 3;
+  bool unknown_1 = 5000;
+}
+
+message UpdatePlayerShowNameCardListReq {
+  option (open_shen.command) = 1569;
+  repeated uint32 show_name_card_id_list = 1;
+}
+
+message UpdatePlayerShowNameCardListRsp {
+  option (open_shen.command) = 1570;
+  repeated uint32 show_name_card_id_list = 1;
+  int32 retcode = 2;
+}

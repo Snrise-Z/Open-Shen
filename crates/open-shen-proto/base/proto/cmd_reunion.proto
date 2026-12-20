@@ -1,0 +1,199 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_misc.proto";
+import "define.proto";
+import "define_base.proto";
+import "open_shen/options.proto";
+
+message AddReunionReportedTypeReq {
+  option (open_shen.command) = 46;
+  .open_shen.proto.ReunionReportedType reported_type = 1;
+}
+
+message AddReunionReportedTypeRsp {
+  int32 retcode = 1;
+}
+
+message GetReunionMissionInfoReq {
+  option (open_shen.command) = 752;
+  uint32 mission_id = 1;
+}
+
+message GetReunionMissionInfoRsp {
+  option (open_shen.command) = 753;
+  .open_shen.proto.ReunionMissionInfo mission_info = 1;
+  int32 retcode = 2;
+}
+
+message GetReunionPrivilegeInfoReq {
+  option (open_shen.command) = 754;
+  uint32 privilege_id = 1;
+}
+
+message GetReunionPrivilegeInfoRsp {
+  option (open_shen.command) = 755;
+  .open_shen.proto.ReunionPrivilegeInfo privilege_info = 1;
+  int32 retcode = 2;
+}
+
+message GetReunionSignInInfoReq {
+  option (open_shen.command) = 756;
+  uint32 sign_in_config_id = 1;
+}
+
+message GetReunionSignInInfoRsp {
+  option (open_shen.command) = 757;
+  .open_shen.proto.ReunionSignInInfo sign_in_info = 1;
+  int32 retcode = 2;
+}
+
+message ReunionActivateNotify {
+  option (open_shen.command) = 1233;
+  .open_shen.proto.ReunionBriefInfo reunion_brief_info = 1;
+  bool is_activate = 2;
+  bool unknown_01 = 5000;
+}
+
+message ReunionBriefInfo {
+  .open_shen.proto.ReunionPrivilegeInfo privilege_info = 1;
+  repeated .open_shen.proto.ReunionReportedType reported_type_list = 2;
+  string version = 3;
+  uint32 privilege_id = 4;
+  uint32 first_day_start_time = 5;
+  uint32 first_gift_reward_id = 6;
+  uint32 mission_id = 7;
+  bool is_taken_first_gift = 8;
+  bool mission_has_reward = 9;
+  bool sign_in_has_reward = 10;
+  uint32 sign_in_config_id = 11;
+  uint32 start_time = 12;
+  uint32 finish_time = 13;
+  .open_shen.proto.ReunionGiftsInfo gifts_info = 14;
+}
+
+message ReunionBriefInfoReq {
+  option (open_shen.command) = 1234;
+}
+
+message ReunionBriefInfoRsp {
+  option (open_shen.command) = 1235;
+  .open_shen.proto.ReunionBriefInfo reunion_brief_info = 1;
+  bool is_activate = 2;
+  int32 retcode = 3;
+}
+
+message ReunionDailyRefreshNotify {
+  option (open_shen.command) = 1236;
+  .open_shen.proto.ReunionBriefInfo reunion_brief_info = 1;
+}
+
+message ReunionMissionInfo {
+  repeated .open_shen.proto.ReunionWatcherInfo watcher_list = 1;
+  repeated bool is_taken_reward_list = 2;
+  repeated .open_shen.proto.ReunionWatcherInfo cur_day_watcher_list = 3;
+  uint32 cur_score = 4;
+  uint32 next_refresh_time = 5;
+  bool is_finished = 6;
+  bool is_taken_reward = 7;
+  uint32 mission_id = 8;
+}
+
+message ReunionPrivilegeChangeNotify {
+  option (open_shen.command) = 1237;
+  .open_shen.proto.ReunionPrivilegeInfo privilege_info = 1;
+  uint32 unknown_01 = 5000;
+}
+
+message ReunionPrivilegeInfo {
+  uint32 cur_day_count = 1;
+  uint32 total_count = 2;
+  uint32 privilege_id = 3;
+}
+
+message ReunionSettleNotify {
+  option (open_shen.command) = 1709;
+}
+
+message TakeReunionFirstGiftRewardReq {
+}
+
+message TakeReunionFirstGiftRewardRsp {
+  option (open_shen.command) = 1476;
+  int32 reward_id = 1;
+  int32 retcode = 2;
+}
+
+message TakeReunionGiftsRewardReq {
+  option (open_shen.command) = 2023;
+  repeated uint32 reward_id_list = 1;
+}
+
+message TakeReunionGiftsRsp {
+  option (open_shen.command) = 2024;
+  int32 retcode = 1;
+  .open_shen.proto.ReunionGiftsInfo gifts_info = 2;
+}
+
+message TakeReunionGiftsWatcherReq {
+  option (open_shen.command) = 2022;
+  uint32 watcher_id = 1;
+}
+
+message TakeReunionMissionRewardReq {
+  option (open_shen.command) = 1477;
+  uint32 reward_index = 1;
+  uint32 reward_id = 2;
+  uint32 mission_id = 3;
+}
+
+message TakeReunionMissionRewardRsp {
+  option (open_shen.command) = 1478;
+  .open_shen.proto.ReunionMissionInfo mission_info = 1;
+  uint32 reward_id = 2;
+  int32 retcode = 3;
+  uint32 reward_index = 4;
+}
+
+message TakeReunionSignInRewardReq {
+  option (open_shen.command) = 1479;
+  uint32 config_id = 1;
+  uint32 reward_day = 2;
+}
+
+message TakeReunionSignInRewardRsp {
+  option (open_shen.command) = 1480;
+  .open_shen.proto.ReunionSignInInfo sign_in_info = 1;
+  int32 retcode = 2;
+}
+
+message TakeReunionVideoRewardReq {
+  option (open_shen.command) = 2321;
+  uint32 reunion_video_id = 1;
+}
+
+message TakeReunionVideoRewardRsp {
+  option (open_shen.command) = 2322;
+  int32 retcode = 1;
+  .open_shen.proto.ReunionVideoInfo video_info = 2;
+}
+
+message TakeReunionWatcherRewardReq {
+  option (open_shen.command) = 1481;
+  uint32 mission_id = 1;
+  uint32 watcher_id = 2;
+}
+
+message TakeReunionWatcherRewardRsp {
+  option (open_shen.command) = 1482;
+  uint32 mission_id = 1;
+  uint32 watcher_id = 2;
+  int32 retcode = 3;
+  .open_shen.proto.ReunionMissionInfo mission_info = 4;
+}
+
+message UpdateReunionWatcherNotify {
+  option (open_shen.command) = 1572;
+  .open_shen.proto.ReunionWatcherInfo watcher_info = 1;
+  uint32 mission_id = 2;
+}

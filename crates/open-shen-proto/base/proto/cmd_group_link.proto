@@ -1,0 +1,40 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message GroupLinkAllNotify {
+  option (open_shen.command) = 788;
+  repeated .open_shen.proto.GroupLinkBundle bundle_list = 1;
+}
+
+message GroupLinkBundle {
+  .open_shen.proto.Vector center = 1;
+  uint32 bundle_id = 2;
+  uint32 scene_id = 3;
+  bool is_show_mark = 4;
+  bool is_activated = 5;
+  uint32 radius = 6;
+  .open_shen.proto.GroupLinkShowAreaState show_area_state = 7;
+}
+
+message GroupLinkChangeNotify {
+  option (open_shen.command) = 789;
+  .open_shen.proto.GroupLinkBundle bundle = 1;
+}
+
+message GroupLinkDeleteNotify {
+  option (open_shen.command) = 790;
+  uint32 bundle_id = 1;
+}
+
+message GroupLinkMarkUpdateNotify {
+  option (open_shen.command) = 791;
+  .open_shen.proto.GroupLinkBundle bundle = 1;
+}
+
+message GroupLinkShowAreaStateUpdateNotify {
+  option (open_shen.command) = 792;
+  .open_shen.proto.GroupLinkBundle bundle = 1;
+}

@@ -1,0 +1,128 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message EnterFishingReq {
+  option (open_shen.command) = 424;
+  uint32 fish_pool_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EnterFishingRsp {
+  option (open_shen.command) = 425;
+  uint32 fish_pool_id = 1 [(open_shen.entity_id) = true];
+  int32 retcode = 2;
+}
+
+message ExitFishingReq {
+  option (open_shen.command) = 483;
+}
+
+message ExitFishingRsp {
+  option (open_shen.command) = 484;
+  int32 retcode = 1;
+}
+
+message FishAttractNotify {
+  option (open_shen.command) = 500;
+  repeated uint32 fish_id_list = 1 [(open_shen.entity_id) = true];
+  .open_shen.proto.Vector pos = 2;
+  uint32 uid = 3;
+}
+
+message FishBaitGoneNotify {
+  option (open_shen.command) = 501;
+  uint32 uid = 1;
+}
+
+message FishBattleBeginReq {
+  option (open_shen.command) = 502;
+}
+
+message FishBattleBeginRsp {
+  option (open_shen.command) = 503;
+  int32 retcode = 1;
+}
+
+message FishBattleEndReq {
+  option (open_shen.command) = 504;
+  .open_shen.proto.FishBattleResult battle_result = 1;
+  uint32 max_bonus_time = 2;
+  bool is_always_bonus = 3;
+}
+
+message FishBattleEndRsp {
+  option (open_shen.command) = 505;
+  enum FishNoRewardReason {
+    FISH_NO_REWARD_REASON_NONE = 0;
+    FISH_NO_REWARD_REASON_ACTIVITY_LIMIT = 1;
+    FISH_NO_REWARD_REASON_BAG_LIMIT = 2;
+    FISH_NO_REWARD_REASON_POOL_LIMIT = 3;
+  }
+  repeated .open_shen.proto.ItemParam reward_item_list = 1;
+  repeated .open_shen.proto.ItemParam drop_item_list = 2;
+  repeated .open_shen.proto.ItemParam talent_item_list = 3;
+  int32 retcode = 4;
+  .open_shen.proto.FishBattleEndRsp.FishNoRewardReason no_reward_reason = 5;
+  bool is_got_reward = 6;
+  .open_shen.proto.FishBattleResult battle_result = 7;
+}
+
+message FishBiteReq {
+  option (open_shen.command) = 506;
+}
+
+message FishBiteRsp {
+  option (open_shen.command) = 507;
+  int32 retcode = 1;
+}
+
+message FishCastRodReq {
+  option (open_shen.command) = 508;
+  .open_shen.proto.Vector pos = 1;
+  uint32 bait_id = 2;
+  uint32 rod_id = 3;
+  uint32 rod_entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message FishCastRodRsp {
+  option (open_shen.command) = 509;
+  int32 retcode = 1;
+}
+
+message FishChosenNotify {
+  option (open_shen.command) = 510;
+  uint32 fish_id = 1 [(open_shen.entity_id) = true];
+}
+
+message FishEscapeNotify {
+  option (open_shen.command) = 511;
+  repeated uint32 fish_id_list = 1 [(open_shen.entity_id) = true];
+  .open_shen.proto.Vector pos = 2;
+  uint32 uid = 3;
+  .open_shen.proto.FishEscapeReason reason = 4;
+}
+
+message FishPoolDataNotify {
+  option (open_shen.command) = 512;
+  uint32 today_fish_num = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message PlayerFishingDataNotify {
+  option (open_shen.command) = 1096;
+  uint32 last_fish_rod_id = 1;
+}
+
+message StartFishingReq {
+  option (open_shen.command) = 1419;
+  uint32 rod_entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 fish_pool_id = 2 [(open_shen.entity_id) = true];
+}
+
+message StartFishingRsp {
+  option (open_shen.command) = 1420;
+  uint32 fish_pool_id = 1 [(open_shen.entity_id) = true];
+  int32 retcode = 2;
+}

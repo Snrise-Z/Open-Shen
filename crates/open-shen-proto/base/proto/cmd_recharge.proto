@@ -1,0 +1,86 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message CardProductRewardNotify {
+  option (open_shen.command) = 194;
+  string product_id = 1;
+  uint32 hcoin = 2;
+  uint32 remain_days = 3;
+  bool unknown_1 = 5000;
+}
+
+message OrderDisplayNotify {
+  uint32 order_id = 1;
+}
+
+message OrderFinishNotify {
+  option (open_shen.command) = 1037;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  string product_id = 2;
+  uint32 card_product_remain_days = 3;
+  uint32 order_id = 4;
+  uint32 add_mcoin = 5;
+  uint32 unknown_1 = 5000;
+}
+
+message PlayerRechargeDataNotify {
+  option (open_shen.command) = 1137;
+  repeated .open_shen.proto.ProductPriceTier product_price_tier_list = 1;
+  uint32 card_product_remain_days = 2;
+}
+
+message ProductPriceTier {
+  string price_tier = 1;
+  string product_id = 2;
+}
+
+message RechargeReq {
+  option (open_shen.command) = 1206;
+  .open_shen.proto.ShopConcertProduct concert_product = 1;
+  .open_shen.proto.ShopMcoinProduct mcoin_product = 2;
+  .open_shen.proto.PlayProduct play_product = 3;
+  .open_shen.proto.ShopCardProduct card_product = 4;
+}
+
+message RechargeRsp {
+  option (open_shen.command) = 1207;
+  string product_id = 1;
+  bool is_show_minors_hint = 2;
+  int32 retcode = 3;
+}
+
+message ReportTrackingIOInfoNotify {
+  string appid = 1;
+  string rydevicetype = 2;
+  string client_tz = 3;
+  string mac = 4;
+  string deviceid = 5;
+}
+
+message ResinCardData {
+  uint32 last_daily_reward_time = 1;
+  uint32 config_id = 2;
+  uint32 remain_reward_days = 3;
+  uint32 expire_time = 4;
+}
+
+message ResinCardDataUpdateNotify {
+  option (open_shen.command) = 1231;
+  repeated .open_shen.proto.ResinCardData card_data_list = 1;
+  uint32 today_start_time = 2;
+}
+
+message TakeResinCardDailyRewardReq {
+  option (open_shen.command) = 1474;
+  uint32 product_config_id = 1;
+}
+
+message TakeResinCardDailyRewardRsp {
+  option (open_shen.command) = 1475;
+  repeated .open_shen.proto.ItemParam item_vec = 1;
+  int32 retcode = 2;
+  uint32 product_config_id = 3;
+}

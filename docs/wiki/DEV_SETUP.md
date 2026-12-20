@@ -16,33 +16,24 @@ rustup toolchain install
 
 Do not rely on rustup to install the toolchain the first time cargo runs.
 
-### The submodules
+### Building the server from a plain clone
 
-The protocol definitions and the client patch are in git submodules at `crates/open-shen-proto`
-and `src/open-shen-client`, and nothing builds without them. Clone with submodules:
-
-```sh
-git clone --recurse-submodules https://github.com/KingRainbow44/Open-Shen.git
-```
-
-In an existing clone, fetch it with:
+This fork includes the base, 7.2 and 7.3 schemas in `crates/open-shen-proto`. The private PC
+patch submodule is outside the workspace. Do not use `--recurse-submodules` for a server build.
+From the repository root, run:
 
 ```sh
-git submodule update --init
+cargo build --locked -p open-shen --bin open-shen
 ```
 
-To check a clone, run `git submodule status`. A line that starts with `-` means that submodule
-is not checked out. Until it is, every cargo command fails with an error like this one:
-
-```
-failed to load manifest for workspace member `crates/open-shen-proto`
-```
+This builds the server, not a mobile app. A release binary, a resource pack and the protocol
+recovery tools are not build dependencies.
 
 ### Optional tools
 
 - **Docker with Compose 2.23.1 or newer.** Required only for the dev compose stack described
   below.
-- **bun.** Required only for the scripts in the protocol repository.
+- **Python with pyelftools.** Only for [regenerating the protocol](../../tools/proto-restore/README.md).
 
 ## A resource pack
 
@@ -88,26 +79,8 @@ slow. For a quicker local release build, prefix the command with
 
 ## Connecting the 7.2 client
 
-Build the patch DLL in `src/open-shen-client`. On Windows:
-
-```sh
-cargo build --release -p open-shen-client
-```
-
-This produces `target/release/openshen.dll`. On Linux, cross-build it with `cargo xwin`, after
-installing it and adding the target once:
-
-```sh
-cargo install cargo-xwin
-rustup target add x86_64-pc-windows-msvc
-cargo xwin build -p open-shen-client --release --target x86_64-pc-windows-msvc
-```
-
-This produces `target/x86_64-pc-windows-msvc/release/openshen.dll`.
-
-Install it with `src/open-shen-client/config.example.toml` as [CLIENT.md](CLIENT.md) describes.
-The patch's defaults (`localhost`, port 8080, plain HTTP) already reach both the all-in-one and the
-dev stack.
+The separate PC client is described in [CLIENT.md](CLIENT.md). This server workspace does not
+produce `openshen.dll` or include it in the release archives.
 
 ## The CI gate
 

@@ -1,0 +1,167 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message GetCityHuntingOfferReq {
+  option (open_shen.command) = 691;
+  uint32 city_id = 1;
+}
+
+message GetCityHuntingOfferRsp {
+  option (open_shen.command) = 692;
+  .open_shen.proto.HuntingPair ongoing_hunting_pair = 1;
+  repeated .open_shen.proto.HuntingOfferData hunting_offer_list = 2 [(open_shen.alts) = "offer_list"];
+  uint32 next_refresh_time = 3;
+  uint32 city_id = 4;
+  int32 retcode = 5;
+  uint32 cur_week_finished_count = 6;
+}
+
+message GetCityTribalReputationInfoReq {
+  option (open_shen.command) = 1903;
+  uint32 city_id = 1;
+}
+
+message GetCityTribalReputationInfoRsp {
+  option (open_shen.command) = 1904;
+  repeated .open_shen.proto.TribalReputationSimpleInfo tribe_info_list = 1;
+  repeated uint32 taken_total_reward_list = 2;
+  uint32 city_id = 3;
+  int32 retcode = 4;
+}
+
+message GetHuntingOfferRewardReq {
+  option (open_shen.command) = 715;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  uint32 city_id = 2;
+}
+
+message GetHuntingOfferRewardRsp {
+  option (open_shen.command) = 716;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  int32 retcode = 2;
+  uint32 city_id = 3;
+}
+
+message GetHuntingV2OfferReq {
+  option (open_shen.command) = 1817;
+  uint32 city_id = 1;
+}
+
+message GetHuntingV2OfferRsp {
+  option (open_shen.command) = 1818;
+  repeated .open_shen.proto.HuntingV2OfferData offer_list = 1;
+  int32 retcode = 2;
+  uint32 city_id = 3;
+  uint32 cur_week_finished_count = 4;
+  uint32 next_refresh_time = 5;
+}
+
+message HuntingFailNotify {
+  option (open_shen.command) = 905;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+}
+
+message HuntingGiveUpReq {
+  option (open_shen.command) = 906;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+}
+
+message HuntingGiveUpRsp {
+  option (open_shen.command) = 907;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  int32 retcode = 2;
+}
+
+message HuntingOfferData {
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  uint32 city_id = 2;
+  .open_shen.proto.HuntingOfferState state = 3;
+}
+
+message HuntingOngoingNotify {
+  option (open_shen.command) = 908;
+  .open_shen.proto.Vector next_position = 1;
+  .open_shen.proto.HuntingPair hunting_pair = 2;
+  bool is_started = 3;
+  bool is_final = 4;
+  uint32 finish_clue_count = 5;
+  uint32 fail_time = 6;
+}
+
+message HuntingPair {
+  uint32 refresh_id = 1;
+  uint32 monster_config_id = 2;
+}
+
+message HuntingRevealClueNotify {
+  option (open_shen.command) = 909;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  .open_shen.proto.Vector clue_position = 2;
+  uint32 finished_group_id = 3;
+  uint32 finish_clue_count = 4;
+}
+
+message HuntingRevealFinalNotify {
+  option (open_shen.command) = 910;
+  .open_shen.proto.Vector final_position = 1;
+  .open_shen.proto.HuntingPair hunting_pair = 2;
+  uint32 finished_group_id = 3;
+}
+
+message HuntingStartNotify {
+  option (open_shen.command) = 911;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  .open_shen.proto.Vector clue_position = 2;
+  bool is_final = 3;
+  uint32 fail_time = 4;
+}
+
+message HuntingSuccessNotify {
+  option (open_shen.command) = 912;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+}
+
+message HuntingV2OfferData {
+  uint32 bundle_id = 1;
+  uint32 tribe_id = 2;
+  uint32 region_id = 3;
+  .open_shen.proto.HuntingOfferState state = 4;
+}
+
+message TakeHuntingOfferReq {
+  option (open_shen.command) = 1460;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  uint32 city_id = 2;
+}
+
+message TakeHuntingOfferRsp {
+  option (open_shen.command) = 1461;
+  .open_shen.proto.HuntingPair hunting_pair = 1;
+  int32 retcode = 2;
+  uint32 city_id = 3;
+}
+
+message TakeHuntingV2OfferReq {
+  option (open_shen.command) = 1819;
+  uint32 region_id = 1;
+  uint32 tribe_id = 2;
+  uint32 city_id = 3;
+}
+
+message TakeHuntingV2OfferRsp {
+  option (open_shen.command) = 1820;
+  uint32 tribe_id = 1;
+  uint32 city_id = 2;
+  uint32 region_id = 3;
+  int32 retcode = 4;
+}
+
+message TribalReputationSimpleInfo {
+  bool is_open = 1;
+  uint32 level = 2;
+  uint32 max_level = 3;
+  uint32 tribe_id = 4;
+}

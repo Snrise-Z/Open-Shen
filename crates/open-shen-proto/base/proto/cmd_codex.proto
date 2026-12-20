@@ -1,0 +1,68 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message CodexDataFullNotify {
+  option (open_shen.command) = 277;
+  repeated uint32 recent_viewed_pushtips_list = 1;
+  repeated .open_shen.proto.CodexTypeData type_data_list = 2;
+  uint32 last_read_pushtips_codex_id = 3;
+  uint32 last_read_pushtips_type_id = 4;
+}
+
+message CodexDataUpdateNotify {
+  option (open_shen.command) = 278;
+  uint32 weapon_max_promote_level = 1;
+  uint32 id = 2;
+  .open_shen.proto.CodexType type = 3;
+  bool unknown_1 = 5000;
+}
+
+message CodexTypeData {
+  repeated bool have_viewed_list = 1;
+  map<uint32, uint32> weapon_max_promote_level_map = 2;
+  repeated uint32 codex_id_list = 3;
+  .open_shen.proto.CodexType type = 4;
+}
+
+message QueryCodexMonsterBeKilledNumReq {
+  option (open_shen.command) = 1176;
+  repeated uint32 codex_id_list = 1;
+}
+
+message QueryCodexMonsterBeKilledNumRsp {
+  option (open_shen.command) = 1177;
+  repeated uint32 be_killed_num_list = 1;
+  repeated uint32 be_captured_num_list = 2;
+  repeated uint32 codex_id_list = 3;
+  int32 retcode = 4;
+}
+
+message SetCodexPushtipsReadReq {
+  option (open_shen.command) = 1353;
+  uint32 type_id = 1;
+  uint32 codex_id = 2;
+}
+
+message SetCodexPushtipsReadRsp {
+  option (open_shen.command) = 1354;
+  int32 retcode = 1;
+  uint32 type_id = 2;
+  uint32 codex_id = 3;
+}
+
+message ViewCodexReq {
+  option (open_shen.command) = 1585;
+  repeated .open_shen.proto.CodexTypeData type_data_list = 1;
+}
+
+message ViewCodexRsp {
+  option (open_shen.command) = 1586;
+  repeated uint32 push_tips_reward_list = 1;
+  repeated .open_shen.proto.CodexTypeData type_data_list = 2;
+  repeated uint32 push_tips_read_list = 3;
+  repeated uint32 recent_viewed_pushtips_list = 4;
+  int32 retcode = 5;
+}

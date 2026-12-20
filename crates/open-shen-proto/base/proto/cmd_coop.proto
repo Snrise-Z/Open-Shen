@@ -1,0 +1,218 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "open_shen/options.proto";
+
+message AllCoopInfoNotify {
+  option (open_shen.command) = 56;
+  repeated .open_shen.proto.MainCoop main_coop_list = 1;
+}
+
+message CancelCoopTaskReq {
+  option (open_shen.command) = 191;
+  uint32 chapter_id = 1;
+}
+
+message CancelCoopTaskRsp {
+  option (open_shen.command) = 192;
+  int32 retcode = 1;
+  uint32 chapter_id = 2;
+}
+
+message CoopCg {
+  bool is_unlock = 1;
+  uint32 id = 2;
+}
+
+message CoopCgShowNotify {
+  option (open_shen.command) = 294;
+  repeated uint32 cg_list = 1;
+}
+
+message CoopCgUpdateNotify {
+  option (open_shen.command) = 295;
+  repeated uint32 cg_list = 1;
+}
+
+message CoopChapter {
+  enum State {
+    STATE_CLOSE = 0;
+    STATE_COND_NOT_MEET = 1;
+    STATE_COND_MEET = 2;
+    STATE_ACCEPT = 3;
+  }
+  repeated uint32 finish_dialog_list = 1;
+  repeated .open_shen.proto.CoopCg coop_cg_list = 2;
+  repeated .open_shen.proto.CoopReward coop_reward_list = 3;
+  repeated .open_shen.proto.CoopPoint coop_point_list = 4;
+  map<uint32, uint32> seen_ending_map = 5;
+  repeated uint32 lock_reason_list = 6;
+  uint32 id = 7;
+  .open_shen.proto.CoopChapter.State state = 8;
+  uint32 total_end_count = 9;
+  uint32 finished_end_count = 10;
+}
+
+message CoopChapterUpdateNotify {
+  option (open_shen.command) = 296;
+  repeated .open_shen.proto.CoopChapter chapter_list = 1;
+}
+
+message CoopDataNotify {
+  option (open_shen.command) = 297;
+  repeated .open_shen.proto.CoopChapter chapter_list = 1;
+  repeated uint32 viewed_chapter_list = 2;
+  uint32 cur_coop_point = 3;
+  bool is_have_progress = 4;
+}
+
+message CoopPoint {
+  enum State {
+    STATE_UNSTARTED = 0;
+    STATE_STARTED = 1;
+    STATE_FINISHED = 2;
+  }
+  uint32 id = 1;
+  uint32 self_confidence = 2;
+  .open_shen.proto.CoopPoint.State state = 3;
+}
+
+message CoopPointUpdateNotify {
+  option (open_shen.command) = 298;
+  .open_shen.proto.CoopPoint coop_point = 1;
+}
+
+message CoopProgressUpdateNotify {
+  option (open_shen.command) = 299;
+  uint32 cur_coop_point = 1;
+  bool is_have_progress = 2;
+}
+
+message CoopReward {
+  enum State {
+    STATE_UNLOCK = 0;
+    STATE_LOCK = 1;
+    STATE_TAKEN = 2;
+  }
+  uint32 id = 1;
+  .open_shen.proto.CoopReward.State state = 2;
+}
+
+message CoopRewardUpdateNotify {
+  option (open_shen.command) = 300;
+  repeated .open_shen.proto.CoopReward reward_list = 1;
+}
+
+message FinishMainCoopReq {
+  option (open_shen.command) = 493;
+  uint32 ending_save_point_id = 1;
+  uint32 id = 2;
+}
+
+message FinishMainCoopRsp {
+  option (open_shen.command) = 494;
+  uint32 id = 1;
+  int32 retcode = 2;
+  uint32 ending_save_point_id = 3;
+}
+
+message MainCoop {
+  enum Status {
+    STATUS_INVALID = 0;
+    STATUS_RUNNING = 1;
+    STATUS_FINISHED = 2;
+  }
+  repeated uint32 save_point_id_list = 1;
+  map<uint32, int32> normal_var_map = 2;
+  map<uint32, int32> temp_var_map = 3;
+  map<uint32, uint32> seen_ending_map = 4;
+  .open_shen.proto.MainCoop.Status status = 5;
+  uint32 self_confidence = 6;
+  uint32 id = 7;
+}
+
+message MainCoopFailNotify {
+  option (open_shen.command) = 963;
+  string textmap_id = 1;
+  uint32 chapter_id = 2;
+}
+
+message MainCoopUpdateNotify {
+  option (open_shen.command) = 964;
+  repeated .open_shen.proto.MainCoop main_coop_list = 1;
+}
+
+message SaveCoopDialogReq {
+  option (open_shen.command) = 1866;
+  uint32 dialog_id = 1;
+  uint32 main_coop_id = 2 [(open_shen.alts) = "chapter_id"];
+}
+
+message SaveCoopDialogRsp {
+  option (open_shen.command) = 1867;
+  uint32 main_coop_id = 1 [(open_shen.alts) = "chapter_id"];
+  uint32 dialog_id = 2;
+  int32 retcode = 3;
+}
+
+message SaveMainCoopReq {
+  option (open_shen.command) = 1260;
+  map<uint32, int32> normal_var_map = 1;
+  map<uint32, int32> temp_var_map = 2;
+  uint32 save_point_id = 3;
+  uint32 id = 4;
+  uint32 self_confidence = 5;
+}
+
+message SaveMainCoopRsp {
+  option (open_shen.command) = 1261;
+  repeated uint32 save_point_id_list = 1;
+  int32 retcode = 2;
+  uint32 id = 3;
+}
+
+message SetCoopChapterViewedReq {
+  option (open_shen.command) = 1355;
+  uint32 chapter_id = 1;
+}
+
+message SetCoopChapterViewedRsp {
+  option (open_shen.command) = 1356;
+  uint32 chapter_id = 1;
+  int32 retcode = 2;
+}
+
+message StartCoopPointReq {
+  option (open_shen.command) = 1415;
+  uint32 coop_point = 1;
+}
+
+message StartCoopPointRsp {
+  option (open_shen.command) = 1416;
+  .open_shen.proto.MainCoop start_main_coop = 1;
+  uint32 coop_point = 2;
+  int32 retcode = 3;
+  bool is_start = 4;
+}
+
+message TakeCoopRewardReq {
+  option (open_shen.command) = 1454;
+  uint32 reward_config_id = 1;
+}
+
+message TakeCoopRewardRsp {
+  option (open_shen.command) = 1455;
+  int32 retcode = 1;
+  uint32 reward_config_id = 2;
+}
+
+message UnlockCoopChapterReq {
+  option (open_shen.command) = 1556;
+  uint32 chapter_id = 1;
+}
+
+message UnlockCoopChapterRsp {
+  option (open_shen.command) = 1557;
+  uint32 chapter_id = 1;
+  int32 retcode = 2;
+}

@@ -1,0 +1,224 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message GetPlayerMpModeAvailabilityReq {
+  option (open_shen.command) = 739;
+}
+
+message GetPlayerMpModeAvailabilityRsp {
+  option (open_shen.command) = 740;
+  repeated uint32 param_list = 1;
+  int32 mp_ret = 2;
+  int32 retcode = 3;
+}
+
+message MpBlockNotify {
+  option (open_shen.command) = 1002;
+  uint32 end_time = 1;
+  bool unknown_01 = 5000;
+}
+
+message MpPlayGuestReplyInviteReq {
+  option (open_shen.command) = 1003;
+  bool is_agree = 1;
+  uint32 mp_play_id = 2;
+}
+
+message MpPlayGuestReplyInviteRsp {
+  option (open_shen.command) = 1004;
+  int32 retcode = 1;
+  uint32 mp_play_id = 2;
+}
+
+message MpPlayGuestReplyNotify {
+  option (open_shen.command) = 1005;
+  bool is_agree = 1;
+  uint32 uid = 2;
+  uint32 mp_play_id = 3;
+}
+
+message MpPlayInviteResultNotify {
+  option (open_shen.command) = 1006;
+  bool all_agree = 1;
+  uint32 mp_play_id = 2;
+}
+
+message MpPlayOwnerCheckReq {
+  option (open_shen.command) = 1848;
+  uint32 mp_play_id = 1;
+  bool is_skip_match = 2;
+}
+
+message MpPlayOwnerCheckRsp {
+  option (open_shen.command) = 1007;
+  bool is_skip_match = 1;
+  int32 retcode = 2;
+  uint32 wrong_uid = 3;
+  uint32 mp_play_id = 4;
+}
+
+message MpPlayOwnerInviteNotify {
+  option (open_shen.command) = 1008;
+  uint32 cd = 1;
+  bool is_remain_reward = 2;
+  uint32 mp_play_id = 3;
+}
+
+message MpPlayOwnerStartInviteReq {
+  option (open_shen.command) = 1849;
+  uint32 mp_play_id = 1;
+  bool is_skip_match = 2;
+}
+
+message MpPlayOwnerStartInviteRsp {
+  option (open_shen.command) = 1009;
+  uint32 mp_play_id = 1;
+  int32 retcode = 2;
+  bool is_skip_match = 3;
+}
+
+message MpPlayPrepareInterruptNotify {
+  option (open_shen.command) = 1010;
+  uint32 mp_play_id = 1;
+}
+
+message MpPlayPrepareNotify {
+  option (open_shen.command) = 1011;
+  uint32 prepare_end_time = 1;
+  uint32 mp_play_id = 2;
+}
+
+message PSPlayerApplyEnterMpReq {
+  option (open_shen.command) = 1991;
+  string target_psn_id = 1;
+}
+
+message PSPlayerApplyEnterMpRsp {
+  option (open_shen.command) = 1039;
+  string target_psn_id = 1;
+  int32 retcode = 2;
+  uint32 param = 3;
+}
+
+message PlayerApplyEnterMpNotify {
+  option (open_shen.command) = 1068;
+  .open_shen.proto.OnlinePlayerInfo src_player_info = 1;
+  uint32 src_app_id = 2;
+  uint32 src_thread_index = 3;
+  bool unknown_01 = 5000;
+}
+
+message PlayerApplyEnterMpReq {
+  option (open_shen.command) = 1069;
+  uint32 target_uid = 1;
+}
+
+message PlayerApplyEnterMpResultNotify {
+  option (open_shen.command) = 1070;
+  enum Reason {
+    REASON_PLAYER_JUDGE = 0;
+    REASON_SCENE_CANNOT_ENTER = 1;
+    REASON_PLAYER_CANNOT_ENTER_MP = 2;
+    REASON_SYSTEM_JUDGE = 3;
+    REASON_ALLOW_ENTER_PLAYER_FULL = 4;
+    REASON_WORLD_LEVEL_LOWER_THAN_HOST = 5;
+    REASON_HOST_IN_MATCH = 6;
+    REASON_PLAYER_IN_BLACKLIST = 7;
+    REASON_PS_PLAYER_NOT_ACCEPT_OTHERS = 8;
+    REASON_HOST_IS_BLOCKED = 9;
+    REASON_OTHER_DATA_VERSION_NOT_LATEST = 10;
+    REASON_DATA_VERSION_NOT_LATEST = 11;
+    REASON_PLAYER_NOT_IN_PLAYER_WORLD = 12;
+    REASON_MAX_PLAYER = 13;
+  }
+  string target_nickname = 1;
+  .open_shen.proto.PlayerApplyEnterMpResultNotify.Reason reason = 2;
+  bool is_agreed = 3;
+  uint32 target_uid = 4;
+}
+
+message PlayerApplyEnterMpResultReq {
+  option (open_shen.command) = 1071;
+  uint32 apply_uid = 1;
+  bool is_agreed = 2;
+}
+
+message PlayerApplyEnterMpResultRsp {
+  option (open_shen.command) = 1072;
+  uint32 apply_uid = 1;
+  int32 retcode = 2;
+  bool is_agreed = 3;
+  uint32 param = 4;
+}
+
+message PlayerApplyEnterMpRsp {
+  option (open_shen.command) = 1073;
+  uint32 target_uid = 1;
+  uint32 param = 2;
+  int32 retcode = 3;
+}
+
+message PlayerPreEnterMpNotify {
+  option (open_shen.command) = 1128;
+  enum State {
+    STATE_INVALID = 0;
+    STATE_START = 1;
+    STATE_TIMEOUT = 2;
+  }
+  string nickname = 1;
+  .open_shen.proto.PlayerPreEnterMpNotify.State state = 2;
+  uint32 uid = 3;
+}
+
+message PlayerQuitFromMpNotify {
+  option (open_shen.command) = 1135;
+  enum QuitReason {
+    QUIT_REASON_INVALID = 0;
+    QUIT_REASON_HOST_NO_OTHER_PLAYER = 1;
+    QUIT_REASON_KICK_BY_HOST = 2;
+    QUIT_REASON_BACK_TO_MY_WORLD = 3;
+    QUIT_REASON_KICK_BY_HOST_LOGOUT = 4;
+    QUIT_REASON_KICK_BY_HOST_BLOCK = 5;
+    QUIT_REASON_BE_BLOCKED = 6;
+    QUIT_REASON_KICK_BY_HOST_ENTER_HOME = 7;
+    QUIT_REASON_HOST_SCENE_INVALID = 8;
+    QUIT_REASON_KICK_BY_PLAY = 9;
+    QUIT_REASON_KICK_BY_ISLAND_PARTY_GALLERY_START_FAILED = 10;
+  }
+  .open_shen.proto.PlayerQuitFromMpNotify.QuitReason reason = 1;
+}
+
+message PlayerSetOnlyMPWithPSPlayerReq {
+  option (open_shen.command) = 1992;
+  bool is_only = 1;
+}
+
+message PlayerSetOnlyMPWithPSPlayerRsp {
+  option (open_shen.command) = 1993;
+  bool is_only = 1;
+  int32 retcode = 2;
+}
+
+message PlayerSetStrangerChatSettingReq {
+  option (open_shen.command) = 2277;
+  .open_shen.proto.StrangerChatSetting stranger_chat_setting = 1;
+}
+
+message PlayerSetStrangerChatSettingRsp {
+  option (open_shen.command) = 2278;
+  int32 retcode = 1;
+  .open_shen.proto.StrangerChatSetting stranger_chat_setting = 2;
+}
+
+message StrangerChatSetting {
+  enum StrangerChatHintType {
+    STRANGER_CHAT_HINT_TYPE_HINT_TYPE_NONE = 0;
+    STRANGER_CHAT_HINT_TYPE_HINT_TYPE_ALL = 1;
+    STRANGER_CHAT_HINT_TYPE_HINT_TYPE_ONLY_RECV = 2;
+  }
+  bool is_allow_stranger_chat = 1;
+  .open_shen.proto.StrangerChatSetting.StrangerChatHintType hint_type = 2;
+}

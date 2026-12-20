@@ -1,0 +1,21 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "open_shen/options.proto";
+
+message AllShareCDDataNotify {
+  option (open_shen.command) = 59;
+  map<uint32, .open_shen.proto.ShareCDBriefInfo> share_cd_info_map = 2;
+  bool unknown_01 = 5000;
+}
+
+message ShareCDBriefInfo {
+  repeated .open_shen.proto.ShareCDInfo share_cd_info_list = 1;
+  uint32 share_cd_id = 2;
+}
+
+message ShareCDInfo {
+  uint32 index = 1;
+  uint32 share_cd_id = 2;
+  uint64 cd_start_time = 3;
+}

@@ -1,0 +1,39 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "open_shen/options.proto";
+
+message BonusOpActivityInfo {
+  uint32 left_bonus_count = 1;
+}
+
+message GetOpActivityInfoReq {
+  option (open_shen.command) = 1927;
+}
+
+message GetOpActivityInfoRsp {
+  option (open_shen.command) = 730;
+  repeated .open_shen.proto.OpActivityInfo op_activity_info_list = 1;
+  int32 retcode = 2;
+}
+
+message OpActivityDataNotify {
+  option (open_shen.command) = 1031;
+  repeated .open_shen.proto.OpActivityInfo op_activity_info_list = 1;
+}
+
+message OpActivityInfo {
+  uint32 end_time = 1;
+  uint32 begin_time = 2;
+  uint32 schedule_id = 3;
+  uint32 activity_id = 4;
+  bool is_has_change = 5;
+  oneof detail {
+    .open_shen.proto.BonusOpActivityInfo bonus_info = 6;
+  }
+}
+
+message OpActivityUpdateNotify {
+  option (open_shen.command) = 1033;
+  .open_shen.proto.OpActivityInfo op_activity_info = 1;
+}

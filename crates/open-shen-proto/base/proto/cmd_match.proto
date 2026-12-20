@@ -1,0 +1,168 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message GCGMatchInfo {
+  repeated .open_shen.proto.MatchPlayerInfo player_list = 1;
+}
+
+message GeneralMatchInfo {
+  repeated .open_shen.proto.MatchPlayerInfo player_list = 1;
+  uint32 match_param = 2;
+  uint32 match_id = 3;
+}
+
+message MatchPlayerInfo {
+  .open_shen.proto.OnlinePlayerInfo player_info = 1;
+  bool is_agreed = 2;
+}
+
+message PlayerAllowEnterMpAfterAgreeMatchNotify {
+  uint32 target_uid = 1;
+}
+
+message PlayerApplyEnterMpAfterMatchAgreedNotify {
+  option (open_shen.command) = 1067;
+  .open_shen.proto.OnlinePlayerInfo src_player_info = 1;
+  uint32 matchserver_id = 2;
+  .open_shen.proto.MatchType match_type = 3;
+}
+
+message PlayerCancelMatchReq {
+  option (open_shen.command) = 1074;
+  .open_shen.proto.MatchType match_type = 1;
+}
+
+message PlayerCancelMatchRsp {
+  option (open_shen.command) = 1075;
+  int32 retcode = 1;
+  .open_shen.proto.MatchType match_type = 2;
+}
+
+message PlayerConfirmMatchReq {
+  option (open_shen.command) = 1083;
+  .open_shen.proto.MatchType match_type = 1;
+  bool is_agreed = 2;
+}
+
+message PlayerConfirmMatchRsp {
+  option (open_shen.command) = 1084;
+  int32 retcode = 1;
+  .open_shen.proto.MatchType match_type = 2;
+  uint32 match_id = 3;
+  bool is_agreed = 4;
+}
+
+message PlayerGCGMatchConfirmNotify {
+  option (open_shen.command) = 1099;
+  bool is_agree = 1;
+  uint32 uid = 2;
+  uint32 match_id = 3;
+}
+
+message PlayerGCGMatchDismissNotify {
+  option (open_shen.command) = 1100;
+  repeated uint32 uid_list = 1;
+  uint32 match_id = 2;
+  .open_shen.proto.MatchReason reason = 3;
+}
+
+message PlayerGeneralMatchConfirmNotify {
+  option (open_shen.command) = 1103;
+  bool is_agree = 1;
+  uint32 uid = 2;
+  uint32 match_id = 3;
+}
+
+message PlayerGeneralMatchDismissNotify {
+  option (open_shen.command) = 1104;
+  repeated uint32 uid_list = 1;
+  uint32 match_id = 2;
+  .open_shen.proto.MatchReason reason = 3;
+}
+
+message PlayerGetForceQuitBanInfoReq {
+  option (open_shen.command) = 1105;
+}
+
+message PlayerGetForceQuitBanInfoRsp {
+  option (open_shen.command) = 1106;
+  uint32 match_id = 1;
+  uint32 expire_time = 2;
+  int32 retcode = 3;
+}
+
+message PlayerMatchAgreedResultNotify {
+  option (open_shen.command) = 1118;
+  enum Reason {
+    REASON_SUCC = 0;
+    REASON_TARGET_SCENE_CANNOT_ENTER = 1;
+    REASON_SELF_MP_UNAVAILABLE = 2;
+    REASON_OTHER_DATA_VERSION_NOT_LATEST = 3;
+    REASON_DATA_VERSION_NOT_LATEST = 4;
+  }
+  uint32 target_uid = 1;
+  .open_shen.proto.MatchType match_type = 2;
+  .open_shen.proto.PlayerMatchAgreedResultNotify.Reason reason = 3;
+}
+
+message PlayerMatchInfoNotify {
+  option (open_shen.command) = 1119;
+  repeated uint32 match_param_list = 1;
+  uint32 mechanicus_difficult_level = 2;
+  uint32 match_id = 3;
+  uint32 dungeon_id = 4;
+  uint32 host_uid = 5;
+  .open_shen.proto.MatchType match_type = 6;
+  uint32 estimate_match_cost_time = 7;
+  uint32 mp_play_id = 8;
+  uint32 match_begin_time = 9;
+}
+
+message PlayerMatchStopNotify {
+  option (open_shen.command) = 1120;
+  .open_shen.proto.MatchReason reason = 1;
+  uint32 host_uid = 2;
+  .open_shen.proto.MatchType match_type = 3;
+}
+
+message PlayerMatchSuccNotify {
+  option (open_shen.command) = 1121;
+  .open_shen.proto.GCGMatchInfo gcg_match_info = 1;
+  .open_shen.proto.GeneralMatchInfo general_match_info = 2;
+  uint32 mp_play_id = 3;
+  uint32 confirm_end_time = 4;
+  uint32 host_uid = 5;
+  uint32 mechanicus_difficult_level = 6;
+  uint32 dungeon_id = 7;
+  .open_shen.proto.MatchType match_type = 8;
+}
+
+message PlayerStartMatchReq {
+  option (open_shen.command) = 1149;
+  repeated uint32 match_param_list = 1;
+  uint32 match_id = 2;
+  .open_shen.proto.MatchType match_type = 3;
+  uint32 mechanicus_difficult_level = 4;
+  uint32 mp_play_id = 5;
+  uint32 dungeon_id = 6;
+}
+
+message PlayerStartMatchRsp {
+  option (open_shen.command) = 1150;
+  uint32 mp_play_id = 1;
+  uint32 punish_end_time = 2;
+  uint32 dungeon_id = 3;
+  .open_shen.proto.MatchType match_type = 4;
+  uint32 mechanicus_difficult_level = 5;
+  uint32 match_id = 6;
+  int32 retcode = 7;
+  uint32 param = 8;
+}
+
+message ServerTryCancelGeneralMatchNotify {
+  option (open_shen.command) = 1713;
+  uint32 match_id = 1;
+}

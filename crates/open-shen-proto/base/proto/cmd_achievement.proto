@@ -1,0 +1,54 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message Achievement {
+  enum Status {
+    STATUS_INVALID = 0;
+    STATUS_UNFINISHED = 1;
+    STATUS_FINISHED = 2;
+    STATUS_REWARD_TAKEN = 3;
+  }
+  .open_shen.proto.Achievement.Status status = 1;
+  uint32 cur_progress = 2;
+  uint32 total_progress = 3;
+  uint32 id = 4;
+  uint32 finish_timestamp = 5;
+}
+
+message AchievementAllDataNotify {
+  option (open_shen.command) = 7;
+  repeated uint32 reward_taken_goal_id_list = 1;
+  repeated .open_shen.proto.Achievement achievement_list = 2;
+}
+
+message AchievementUpdateNotify {
+  option (open_shen.command) = 8;
+  repeated .open_shen.proto.Achievement achievement_list = 1;
+}
+
+message TakeAchievementGoalRewardReq {
+  option (open_shen.command) = 1436;
+  repeated uint32 id_list = 1;
+}
+
+message TakeAchievementGoalRewardRsp {
+  option (open_shen.command) = 1437;
+  repeated uint32 id_list = 1;
+  repeated .open_shen.proto.ItemParam item_list = 2;
+  int32 retcode = 3;
+}
+
+message TakeAchievementRewardReq {
+  option (open_shen.command) = 1438;
+  repeated uint32 id_list = 1;
+}
+
+message TakeAchievementRewardRsp {
+  option (open_shen.command) = 1439;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  repeated uint32 id_list = 2;
+  int32 retcode = 3;
+}

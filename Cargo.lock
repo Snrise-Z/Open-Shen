@@ -1036,7 +1036,7 @@ checksum = "3f141d6357c868a4baa8764a7965a614f044818d6a36d5aeea2b9df572bce4d9"
 dependencies = [
  "cranelift-codegen",
  "libc",
- "mach2 0.6.0",
+ "mach2",
  "target-lexicon",
 ]
 
@@ -1334,19 +1334,6 @@ dependencies = [
  "rustc_version",
  "syn 2.0.119",
  "unicode-xid",
-]
-
-[[package]]
-name = "detour"
-version = "0.11.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f58e3f3b205316162dc120362f84b23aac210e06893e059257afa3334736000"
-dependencies = [
- "iced-x86",
- "libc",
- "mach2 0.7.0",
- "region",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2194,15 +2181,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "iced-x86"
-version = "1.22.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c23ad4d19dca41180e835ef6fbd2c1ee655777eca086ad80dd517e0513322879"
-dependencies = [
- "lazy_static",
-]
-
-[[package]]
 name = "icu_collections"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2662,12 +2640,6 @@ name = "mach2"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
-
-[[package]]
-name = "mach2"
-version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0d28e293f2b8c9d2b2d1c0193bd3c1cbdc0d2cf396888dc01162f7cf9d6c3f3"
 
 [[package]]
 name = "macro_magic"
@@ -3302,23 +3274,6 @@ dependencies = [
  "time",
  "tokio",
  "tonic",
-]
-
-[[package]]
-name = "open-shen-client"
-version = "0.1.6"
-dependencies = [
- "base64 0.23.1",
- "detour",
- "iced-x86",
- "rsa",
- "serde",
- "serde_json",
- "thiserror",
- "toml",
- "tracing",
- "tracing-subscriber",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4008,9 +3963,6 @@ name = "open-shen-proto"
 version = "0.1.6"
 dependencies = [
  "open-shen-proto-base",
- "open-shen-proto-v65",
- "open-shen-proto-v66",
- "open-shen-proto-v70",
  "open-shen-proto-v72",
  "open-shen-proto-v73",
  "open-shen-protobuf",
@@ -4023,37 +3975,6 @@ dependencies = [
 name = "open-shen-proto-base"
 version = "0.1.6"
 dependencies = [
- "heck",
- "open-shen-protobuf",
- "open-shen-protobuf-compiler",
- "thiserror",
-]
-
-[[package]]
-name = "open-shen-proto-v65"
-version = "0.1.6"
-dependencies = [
- "open-shen-proto-base",
- "open-shen-protobuf",
- "open-shen-protobuf-compiler",
- "thiserror",
-]
-
-[[package]]
-name = "open-shen-proto-v66"
-version = "0.1.6"
-dependencies = [
- "open-shen-proto-base",
- "open-shen-protobuf",
- "open-shen-protobuf-compiler",
- "thiserror",
-]
-
-[[package]]
-name = "open-shen-proto-v70"
-version = "0.1.6"
-dependencies = [
- "open-shen-proto-base",
  "open-shen-protobuf",
  "open-shen-protobuf-compiler",
  "thiserror",
@@ -5369,18 +5290,6 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
-
-[[package]]
-name = "region"
-version = "4.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bc10200af9f8297cb52df7e0e1db8d9ad3e8782981d69b25eedf858f5455ca2"
-dependencies = [
- "bitflags",
- "libc",
- "mach2 0.7.0",
- "windows-sys 0.61.2",
-]
 
 [[package]]
 name = "reqwest"
@@ -7222,7 +7131,7 @@ dependencies = [
  "indexmap",
  "libc",
  "log",
- "mach2 0.6.0",
+ "mach2",
  "memfd",
  "object",
  "once_cell",

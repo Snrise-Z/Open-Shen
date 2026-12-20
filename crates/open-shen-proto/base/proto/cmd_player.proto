@@ -1,0 +1,924 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message AddRandTaskInfoNotify {
+  option (open_shen.command) = 45;
+  .open_shen.proto.Vector pos = 1;
+  uint32 rand_task_id = 2;
+}
+
+message AdjustTrackingInfo {
+  string adid = 1;
+  string fire_adid = 2;
+  string gps_adid = 3;
+  string app_token = 4;
+  string event_token = 5;
+  string idfa = 6;
+}
+
+message AdjustWorldLevelReq {
+  option (open_shen.command) = 48;
+  uint32 expect_world_level = 1;
+  uint32 cur_world_level = 2;
+}
+
+message AdjustWorldLevelRsp {
+  option (open_shen.command) = 49;
+  uint32 after_world_level = 1;
+  uint32 cd_over_time = 2;
+  int32 retcode = 3;
+}
+
+message AntiAddictNotify {
+  option (open_shen.command) = 66;
+  string msg = 1;
+  string level = 2;
+  int32 msg_type = 3;
+}
+
+message ChangeGameTimeReq {
+  option (open_shen.command) = 201;
+  uint32 extra_days = 1;
+  bool is_force_set = 2;
+  uint32 game_time = 3;
+}
+
+message ChangeGameTimeRsp {
+  option (open_shen.command) = 202;
+  int32 retcode = 1;
+  uint32 cur_game_time = 2;
+  uint32 extra_days = 3;
+}
+
+message ClientLockGameTimeNotify {
+  option (open_shen.command) = 266;
+  bool is_lock = 1;
+}
+
+message ClientSetGameTimeReq {
+  option (open_shen.command) = 272;
+  bool is_force_set = 1;
+  uint32 client_game_time = 2;
+  uint32 game_time = 3;
+}
+
+message ClientSetGameTimeRsp {
+  option (open_shen.command) = 273;
+  uint32 client_game_time = 1;
+  int32 retcode = 2;
+  uint32 game_time = 3;
+}
+
+message ClientTriggerEventNotify {
+  option (open_shen.command) = 276;
+  .open_shen.proto.EventTriggerType event_type = 1;
+  uint32 force_id = 2;
+}
+
+message CompoundDataNotify {
+  option (open_shen.command) = 289;
+  repeated uint32 unlock_compound_list = 1;
+  repeated .open_shen.proto.CompoundQueueData compound_que_data_list = 2;
+}
+
+message CompoundQueueData {
+  uint32 wait_count = 1;
+  uint32 output_count = 2;
+  uint32 compound_id = 3;
+  uint32 output_time = 4;
+}
+
+message CompoundUnlockNotify {
+  option (open_shen.command) = 290;
+  uint32 compound_id = 1;
+}
+
+message CookDataNotify {
+  option (open_shen.command) = 291;
+  repeated .open_shen.proto.CookRecipeData recipe_data_list = 1;
+  uint32 grade = 2;
+}
+
+message CookGradeDataNotify {
+  option (open_shen.command) = 292;
+  uint32 grade = 1;
+}
+
+message CookRecipeData {
+  uint32 proficiency = 1;
+  uint32 recipe_id = 2;
+}
+
+message CookRecipeDataNotify {
+  option (open_shen.command) = 293;
+  .open_shen.proto.CookRecipeData recipe_data = 1;
+}
+
+message DailyTaskDataNotify {
+  option (open_shen.command) = 312;
+  uint32 score_reward_id = 1;
+  bool is_taken_score_reward = 2;
+  uint32 finished_num = 3;
+  repeated .open_shen.proto.Uint32Pair finished_uid_daily_task_list = 5000;
+}
+
+message DailyTaskFilterCityReq {
+  option (open_shen.command) = 1740;
+  uint32 city_id = 1;
+}
+
+message DailyTaskFilterCityRsp {
+  option (open_shen.command) = 313;
+  int32 retcode = 1;
+  uint32 city_id = 2;
+}
+
+message DailyTaskInfo {
+  bool is_finished = 1;
+  uint32 finish_progress = 2;
+  uint32 daily_task_id = 3;
+  uint32 reward_id = 4;
+  uint32 progress = 5;
+}
+
+message DailyTaskProgressNotify {
+  option (open_shen.command) = 314;
+  .open_shen.proto.DailyTaskInfo info = 1;
+}
+
+message DailyTaskScoreRewardNotify {
+  option (open_shen.command) = 315;
+  uint32 reward_id = 1;
+}
+
+message DailyTaskUnlockedCitiesNotify {
+  option (open_shen.command) = 316;
+  repeated uint32 unlocked_city_list = 1;
+}
+
+message DataResVersionNotify {
+  option (open_shen.command) = 317;
+  enum DataResVersionOpType {
+    DATA_RES_VERSION_OP_TYPE_NONE = 0;
+    DATA_RES_VERSION_OP_TYPE_RELOGIN = 1;
+    DATA_RES_VERSION_OP_TYPE_MP_RELOGIN = 2;
+  }
+  string client_md5 = 1;
+  string client_silence_version_suffix = 2;
+  .open_shen.proto.ResVersionConfig res_version_config = 3;
+  string client_version_suffix = 4;
+  string client_silence_md5 = 5;
+  uint32 client_data_version = 6;
+  .open_shen.proto.DataResVersionNotify.DataResVersionOpType op_type = 7;
+  bool is_data_need_relogin = 8;
+  uint32 client_silence_data_version = 9;
+  bool unknown_1 = 5000;
+  bool unknown_2 = 5001;
+}
+
+message DoSetPlayerBornDataNotify {
+  option (open_shen.command) = 338;
+}
+
+message ExclusiveRuleInfo {
+  repeated uint32 object_id_list = 1;
+  uint32 rule_type = 2;
+}
+
+message ExclusiveRuleNotify {
+  option (open_shen.command) = 480;
+  repeated .open_shen.proto.ExclusiveRuleInfo rule_info_list = 1;
+}
+
+message GameplayRecommendationElementReliquaryRequest {
+  uint32 equip_type = 1;
+  uint32 element_type = 2;
+}
+
+message GameplayRecommendationElementReliquaryResponse {
+  repeated .open_shen.proto.GameplayRecommendationReliquaryMainPropData main_prop_data_list = 1;
+  uint32 equip_type = 2;
+  uint32 element_type = 3;
+  repeated .open_shen.proto.GameplayRecommendationSubPropWeight sub_prop_weight_list = 4;
+}
+
+message GameplayRecommendationElementReliquarySetRequest {
+  uint32 element_type = 1;
+}
+
+message GameplayRecommendationElementReliquarySetResponse {
+  reserved 1;
+  uint32 element_type = 2;
+  uint32 equip_type = 3;
+  repeated .open_shen.proto.GameplayRecommendationReliquarySetData main_prop_data_list = 4;
+}
+
+message GameplayRecommendationElementWeaponRequest {
+  uint32 element_type = 1;
+}
+
+message GameplayRecommendationElementWeaponResponse {
+  repeated .open_shen.proto.GameplayRecommendationWeaponData weapon_list = 1;
+  uint32 element_type = 2;
+}
+
+message GameplayRecommendationEquipMainProps {
+  map<uint32, uint32> main_prop_type_map = 1;
+}
+
+message GameplayRecommendationReliquaryMainPropData {
+  uint32 permillage = 1;
+  uint32 main_prop_id = 2;
+}
+
+message GameplayRecommendationReliquaryRequest {
+  uint32 equip_type = 1;
+}
+
+message GameplayRecommendationReliquaryResponse {
+  repeated .open_shen.proto.GameplayRecommendationReliquaryMainPropData main_prop_data_list = 1;
+  uint32 equip_type = 2;
+  repeated .open_shen.proto.GameplayRecommendationSubPropWeight sub_prop_weight_list = 3;
+}
+
+message GameplayRecommendationReliquarySetData {
+  uint32 permillage = 1;
+  map<uint32, uint32> set_num_map = 2;
+  map<uint32, .open_shen.proto.GameplayRecommendationEquipMainProps> equip_main_prop_map = 3;
+  repeated uint32 sub_prop_type_list = 4;
+}
+
+message GameplayRecommendationReliquarySetRequest {
+}
+
+message GameplayRecommendationReliquarySetResponse {
+  repeated .open_shen.proto.GameplayRecommendationReliquarySetData main_prop_data_list = 1;
+}
+
+message GameplayRecommendationSkillRequest {
+  uint32 skill_depot_id = 1;
+}
+
+message GameplayRecommendationSkillResponse {
+  repeated uint32 skill_id_list = 1;
+  uint32 skill_depot_id = 2;
+}
+
+message GameplayRecommendationSubPropWeight {
+  uint32 sub_prop_type = 1;
+  uint32 weight = 2;
+}
+
+message GameplayRecommendationWeaponData {
+  .open_shen.proto.WeaponTier weapon_tier = 1;
+  .open_shen.proto.WeaponAvailabilityStatus availability_status = 2;
+  uint32 use_weapon_id = 5000;
+}
+
+message GameplayRecommendationWeaponRequest {
+}
+
+message GameplayRecommendationWeaponResponse {
+  repeated .open_shen.proto.GameplayRecommendationWeaponData weapon_list = 1;
+}
+
+message GetCompoundDataReq {
+  option (open_shen.command) = 697;
+}
+
+message GetCompoundDataRsp {
+  option (open_shen.command) = 698;
+  repeated uint32 unlock_compound_list = 1;
+  repeated .open_shen.proto.CompoundQueueData compound_que_data_list = 2;
+  int32 retcode = 3;
+}
+
+message GetGameTimeLockedQuestListReq {
+  option (open_shen.command) = 1893;
+}
+
+message GetGameTimeLockedQuestListRsp {
+  option (open_shen.command) = 710;
+  repeated uint32 game_time_locked_quest_list = 1;
+  int32 retcode = 2;
+}
+
+message GetGameplayRecommendationReq {
+  option (open_shen.command) = 711;
+  uint32 avatar_id = 1;
+  oneof detail {
+    .open_shen.proto.GameplayRecommendationSkillRequest skill_request = 2;
+    .open_shen.proto.GameplayRecommendationReliquaryRequest reliquary_request = 3;
+    .open_shen.proto.GameplayRecommendationElementReliquaryRequest element_reliquary_request = 4;
+    .open_shen.proto.GameplayRecommendationReliquarySetRequest reliquary_set_request = 6;
+    .open_shen.proto.GameplayRecommendationElementReliquarySetRequest element_reliquary_set_request = 7;
+    .open_shen.proto.GameplayRecommendationWeaponRequest weapon_request = 8;
+    .open_shen.proto.GameplayRecommendationElementWeaponRequest element_weapon_request = 9;
+  }
+  uint32 type = 5;
+}
+
+message GetGameplayRecommendationRsp {
+  option (open_shen.command) = 712;
+  uint32 avatar_id = 1;
+  int32 retcode = 2;
+  oneof detail {
+    .open_shen.proto.GameplayRecommendationSkillResponse skill_response = 3;
+    .open_shen.proto.GameplayRecommendationReliquaryResponse reliquary_response = 4;
+    .open_shen.proto.GameplayRecommendationElementReliquaryResponse element_reliquary_response = 5;
+    .open_shen.proto.GameplayRecommendationReliquarySetResponse reliquary_set_response = 6;
+    .open_shen.proto.GameplayRecommendationElementReliquarySetResponse element_reliquary_set_response = 7;
+    .open_shen.proto.GameplayRecommendationWeaponResponse weapon_response = 8;
+    .open_shen.proto.GameplayRecommendationElementWeaponResponse element_weapon_response = 9;
+  }
+  uint32 type = 10;
+  uint32 unknown_1 = 5000;
+}
+
+message GetNextResourceInfoReq {
+}
+
+message GetNextResourceInfoRsp {
+  option (open_shen.command) = 725;
+  .open_shen.proto.ResVersionConfig next_res_version_config = 1;
+  string next_resource_url = 2;
+  int32 retcode = 3;
+}
+
+message GetPlayerTokenReq {
+  option (open_shen.command) = 743;
+  string ticket = 1;
+  string client_rand_key = 2;
+  string psn_id = 3;
+  string account_ext = 4;
+  string account_uid = 5;
+  string account_token = 6;
+  string client_ip_str = 7;
+  string psn_region = 8;
+  string birthday = 9;
+  string country_code = 10;
+  string online_id = 11;
+  uint32 lang = 12;
+  uint32 account_type = 13;
+  uint32 uid = 14;
+  uint32 platform_type = 15;
+  uint32 key_id = 16;
+  uint32 cloud_client_ip = 17;
+  bool is_guest = 18;
+  uint32 channel_id = 19;
+  uint32 sub_channel_id = 20;
+  uint32 minors_reg_min_age = 21;
+}
+
+message GetPlayerTokenRsp {
+  option (open_shen.command) = 744;
+  .open_shen.proto.StopServerInfo stop_server = 1;
+  bytes security_cmd_buffer = 2;
+  string client_version_random_key = 3;
+  string client_ip_str = 4;
+  string account_uid = 5;
+  string country_code = 6;
+  string birthday = 7;
+  string psn_id = 8;
+  string msg = 9;
+  bytes extra_bin_data = 10;
+  string token = 11;
+  string secret_key = 12;
+  string server_rand_key = 13;
+  string sign = 14;
+  repeated uint32 finish_collection_id_list = 15;
+  uint32 uid = 16;
+  uint32 minors_reg_min_age = 17;
+  uint32 reg_platform = 18;
+  int32 retcode = 19;
+  uint32 black_uid_end_time = 20;
+  uint64 secret_key_seed = 21;
+  uint32 channel_id = 22;
+  bool is_guest = 23;
+  bool is_proficient_player = 24;
+  bool is_login_white_list = 25;
+  bool is_watchdog_uid = 26;
+  uint32 tag = 27;
+  uint32 key_id = 28;
+  uint32 sub_channel_id = 29;
+  uint32 platform_type = 30;
+  uint32 gm_uid = 31;
+  uint32 account_type = 32;
+  string unknown_1 = 5000;
+  string unknown_2 = 5001;
+  string unknown_3 = 5002;
+  string unknown_8 = 5003;
+  string unknown_9 = 5004;
+  uint32 unknown_5 = 5005;
+  uint32 unknown_6 = 5006;
+  bool unknown_7 = 5007;
+  bytes unknown_10 = 5008;
+}
+
+message GivingRecord {
+  map<uint32, uint32> material_cnt_map = 1;
+  uint32 config_id = 2;
+  uint32 giving_id = 3;
+  bool is_finished = 4;
+  bool is_gadget_giving = 5;
+  uint32 group_id = 6;
+  uint32 last_group_id = 7;
+  map<uint32, uint32> material_count_map = 8;
+}
+
+message GivingRecordChangeNotify {
+  option (open_shen.command) = 780;
+  .open_shen.proto.GivingRecord giving_record = 1;
+  bool is_deactive = 2;
+}
+
+message GivingRecordNotify {
+  option (open_shen.command) = 781;
+  repeated .open_shen.proto.GivingRecord giving_record_list = 1;
+}
+
+message ItemGivingReq {
+  option (open_shen.command) = 935;
+  enum ItemGivingType {
+    ITEM_GIVING_TYPE_QUEST = 0;
+    ITEM_GIVING_TYPE_GADGET = 1;
+  }
+  repeated .open_shen.proto.ItemParam item_param_list = 1;
+  map<uint64, uint32> item_guid_count_map = 2;
+  .open_shen.proto.ItemGivingReq.ItemGivingType item_giving_type = 3;
+  uint32 giving_id = 4;
+}
+
+message ItemGivingRsp {
+  option (open_shen.command) = 936;
+  uint32 giving_group_id = 1;
+  uint32 giving_id = 2;
+  int32 retcode = 3;
+}
+
+message NicknameAuditConfigNotify {
+  option (open_shen.command) = 1699;
+  uint32 submit_limit = 1;
+  bool is_open = 2;
+}
+
+message OpenStateChangeNotify {
+  option (open_shen.command) = 1035;
+  map<uint32, uint32> open_state_map = 1;
+}
+
+message OpenStateUpdateNotify {
+  option (open_shen.command) = 1036;
+  map<uint32, uint32> open_state_map = 1;
+}
+
+message PlayerCompoundMaterialBoostReq {
+  option (open_shen.command) = 1079;
+  bool is_boost_all = 1;
+  uint32 consume_material_id = 2;
+  uint32 target_compound_group_id = 3;
+  uint32 consume_material_count = 4;
+}
+
+message PlayerCompoundMaterialBoostRsp {
+  option (open_shen.command) = 1080;
+  repeated .open_shen.proto.ItemParam take_item_list = 1;
+  repeated .open_shen.proto.CompoundQueueData compound_que_data_list = 2;
+  .open_shen.proto.CompoundBoostTakeStatusType take_status = 3;
+  int32 retcode = 4;
+}
+
+message PlayerCompoundMaterialReq {
+  option (open_shen.command) = 1081;
+  uint32 count = 1;
+  uint32 compound_id = 2;
+}
+
+message PlayerCompoundMaterialRsp {
+  option (open_shen.command) = 1082;
+  .open_shen.proto.CompoundQueueData compound_que_data = 1;
+  int32 retcode = 2;
+}
+
+message PlayerCookArgsReq {
+  option (open_shen.command) = 1085;
+  uint32 assist_avatar = 1;
+  uint32 recipe_id = 2;
+}
+
+message PlayerCookArgsRsp {
+  option (open_shen.command) = 1086;
+  float qte_range_ratio = 1;
+  int32 retcode = 2;
+}
+
+message PlayerCookReq {
+  option (open_shen.command) = 1087;
+  uint32 assist_avatar = 1;
+  uint32 cook_count = 2;
+  uint32 qte_quality = 3;
+  uint32 recipe_id = 4;
+  uint32 cooking_gadget_config_id = 5;
+  uint32 cooking_gadget_group_id = 6;
+}
+
+message PlayerCookRsp {
+  option (open_shen.command) = 1088;
+  repeated .open_shen.proto.ItemParam extra_item_list = 1;
+  .open_shen.proto.CookRecipeData recipe_data = 2;
+  repeated .open_shen.proto.ItemParam item_list = 3;
+  uint32 cook_count = 4;
+  int32 retcode = 5;
+  uint32 qte_quality = 6;
+}
+
+message PlayerDataNotify {
+  option (open_shen.command) = 1089;
+  map<uint32, .open_shen.proto.PropValue> prop_map = 1;
+  string nick_name = 2;
+  uint64 server_time = 3;
+  bool is_first_login_today = 4;
+  uint32 region_id = 5;
+}
+
+message PlayerForceExitReq {
+  option (open_shen.command) = 1097;
+}
+
+message PlayerForceExitRsp {
+  option (open_shen.command) = 1098;
+  int32 retcode = 1;
+}
+
+message PlayerGameTimeByLuaNotify {
+  option (open_shen.command) = 1101;
+  uint32 uid = 1;
+  uint32 game_time = 2;
+  uint32 sim_speed = 3;
+}
+
+message PlayerGameTimeNotify {
+  option (open_shen.command) = 1102;
+  bool is_home = 1;
+  uint32 uid = 2;
+  uint32 game_time = 3;
+}
+
+message PlayerInjectFixNotify {
+  option (open_shen.command) = 1108;
+  bytes inject_fix = 1;
+  uint32 id = 2;
+}
+
+message PlayerIpRegionNotify {
+  option (open_shen.command) = 1112;
+  string ip_code = 1;
+}
+
+message PlayerLevelRewardUpdateNotify {
+  option (open_shen.command) = 1113;
+  repeated uint32 level_list = 1;
+}
+
+message PlayerLoginReq {
+  option (open_shen.command) = 1114;
+  bytes environment_error_code = 1;
+  string cps = 2;
+  string token = 3;
+  string checksum = 4;
+  string ua_pc = 5 [(open_shen.alts) = "uapc"];
+  string platform = 6;
+  bytes extra_bin_data = 7;
+  bytes security_cmd_reply = 8;
+  string client_version = 9;
+  string device_info = 10;
+  string birthday = 11;
+  string online_id = 12;
+  string device_name = 13;
+  string security_library_version = 14;
+  string client_version_hash = 15;
+  string psn_id = 16;
+  string device_uuid = 17;
+  .open_shen.proto.TrackingIOInfo tracking_io_info = 18;
+  string country_code = 19;
+  string account_uid = 20;
+  string security_library_md5 = 21;
+  string checksum_client_version = 22;
+  .open_shen.proto.AdjustTrackingInfo adjust_tracking_info = 23;
+  string system_version = 24;
+  uint32 channel_id = 25;
+  uint32 gm_uid = 26;
+  uint32 cloud_client_ip = 27;
+  uint32 target_home_param = 28;
+  uint32 client_port = 29;
+  uint32 language_type = 30;
+  uint32 target_home_owner_uid = 31;
+  uint32 sub_channel_id = 32;
+  uint32 account_type = 33;
+  uint32 target_uid = 34;
+  uint32 tag = 35;
+  uint32 client_token = 36;
+  uint64 login_rand = 37;
+  bool is_transfer = 38;
+  bool is_guest = 39;
+  bool is_editor = 40;
+  uint32 platform_type = 41;
+  uint32 client_data_version = 42;
+  uint32 reg_platform = 43;
+}
+
+message PlayerLoginRsp {
+  option (open_shen.command) = 1115;
+  string client_silence_version_suffix = 1;
+  map<string, int32> ability_hash_map = 2;
+  string next_resource_url = 3;
+  repeated .open_shen.proto.ShortAbilityHashPair short_ability_hash_map = 4;
+  bytes sc_info = 5;
+  string client_md5 = 6;
+  .open_shen.proto.ResVersionConfig res_version_config = 7;
+  string register_cps = 8;
+  map<uint32, .open_shen.proto.BlockInfo> block_info_map = 9;
+  repeated .open_shen.proto.FeatureBlockInfo feature_block_info_list = 10;
+  string client_version_suffix = 11;
+  string client_silence_md5 = 12;
+  .open_shen.proto.ResVersionConfig next_res_version_config = 13;
+  bytes player_data = 14;
+  string birthday = 15;
+  string country_code = 16;
+  string game_biz = 17;
+  uint32 target_home_owner_uid = 18;
+  bool is_new_player = 19;
+  bool is_data_need_relogin = 20;
+  bool is_relogin = 21;
+  bool is_audit = 22;
+  bool is_login_rsp_split = 23;
+  bool is_use_ability_hash = 24;
+  bool is_sc_open = 25;
+  bool is_enable_client_hash_debug = 26;
+  uint32 client_data_version = 27;
+  double total_tick_time = 28;
+  uint32 client_silence_data_version = 29;
+  uint32 target_uid = 30;
+  uint64 login_rand = 31;
+  int32 retcode = 32;
+  uint32 player_data_version = 33;
+  int32 ability_hash_code = 34;
+  bool is_transfer = 35;
+  .open_shen.proto.StopServerInfo stop_server_info = 36;
+  uint32 unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+  string unknown_3 = 5002;
+  string unknown_4 = 5003;
+  bool unknown_5 = 5004;
+}
+
+message PlayerLogoutNotify {
+  option (open_shen.command) = 1703;
+  int32 retcode = 1;
+}
+
+message PlayerLogoutReq {
+  option (open_shen.command) = 1116;
+  enum Reason {
+    REASON_DISCONNECT = 0;
+    REASON_CLIENT_REQ = 1;
+    REASON_TIMEOUT = 2;
+    REASON_ADMIN_REQ = 3;
+    REASON_SERVER_CLOSE = 4;
+    REASON_GM_CLEAR = 5;
+    REASON_PLAYER_TRANSFER = 6;
+    REASON_CLIENT_CHECKSUM_INVALID = 7;
+    REASON_MUIP_MOVE_SAVE_WAIT = 8;
+  }
+  .open_shen.proto.PlayerLogoutReq.Reason reason = 1;
+}
+
+message PlayerLogoutRsp {
+  int32 retcode = 1;
+}
+
+message PlayerLuaShellNotify {
+  option (open_shen.command) = 1117;
+  bytes lua_shell = 1;
+  uint32 id = 2;
+  .open_shen.proto.LuaShellType shell_type = 3;
+  uint32 use_type = 4;
+}
+
+message PlayerNicknameAuditDataNotify {
+  option (open_shen.command) = 1122;
+  .open_shen.proto.ContentAuditInfo info = 1;
+}
+
+message PlayerNicknameNotify {
+  option (open_shen.command) = 1123;
+  string nickname = 1;
+}
+
+message PlayerNormalLuaShellNotify {
+  option (open_shen.command) = 1124;
+  uint32 config_id = 1;
+  bytes luashell = 2;
+}
+
+message PlayerPropChangeNotify {
+  option (open_shen.command) = 1129;
+  uint32 prop_delta = 1;
+  uint32 prop_type = 2;
+}
+
+message PlayerPropNotify {
+  option (open_shen.command) = 1131;
+  map<uint32, .open_shen.proto.PropValue> prop_map = 1;
+}
+
+message PlayerRandomCookReq {
+  option (open_shen.command) = 1136;
+  repeated .open_shen.proto.ItemParam material_list = 1;
+}
+
+message PlayerRandomCookRsp {
+  int32 retcode = 1;
+}
+
+message PlayerSecurityLuaShellNotify {
+  option (open_shen.command) = 1141;
+  uint32 config_id = 1;
+  bytes luashell = 2;
+}
+
+message PlayerSetLanguageReq {
+  option (open_shen.command) = 1142;
+  uint32 language_type = 1;
+}
+
+message PlayerSetLanguageRsp {
+  option (open_shen.command) = 1143;
+  int32 retcode = 1;
+}
+
+message PlayerSetPauseReq {
+  option (open_shen.command) = 1144;
+  bool is_paused = 1;
+}
+
+message PlayerSetPauseRsp {
+  option (open_shen.command) = 1145;
+  int32 retcode = 1;
+}
+
+message PlayerShellCodeLuaShellNotify {
+  option (open_shen.command) = 1146;
+  uint32 config_id = 1;
+  bytes luashell = 2;
+}
+
+message PlayerTimeNotify {
+  option (open_shen.command) = 1152;
+  bool is_paused = 1;
+  uint64 server_time = 2;
+  uint64 player_time = 3;
+}
+
+message ReadNicknameAuditReq {
+}
+
+message ReadNicknameAuditRsp {
+  option (open_shen.command) = 1706;
+  int32 retcode = 1;
+}
+
+message RemoveRandTaskInfoNotify {
+  option (open_shen.command) = 1228;
+  enum FinishReason {
+    FINISH_REASON_DEFAULT = 0;
+    FINISH_REASON_CLEAR = 1;
+    FINISH_REASON_DISTANCE = 2;
+    FINISH_REASON_FINISH = 3;
+  }
+  .open_shen.proto.RemoveRandTaskInfoNotify.FinishReason reason = 1;
+  bool is_succ = 2;
+  uint32 rand_task_id = 3;
+}
+
+message ServerDisconnectClientNotify {
+  option (open_shen.command) = 1344;
+  uint32 data = 1;
+}
+
+message SetOpenStateReq {
+  option (open_shen.command) = 1370;
+  uint32 key = 1;
+  uint32 value = 2;
+}
+
+message SetOpenStateRsp {
+  option (open_shen.command) = 1371;
+  uint32 value = 1;
+  uint32 key = 2;
+  int32 retcode = 3;
+}
+
+message SetPlayerBornDataReq {
+  option (open_shen.command) = 1374;
+  string nick_name = 1;
+  uint32 avatar_id = 2;
+}
+
+message SetPlayerBornDataRsp {
+  option (open_shen.command) = 1375;
+  int32 retcode = 1;
+}
+
+message SetPlayerNameReq {
+  option (open_shen.command) = 1378;
+  string nick_name = 1;
+}
+
+message SetPlayerNameRsp {
+  option (open_shen.command) = 1379;
+  string nick_name = 1;
+  int32 retcode = 2;
+}
+
+message SetPlayerPropReq {
+  option (open_shen.command) = 1380;
+  repeated .open_shen.proto.PropValue prop_list = 1;
+}
+
+message SetPlayerPropRsp {
+  option (open_shen.command) = 1381;
+  int32 retcode = 1;
+}
+
+message ShortAbilityHashPair {
+  sfixed32 ability_config_hash = 1;
+  sfixed32 ability_name_hash = 2;
+}
+
+message TakeBackGivingItemReq {
+  option (open_shen.command) = 1440;
+  uint32 giving_id = 1;
+}
+
+message TakeBackGivingItemRsp {
+  option (open_shen.command) = 1441;
+  uint32 giving_id = 1;
+  int32 retcode = 2;
+}
+
+message TakeCompoundOutputReq {
+  option (open_shen.command) = 1452;
+  uint32 compound_group_id = 1;
+  uint32 compound_id = 2;
+  bool is_claim_all = 3;
+}
+
+message TakeCompoundOutputRsp {
+  option (open_shen.command) = 1453;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  int32 retcode = 2;
+  repeated int32 retcode_list = 5000;
+}
+
+message TakePlayerLevelRewardReq {
+  option (open_shen.command) = 1470;
+  uint32 level = 1;
+}
+
+message TakePlayerLevelRewardRsp {
+  option (open_shen.command) = 1471;
+  int32 retcode = 1;
+  uint32 level = 2;
+  uint32 reward_id = 3;
+}
+
+message TaskVar {
+  repeated int32 value_list = 1;
+  uint32 key = 2;
+}
+
+message TaskVarNotify {
+  option (open_shen.command) = 1485;
+  repeated .open_shen.proto.TaskVar task_var_list = 1;
+}
+
+message TrackingIOInfo {
+  string deviceid = 1;
+  string client_tz = 2;
+  string appid = 3;
+  string current_caid = 4;
+  string cached_caid = 5;
+  string rydevicetype = 6;
+  string mac = 7;
+}
+
+message WorldOwnerDailyTaskNotify {
+  option (open_shen.command) = 1651;
+  repeated .open_shen.proto.DailyTaskInfo task_list = 1;
+  uint32 finished_daily_task_num = 2;
+  uint32 filter_city_id = 3;
+}

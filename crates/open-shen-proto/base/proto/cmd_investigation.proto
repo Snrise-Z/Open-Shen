@@ -1,0 +1,175 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message GetInvestigationMonsterReq {
+  option (open_shen.command) = 717;
+  repeated uint32 city_id_list = 1;
+  bool is_for_mark = 2;
+}
+
+message GetInvestigationMonsterRsp {
+  option (open_shen.command) = 718;
+  repeated .open_shen.proto.InvestigationMonster monster_list = 1;
+  int32 retcode = 2;
+  bool is_for_mark = 3;
+}
+
+message Investigation {
+  enum State {
+    STATE_INVALID = 0;
+    STATE_IN_PROGRESS = 1;
+    STATE_COMPLETE = 2;
+    STATE_REWARD_TAKEN = 3;
+  }
+  uint32 progress = 1;
+  uint32 total_progress = 2;
+  .open_shen.proto.Investigation.State state = 3;
+  uint32 id = 4;
+}
+
+message InvestigationMonster {
+  enum LockState {
+    LOCK_STATE_NONE = 0;
+    LOCK_STATE_QUEST = 1;
+  }
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.WeeklyBossResinDiscountInfo weekly_boss_resin_discount_info = 2;
+  uint32 next_refresh_time = 3;
+  uint32 max_boss_chest_num = 4;
+  uint32 resin = 5;
+  uint32 id = 6;
+  uint32 level = 7;
+  uint32 monster_id = 8;
+  bool is_alive = 9;
+  bool is_area_locked = 10;
+  uint32 boss_chest_num = 11;
+  uint32 city_id = 12;
+  uint32 refresh_interval = 13;
+  uint32 group_id = 14;
+  uint32 scene_id = 15;
+  uint32 next_boss_chest_refresh_time = 16;
+  .open_shen.proto.InvestigationMonster.LockState lock_state = 17;
+  repeated .open_shen.proto.InvestigationMonsterInfo investigation_monster_list = 18;
+}
+
+message InvestigationMonsterBasicInfo {
+  uint32 group_id = 1;
+  uint32 scene_id = 2;
+  uint32 monster_id = 3;
+}
+
+message InvestigationMonsterInfo {
+  bool is_alive = 1;
+  uint32 refresh_interval = 2;
+  uint32 level = 3;
+  uint32 boss_chest_num = 4;
+  .open_shen.proto.WeeklyBossResinDiscountInfo weekly_boss_resin_discount_info = 5;
+  .open_shen.proto.Vector pos = 6;
+  uint32 resin = 7;
+  uint32 max_boss_chest_num = 8;
+  uint32 next_refresh_time = 9;
+  bool is_area_locked = 10;
+  uint32 next_boss_chest_refresh_time = 11;
+  .open_shen.proto.InvestigationMonsterBasicInfo monster_basic_info = 12;
+}
+
+message InvestigationMonsterUpdateNotify {
+  option (open_shen.command) = 923;
+  .open_shen.proto.InvestigationMonster investigation_monster = 1;
+  bool unknown_01 = 5000;
+}
+
+message InvestigationQuestDailyNotify {
+  option (open_shen.command) = 1690;
+}
+
+message InvestigationReadQuestDailyNotify {
+  option (open_shen.command) = 1900;
+}
+
+message InvestigationTarget {
+  enum State {
+    STATE_INVALID = 0;
+    STATE_IN_PROGRESS = 1;
+    STATE_COMPLETE = 2;
+    STATE_REWARD_TAKEN = 3;
+  }
+  .open_shen.proto.InvestigationTarget.State state = 1;
+  uint32 investigation_id = 2;
+  uint32 quest_id = 3;
+  uint32 progress = 4;
+  uint32 total_progress = 5;
+}
+
+message MarkTargetInvestigationMonsterNotify {
+  option (open_shen.command) = 970;
+  uint32 monster_id = 1;
+  uint32 investigation_monster_id = 2;
+  uint32 scene_id = 3;
+  uint32 group_id = 4;
+  uint32 selected_investigation_id = 5;
+  .open_shen.proto.InvestigationMonsterBasicInfo selected_monster = 6;
+  repeated .open_shen.proto.InvestigationMonsterBasicInfo detected_point_list = 7;
+}
+
+message MaterialHint {
+  .open_shen.proto.VectorPlane center = 1;
+  float radius = 2;
+  uint32 EHNEMEHJMEA = 3;
+  uint32 scene_id = 4;
+  uint32 collectible = 5;
+}
+
+message MaterialHintNotify {
+  option (open_shen.command) = 973;
+  repeated .open_shen.proto.MaterialHint hints = 1;
+  string client_params = 2;
+  uint32 item_id = 3;
+}
+
+message MaterialHintRsp {
+  option (open_shen.command) = 974;
+  int32 retcode = 1;
+  string client_params = 2;
+}
+
+message PlayerInvestigationAllInfoNotify {
+  option (open_shen.command) = 1109;
+  repeated .open_shen.proto.InvestigationTarget investigation_target_list = 1;
+  repeated .open_shen.proto.Investigation investigation_list = 2;
+}
+
+message PlayerInvestigationNotify {
+  option (open_shen.command) = 1110;
+  repeated .open_shen.proto.Investigation investigation_list = 1;
+}
+
+message PlayerInvestigationTargetNotify {
+  option (open_shen.command) = 1111;
+  repeated .open_shen.proto.InvestigationTarget investigation_target_list = 1;
+}
+
+message TakeInvestigationRewardReq {
+  option (open_shen.command) = 1462;
+  uint32 id = 1;
+}
+
+message TakeInvestigationRewardRsp {
+  option (open_shen.command) = 1463;
+  uint32 id = 1;
+  int32 retcode = 2;
+}
+
+message TakeInvestigationTargetRewardReq {
+  option (open_shen.command) = 1464;
+  uint32 quest_id = 1;
+}
+
+message TakeInvestigationTargetRewardRsp {
+  option (open_shen.command) = 1465;
+  uint32 quest_id = 1;
+  int32 retcode = 2;
+}

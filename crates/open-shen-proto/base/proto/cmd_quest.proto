@@ -1,0 +1,477 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_misc.proto";
+import "define.proto";
+import "define_base.proto";
+import "open_shen/options.proto";
+
+message AddQuestContentProgressBatchReq {
+  option (open_shen.command) = 2122;
+  repeated .open_shen.proto.QuestProgressInfo progress_info_list = 1;
+}
+
+message AddQuestContentProgressBatchRsp {
+  option (open_shen.command) = 2123;
+  int32 retcode = 1;
+}
+
+message AddQuestContentProgressReq {
+  option (open_shen.command) = 43;
+  uint32 param = 1;
+  uint32 content_type = 2;
+  uint32 add_progress = 3;
+}
+
+message AddQuestContentProgressRsp {
+  option (open_shen.command) = 44;
+  int32 retcode = 1;
+  uint32 content_type = 2;
+}
+
+message AssociateInferenceWordReq {
+  option (open_shen.command) = 73;
+  uint32 page_id = 1;
+  uint32 associate_word_id = 2;
+  uint32 base_word_id = 3;
+}
+
+message AssociateInferenceWordRsp {
+  option (open_shen.command) = 74;
+  uint32 page_id = 1;
+  uint32 base_word_id = 2;
+  int32 retcode = 3;
+  uint32 associate_word_id = 4;
+}
+
+message BargainOfferPriceReq {
+  option (open_shen.command) = 138;
+  uint32 price = 1;
+  uint32 bargain_id = 2;
+}
+
+message BargainOfferPriceRsp {
+  option (open_shen.command) = 139;
+  uint32 result_param = 1;
+  .open_shen.proto.BargainResultType bargain_result = 2;
+  int32 retcode = 3;
+  int32 cur_mood = 4;
+}
+
+message BargainSnapshot {
+  uint32 price_low_limit = 1;
+  uint32 expected_price = 2;
+  uint32 bargain_id = 3;
+  int32 cur_mood = 4;
+}
+
+message BargainStartNotify {
+  option (open_shen.command) = 140;
+  .open_shen.proto.BargainSnapshot snapshot = 1;
+  uint32 bargain_id = 2;
+}
+
+message BargainTerminateNotify {
+  option (open_shen.command) = 141;
+  uint32 bargain_id = 1;
+}
+
+message CancelFinishParentQuestNotify {
+  option (open_shen.command) = 193;
+  uint32 parent_quest_id = 1;
+}
+
+message ChapterStateNotify {
+  option (open_shen.command) = 236;
+  message NeedBeginTime {
+    uint32 config_need_begin_time = 1;
+    bool is_limit = 2;
+  }
+  message NeedPlayerLevel {
+    bool is_limit = 1;
+    uint32 config_need_player_level = 2;
+  }
+  .open_shen.proto.ChapterStateNotify.NeedPlayerLevel need_player_level = 1;
+  .open_shen.proto.ChapterStateNotify.NeedBeginTime need_begin_time = 2;
+  uint32 chapter_id = 3;
+  .open_shen.proto.ChapterState chapter_state = 4;
+}
+
+message ChildQuest {
+  uint32 quest_config_id = 1;
+  uint32 quest_id = 2;
+  uint32 state = 3;
+}
+
+message FinishedParentQuestNotify {
+  option (open_shen.command) = 495;
+  repeated .open_shen.proto.ParentQuest parent_quest_list = 1;
+}
+
+message FinishedParentQuestUpdateNotify {
+  option (open_shen.command) = 496;
+  repeated .open_shen.proto.ParentQuest parent_quest_list = 1;
+}
+
+message GetAllActivatedBargainDataReq {
+  option (open_shen.command) = 666;
+}
+
+message GetAllActivatedBargainDataRsp {
+  option (open_shen.command) = 667;
+  repeated .open_shen.proto.BargainSnapshot snapshot_list = 1;
+  int32 retcode = 2;
+}
+
+message GetBargainDataReq {
+  option (open_shen.command) = 681;
+  uint32 bargain_id = 1;
+}
+
+message GetBargainDataRsp {
+  option (open_shen.command) = 682;
+  .open_shen.proto.BargainSnapshot snapshot = 1;
+  int32 retcode = 2;
+  uint32 bargain_id = 3;
+}
+
+message GetParentQuestVideoKeyReq {
+  option (open_shen.command) = 1776;
+  uint32 parent_quest_id = 1;
+}
+
+message GetParentQuestVideoKeyRsp {
+  option (open_shen.command) = 731;
+  uint32 parent_quest_id = 1;
+  int32 retcode = 2;
+  uint64 video_key = 3;
+  string video_key_text = 4;
+  string aes_key_text = 5;
+}
+
+message GetQuestLackingResourceReq {
+  option (open_shen.command) = 747;
+  uint32 quest_id = 1;
+}
+
+message GetQuestLackingResourceRsp {
+  option (open_shen.command) = 748;
+  map<uint32, uint32> lacked_npc_map = 1;
+  repeated uint32 lacked_place_list = 2;
+  map<uint32, uint32> lacked_place_map = 3;
+  repeated uint32 lacked_npc_list = 4;
+  uint32 quest_id = 5;
+  int32 retcode = 6;
+  .open_shen.proto.LackingResourceInfo lacking_resource_info = 7;
+  .open_shen.proto.GetQuestLackingResourceReq unknown_01 = 5000;
+}
+
+message InferencePageInfo {
+  repeated .open_shen.proto.InferenceWordInfo unlock_word_list = 1;
+  uint32 page_id = 2;
+}
+
+message InferenceWordInfo {
+  uint32 word_id = 1;
+  uint32 unlock_by_word_id = 2;
+  bool is_associate = 3;
+  bool is_submit = 4;
+  bool is_interpret = 5;
+  uint32 associate_word_id = 6;
+}
+
+message InterpretInferenceWordReq {
+  option (open_shen.command) = 919;
+  uint32 page_id = 1;
+  uint32 word_id = 2;
+}
+
+message InterpretInferenceWordRsp {
+  option (open_shen.command) = 920;
+  uint32 word_id = 1;
+  uint32 page_id = 2;
+  int32 retcode = 3;
+}
+
+message LockedPersonallineData {
+  message QuestParam {
+    uint32 chapter_id = 1;
+    uint32 quest_id = 2;
+  }
+  enum LockReason {
+    LOCK_REASON_LEVEL = 0;
+    LOCK_REASON_QUEST = 1;
+  }
+  uint32 personal_line_id = 1;
+  .open_shen.proto.LockedPersonallineData.LockReason lock_reason = 2;
+  oneof param {
+    uint32 chapter_id = 3;
+    uint32 level = 4;
+    .open_shen.proto.LockedPersonallineData.QuestParam quest_param = 5;
+  }
+}
+
+message NpcTalkStateNotify {
+  option (open_shen.command) = 1023;
+  bool is_ban = 1;
+}
+
+message ParentQuest {
+  repeated int32 quest_var = 1;
+  repeated .open_shen.proto.ChildQuest child_quest_list = 2;
+  map<uint32, uint32> time_var_map = 3;
+  repeated .open_shen.proto.InferencePageInfo inference_page_list = 4;
+  .open_shen.proto.ParentQuestRandomInfo random_info = 5;
+  uint32 parent_quest_state = 6;
+  uint32 parent_quest_id = 7;
+  bool is_random = 8;
+  bool is_finished = 9;
+  uint32 accept_time = 10;
+  uint32 quest_var_seq = 11;
+  uint64 video_key = 12;
+  string video_key_text = 13;
+  string aes_key_text = 14;
+  repeated .open_shen.proto.QuestCheckRecord check_record_list = 15;
+  bool is_focus_mode = 16;
+}
+
+message ParentQuestInferenceDataNotify {
+  option (open_shen.command) = 1041;
+  repeated .open_shen.proto.InferencePageInfo inference_page_list = 1;
+  uint32 parent_quest_id = 2;
+  bool unknown_01 = 5000;
+}
+
+message ParentQuestRandomInfo {
+  repeated uint32 factor_list = 1;
+  uint32 template_id = 2;
+  uint32 entrance_id = 3;
+}
+
+message PersonalLineAllDataReq {
+  option (open_shen.command) = 1047;
+}
+
+message PersonalLineAllDataRsp {
+  option (open_shen.command) = 1048;
+  repeated uint32 can_be_unlocked_personal_line_list = 1;
+  repeated uint32 ongoing_personal_line_list = 2;
+  repeated .open_shen.proto.LockedPersonallineData locked_personal_line_list = 3;
+  uint32 legendary_key_count = 4;
+  int32 retcode = 5;
+  uint32 cur_finished_daily_task_count = 6;
+  repeated uint32 unknown_01 = 5000;
+}
+
+message PersonalLineNewUnlockNotify {
+  option (open_shen.command) = 1049;
+  repeated uint32 personal_line_id_list = 1;
+}
+
+message QuestCreateEntityReq {
+  option (open_shen.command) = 1180;
+  .open_shen.proto.CreateEntityInfo entity = 1;
+  bool is_rewind = 2;
+  uint32 parent_quest_id = 3;
+  uint32 quest_id = 4;
+}
+
+message QuestCreateEntityRsp {
+  option (open_shen.command) = 1181;
+  .open_shen.proto.CreateEntityInfo entity = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  bool is_rewind = 3;
+  int32 retcode = 4;
+  uint32 quest_id = 5;
+  uint32 parent_quest_id = 6;
+}
+
+message QuestDelNotify {
+  option (open_shen.command) = 1182;
+  uint32 quest_id = 1;
+}
+
+message QuestDestroyEntityReq {
+  option (open_shen.command) = 1183;
+  uint32 scene_id = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 quest_id = 3;
+}
+
+message QuestDestroyEntityRsp {
+  option (open_shen.command) = 1184;
+  int32 retcode = 1;
+  uint32 scene_id = 2;
+  uint32 quest_id = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message QuestDestroyNpcReq {
+  option (open_shen.command) = 1185;
+  uint32 npc_id = 1;
+  uint32 parent_quest_id = 2;
+}
+
+message QuestDestroyNpcRsp {
+  option (open_shen.command) = 1186;
+  uint32 npc_id = 1;
+  uint32 parent_quest_id = 2;
+  int32 retcode = 3;
+}
+
+message QuestGlobalVar {
+  int32 value = 1;
+  uint32 key = 2;
+}
+
+message QuestGlobalVarNotify {
+  option (open_shen.command) = 1187;
+  repeated .open_shen.proto.QuestGlobalVar var_list = 1;
+}
+
+message QuestListNotify {
+  option (open_shen.command) = 1188;
+  repeated .open_shen.proto.Quest quest_list = 1;
+}
+
+message QuestListUpdateNotify {
+  option (open_shen.command) = 1189;
+  repeated .open_shen.proto.Quest quest_list = 1;
+}
+
+message QuestProgressInfo {
+  uint32 param = 1;
+  uint32 content_type = 2;
+  uint32 add_progress = 3;
+}
+
+message QuestProgressUpdateNotify {
+  option (open_shen.command) = 1190;
+  repeated uint32 finish_progress_list = 1;
+  repeated uint32 fail_progress_list = 2;
+  uint32 quest_id = 3;
+}
+
+message QuestRenameAvatarReq {
+  option (open_shen.command) = 1191;
+  string avatar_name = 1;
+  bool is_check = 2;
+  uint32 rename_id = 3;
+}
+
+message QuestRenameAvatarRsp {
+  option (open_shen.command) = 1192;
+  string avatar_name = 1;
+  int32 retcode = 2;
+  uint32 rename_id = 3;
+  bool is_check = 4;
+  .open_shen.proto.RenameCooldownInfo cooldown_info = 5;
+}
+
+message QuestRenameMiscReq {
+  option (open_shen.command) = 2097;
+  .open_shen.proto.MiscRenameInfo misc_rename_info = 1;
+  bool is_check = 2;
+}
+
+message QuestRenameMiscRsp {
+  option (open_shen.command) = 2098;
+  uint32 rename_id = 1;
+  .open_shen.proto.RenameCooldownInfo cooldown_info = 2;
+  int32 retcode = 3;
+  string name = 4;
+  bool is_check = 5;
+}
+
+message QuestTransmitReq {
+  option (open_shen.command) = 1193;
+  uint32 point_id = 1;
+  uint32 quest_id = 2;
+}
+
+message QuestTransmitRsp {
+  option (open_shen.command) = 1194;
+  uint32 quest_id = 1;
+  uint32 point_id = 2;
+  int32 retcode = 3;
+}
+
+message QuestUpdateQuestTimeVarNotify {
+  option (open_shen.command) = 1195;
+  map<uint32, uint32> time_var_map = 1;
+  uint32 parent_quest_id = 2;
+}
+
+message QuestUpdateQuestVarNotify {
+  option (open_shen.command) = 1196;
+  repeated int32 quest_var = 1;
+  uint32 parent_quest_var_seq = 2;
+  uint32 parent_quest_id = 3;
+}
+
+message QuestUpdateQuestVarReq {
+  option (open_shen.command) = 1197;
+  repeated .open_shen.proto.QuestVarOp quest_var_op_list = 1;
+  uint32 parent_quest_id = 2;
+  uint32 parent_quest_var_seq = 3;
+  uint32 quest_id = 4;
+}
+
+message QuestUpdateQuestVarRsp {
+  option (open_shen.command) = 1198;
+  uint32 parent_quest_id = 1;
+  uint32 quest_id = 2;
+  uint32 parent_quest_var_seq = 3;
+  int32 retcode = 4;
+}
+
+message QuestVarOp {
+  bool is_add = 1;
+  int32 value = 2;
+  uint32 index = 3;
+}
+
+message RedeemLegendaryKeyReq {
+  option (open_shen.command) = 1208;
+}
+
+message RedeemLegendaryKeyRsp {
+  option (open_shen.command) = 1209;
+  uint32 legendary_key_count = 1;
+  int32 retcode = 2;
+}
+
+message ServerCondMeetQuestListUpdateNotify {
+  option (open_shen.command) = 1343;
+  repeated uint32 del_quest_id_list = 1;
+  repeated uint32 add_quest_id_list = 2;
+}
+
+message SubmitInferenceWordReq {
+  option (open_shen.command) = 1427;
+  uint32 page_id = 1;
+  uint32 word_id = 2;
+}
+
+message SubmitInferenceWordRsp {
+  option (open_shen.command) = 1428;
+  uint32 word_id = 1;
+  uint32 page_id = 2;
+  int32 retcode = 3;
+  uint32 conclusion_id = 4;
+}
+
+message UnlockPersonalLineReq {
+  option (open_shen.command) = 1559;
+  uint32 personal_line_id = 1;
+}
+
+message UnlockPersonalLineRsp {
+  option (open_shen.command) = 1560;
+  uint32 personal_line_id = 1;
+  int32 retcode = 2;
+  oneof param {
+    uint32 level = 3;
+    uint32 chapter_id = 4;
+  }
+}

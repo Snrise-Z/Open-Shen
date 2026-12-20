@@ -1,0 +1,153 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message ScenePlayBattleInfo {
+  repeated uint32 progress_stage_list = 1;
+  uint32 mode = 2;
+  uint32 play_type = 3;
+  uint32 type = 4;
+  uint32 play_id = 5;
+  uint32 progress = 6;
+  uint32 start_time = 7;
+  uint32 prepare_end_time = 8;
+  uint32 duration = 9;
+  uint32 state = 10;
+}
+
+message ScenePlayBattleInfoListNotify {
+  option (open_shen.command) = 1294;
+  repeated .open_shen.proto.ScenePlayBattleInfo battle_info_list = 1;
+}
+
+message ScenePlayBattleInfoNotify {
+  option (open_shen.command) = 1295;
+  .open_shen.proto.ScenePlayBattleInfo battle_info = 1;
+}
+
+message ScenePlayBattleInterruptNotify {
+  option (open_shen.command) = 1296;
+  uint32 play_type = 1;
+  uint32 interrupt_state = 2;
+  uint32 play_id = 3;
+}
+
+message ScenePlayBattleResultNotify {
+  option (open_shen.command) = 1297;
+  repeated .open_shen.proto.ScenePlayBattleSettleRewardInfo settle_reward_info_list = 1;
+  repeated .open_shen.proto.ScenePlayBattleSettlePlayerInfo settle_player_info_list = 2;
+  uint32 play_id = 3;
+  bool is_win = 4;
+  uint32 cost_time = 5;
+  uint32 play_type = 6;
+}
+
+message ScenePlayBattleSettlePlayerInfo {
+  string nickname = 1;
+  .open_shen.proto.ProfilePicture profile_picture = 2;
+  string online_id = 3;
+  repeated .open_shen.proto.ExhibitionDisplayInfo card_list = 4;
+  uint32 uid = 5;
+  uint32 head_image = 6;
+  uint32 statistic_id = 7;
+  int64 param = 8;
+}
+
+message ScenePlayBattleSettleRewardInfo {
+  repeated .open_shen.proto.ItemParam reward_item_list = 1;
+  uint32 uid = 2;
+}
+
+message ScenePlayBattleUidOpNotify {
+  option (open_shen.command) = 1298;
+  string param_str = 1;
+  repeated uint32 param_list = 2;
+  repeated uint32 uid_list = 3;
+  repeated uint32 param_target_list = 4;
+  uint32 entity_id = 5 [(open_shen.entity_id) = true];
+  uint32 play_id = 6;
+  uint32 param_duration = 7;
+  uint32 param_index = 8;
+  uint32 op = 9;
+  uint32 play_type = 10;
+}
+
+message ScenePlayGuestReplyInviteReq {
+  option (open_shen.command) = 1299;
+  uint32 play_id = 1;
+  bool is_agree = 2;
+}
+
+message ScenePlayGuestReplyInviteRsp {
+  option (open_shen.command) = 1300;
+  int32 retcode = 1;
+  bool is_agree = 2;
+  uint32 play_id = 3;
+}
+
+message ScenePlayGuestReplyNotify {
+  option (open_shen.command) = 1301;
+  bool is_agree = 1;
+  uint32 guest_uid = 2;
+  uint32 play_id = 3;
+}
+
+message ScenePlayInfo {
+  uint32 play_type = 1;
+  uint32 entry_id = 2;
+  uint32 play_id = 3;
+  bool is_open = 4;
+}
+
+message ScenePlayInfoListNotify {
+  option (open_shen.command) = 1302;
+  repeated .open_shen.proto.ScenePlayInfo play_info_list = 1;
+}
+
+message ScenePlayInviteResultNotify {
+  option (open_shen.command) = 1303;
+  bool is_all_agree = 1;
+  uint32 play_id = 2;
+}
+
+message ScenePlayOutofRegionNotify {
+  option (open_shen.command) = 1304;
+  uint32 play_id = 1;
+}
+
+message ScenePlayOwnerCheckReq {
+  option (open_shen.command) = 1797;
+  bool is_skip_match = 1;
+  uint32 play_id = 2;
+}
+
+message ScenePlayOwnerCheckRsp {
+  option (open_shen.command) = 1305;
+  repeated uint32 param_list = 1;
+  uint32 play_id = 2;
+  bool is_skip_match = 3;
+  uint32 wrong_uid = 4;
+  int32 retcode = 5;
+}
+
+message ScenePlayOwnerInviteNotify {
+  option (open_shen.command) = 1306;
+  uint32 play_id = 1;
+  uint32 invite_cd = 2;
+  bool is_remain_reward = 3;
+}
+
+message ScenePlayOwnerStartInviteReq {
+  option (open_shen.command) = 1798;
+  bool is_skip_match = 1;
+  uint32 play_id = 2;
+}
+
+message ScenePlayOwnerStartInviteRsp {
+  option (open_shen.command) = 1307;
+  bool is_skip_match = 1;
+  uint32 play_id = 2;
+  int32 retcode = 3;
+}

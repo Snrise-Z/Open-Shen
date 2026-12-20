@@ -1,0 +1,36 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "open_shen/options.proto";
+
+message DeathZoneInfo {
+  uint32 id = 1;
+  bool is_open = 2;
+}
+
+message DeathZoneInfoNotify {
+  option (open_shen.command) = 320;
+  repeated .open_shen.proto.DeathZoneInfo death_zone_info_list = 1;
+}
+
+message PlayerDeathZoneNotify {
+  option (open_shen.command) = 1090;
+  uint32 cur_death_zone_id = 1;
+}
+
+message RegionalPlayInfoNotify {
+  option (open_shen.command) = 1217;
+  repeated .open_shen.proto.RegionalPlayVar var_list = 1;
+  string play_name = 2;
+  bool is_enabled = 3;
+  bool is_in_region = 4;
+  uint32 play_type = 5;
+  uint32 unknown_01 = 5000;
+}
+
+message RegionalPlayVar {
+  uint32 type = 1;
+  float base_value = 2;
+  float value = 3;
+  float max_value = 4;
+}

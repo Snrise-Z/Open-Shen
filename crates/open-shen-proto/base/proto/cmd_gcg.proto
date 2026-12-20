@@ -1,0 +1,1588 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_misc.proto";
+import "define.proto";
+import "open_shen/options.proto";
+
+message GCGApplyInviteBattleNotify {
+  option (open_shen.command) = 558;
+  bool is_agree = 1;
+  int32 retcode = 2;
+}
+
+message GCGApplyInviteBattleReq {
+  option (open_shen.command) = 559;
+  bool is_agree = 1;
+}
+
+message GCGApplyInviteBattleRsp {
+  option (open_shen.command) = 560;
+  uint32 punish_end_time = 1;
+  int32 retcode = 2;
+}
+
+message GCGArenaChallengeFinishInfo {
+  uint32 fail_count = 1;
+  uint32 win_count = 2;
+  bool is_tips = 3;
+}
+
+message GCGArenaDeckInfo {
+  repeated uint32 card_list = 1;
+  repeated uint32 character_card_list = 2;
+  string name = 3;
+  bool is_set = 4;
+}
+
+message GCGArenaHistoryDeckBriefInfo {
+  repeated uint32 character_card_list = 1;
+  uint32 win_count = 2;
+}
+
+message GCGArenaHistoryDeckDetailInfo {
+  repeated uint32 card_list = 1;
+  repeated uint32 character_card_list = 2;
+  uint32 win_count = 3;
+}
+
+message GCGArenaHistoryScheduleInfo {
+  repeated uint32 honor_character_card_list = 1;
+  repeated .open_shen.proto.GCGArenaHistoryDeckBriefInfo deck_brief_info_list = 2;
+  uint32 schedule_id = 3;
+  uint32 best_win_count = 4;
+}
+
+message GCGArenaHonorCharacterInfo {
+  repeated .open_shen.proto.Uint32Pair statistic_item_list = 1;
+  uint32 character_card_id = 2;
+}
+
+message GCGArenaScheduleBriefInfoNotify {
+  option (open_shen.command) = 1856;
+  uint32 end_schedule_id = 1;
+  uint32 cur_schedule_id = 2;
+  bool is_in_challenge = 3;
+}
+
+message GCGArenaScheduleDetailInfo {
+  repeated uint32 character_card_list = 1;
+  .open_shen.proto.GCGArenaDeckInfo deck_info = 2;
+  bool is_in_challenge = 3;
+  uint32 last_get_win_count = 4;
+  uint32 cur_win_count = 5;
+  uint32 schedule_id = 6;
+  uint32 last_get_fail_count = 7;
+  uint32 schedule_end_time = 8;
+  uint32 cur_fail_count = 9;
+  uint32 best_win_count = 10;
+}
+
+message GCGArenaScheduleLookBackInfo {
+  uint32 schedule_id = 1;
+  uint32 best_win_count = 2;
+}
+
+message GCGArenaSettle {
+  uint32 cur_fail_count = 1;
+  uint32 cur_win_count = 2;
+}
+
+message GCGAskDuelReq {
+  option (open_shen.command) = 1741;
+}
+
+message GCGAskDuelRsp {
+  option (open_shen.command) = 561;
+  .open_shen.proto.GCGDuel duel = 1;
+  int32 retcode = 2;
+}
+
+message GCGAttackCostInfo {
+  repeated .open_shen.proto.Uint32Pair cost_list = 1;
+  uint32 skill_id = 2;
+  map<uint32, uint32> cost_map = 3;
+}
+
+message GCGAutoBattleCardChooseReq {
+  option (open_shen.command) = 2354;
+  repeated uint32 choose_list = 1;
+  bool is_continue = 2;
+}
+
+message GCGAutoBattleCardChooseRsp {
+  option (open_shen.command) = 2355;
+  int32 retcode = 1;
+}
+
+message GCGBackToDuelReq {
+  option (open_shen.command) = 1742;
+  bool is_back = 1;
+}
+
+message GCGBackToDuelRsp {
+  option (open_shen.command) = 1743;
+  int32 retcode = 1;
+}
+
+message GCGBasicDataNotify {
+  option (open_shen.command) = 562;
+  repeated uint32 level_reward_taken_list = 1;
+  uint32 exp = 2;
+  uint32 level = 3;
+}
+
+message GCGBossChallengeData {
+  repeated uint32 unlock_level_id_list = 1;
+  uint32 id = 2;
+}
+
+message GCGBossChallengeUpdateNotify {
+  option (open_shen.command) = 563;
+  .open_shen.proto.GCGBossChallengeData boss_challenge = 1;
+}
+
+message GCGCancelArenaChallengeReq {
+  option (open_shen.command) = 1842;
+  uint32 schedule_id = 1;
+}
+
+message GCGCancelArenaChallengeRsp {
+  option (open_shen.command) = 1843;
+  .open_shen.proto.GCGArenaScheduleDetailInfo schedule_detail_info = 1;
+  int32 retcode = 2;
+}
+
+message GCGCandidateOpNotify {
+  option (open_shen.command) = 564;
+  repeated .open_shen.proto.GCGCandidatePlayCardData play_card_data_list = 1;
+}
+
+message GCGCandidatePlayCardData {
+  repeated uint32 replace_card_guid_list = 1;
+  repeated .open_shen.proto.GCGPlayCardTargetParam target_list = 2;
+  uint32 card_guid = 3;
+}
+
+message GCGCard {
+  repeated .open_shen.proto.GCGSkillLimitsInfo skill_limits_list = 1;
+  repeated uint32 skill_id_list = 2;
+  repeated uint32 tag_list = 3;
+  repeated .open_shen.proto.GCGToken token_list = 4;
+  uint32 id = 5;
+  uint32 controller_id = 6;
+  uint32 face_type = 7;
+  uint32 guid = 8;
+  bool is_show = 9;
+}
+
+message GCGCardSkillLimitsInfo {
+  repeated .open_shen.proto.GCGSkillLimitsInfo skill_limits_list = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGChallengeUpdateNotify {
+  option (open_shen.command) = 565;
+  .open_shen.proto.GCGDuelChallenge challenge = 1;
+  uint32 server_seq = 2;
+}
+
+message GCGChangeOnstageInfo {
+  .open_shen.proto.GCGSkillPreviewInfo change_onstage_preview_info = 1;
+  bool is_quick = 2;
+  uint32 card_guid = 3;
+}
+
+message GCGCheatInfoNotify {
+  option (open_shen.command) = 566;
+  repeated .open_shen.proto.GCGDiceSideType dice_side_list = 1;
+  repeated uint32 self_deck_card_id_list = 2;
+  repeated uint32 hand_card_id_list = 3;
+}
+
+message GCGClientSettleReq {
+  option (open_shen.command) = 567;
+}
+
+message GCGClientSettleRsp {
+  option (open_shen.command) = 568;
+  uint32 close_time = 1;
+  int32 retcode = 2;
+}
+
+message GCGControllerShowInfo {
+  .open_shen.proto.ProfilePicture profile_picture = 1;
+  string nick_name = 2;
+  string psn_id = 3;
+  string online_id = 4;
+  uint32 controller_id = 5;
+}
+
+message GCGCostReviseInfo {
+  repeated uint32 can_use_hand_card_id_list = 1;
+  repeated .open_shen.proto.GCGSelectOnStageCostInfo select_on_stage_cost_list = 2;
+  repeated .open_shen.proto.GCGAttackCostInfo attack_cost_list = 3;
+  repeated .open_shen.proto.GCGPlayCardCostInfo play_card_cost_list = 4;
+  bool is_can_attack = 5;
+  repeated uint32 can_use_skill_id_list = 6;
+  repeated .open_shen.proto.Uint32Pair reboot_dice_side_list = 7;
+}
+
+message GCGDSBanCardNotify {
+  option (open_shen.command) = 569;
+  repeated uint32 card_list = 1;
+}
+
+message GCGDSCardBackUnlockNotify {
+  option (open_shen.command) = 1744;
+  uint32 card_back_id = 1;
+}
+
+message GCGDSCardData {
+  repeated uint32 unlock_face_type_list = 1;
+  repeated uint32 proficiency_reward_taken_idx_list = 2;
+  uint32 card_id = 3;
+  uint32 proficiency = 4;
+  uint32 num = 5;
+  uint32 face_type = 6;
+}
+
+message GCGDSCardFaceUnlockNotify {
+  option (open_shen.command) = 1745;
+  uint32 card_id = 1;
+  uint32 face_type = 2;
+}
+
+message GCGDSCardFaceUpdateNotify {
+  option (open_shen.command) = 2204;
+  uint32 face_type = 1;
+  uint32 card_id = 2;
+}
+
+message GCGDSCardNumChangeNotify {
+  option (open_shen.command) = 570;
+  uint32 num = 1;
+  uint32 card_id = 2;
+}
+
+message GCGDSCardProficiencyNotify {
+  option (open_shen.command) = 571;
+  uint32 card_id = 1;
+  uint32 proficiency = 2;
+}
+
+message GCGDSChangeCardBackReq {
+  option (open_shen.command) = 1746;
+  uint32 card_back_id = 1;
+  uint32 deck_id = 2;
+}
+
+message GCGDSChangeCardBackRsp {
+  option (open_shen.command) = 1747;
+  int32 retcode = 1;
+  uint32 card_back_id = 2;
+  uint32 deck_id = 3;
+}
+
+message GCGDSChangeCardFaceReq {
+  option (open_shen.command) = 1748;
+  uint32 face_type = 1;
+  uint32 card_id = 2;
+}
+
+message GCGDSChangeCardFaceRsp {
+  option (open_shen.command) = 572;
+  uint32 card_id = 1;
+  uint32 face_type = 2;
+  int32 retcode = 3;
+}
+
+message GCGDSChangeCurDeckReq {
+  option (open_shen.command) = 1749;
+  uint32 deck_id = 1;
+}
+
+message GCGDSChangeCurDeckRsp {
+  option (open_shen.command) = 1750;
+  int32 retcode = 1;
+  uint32 deck_id = 2;
+}
+
+message GCGDSChangeDeckNameReq {
+  option (open_shen.command) = 573;
+  string name = 1;
+  bool is_only_check = 2;
+  uint32 deck_id = 3;
+}
+
+message GCGDSChangeDeckNameRsp {
+  option (open_shen.command) = 574;
+  string name = 1;
+  uint32 deck_id = 2;
+  int32 retcode = 3;
+  bool is_only_check = 4;
+}
+
+message GCGDSChangeFieldReq {
+  option (open_shen.command) = 1751;
+  uint32 deck_id = 1;
+  uint32 field_id = 2;
+}
+
+message GCGDSChangeFieldRsp {
+  option (open_shen.command) = 1752;
+  int32 retcode = 1;
+  uint32 deck_id = 2;
+  uint32 field_id = 3;
+}
+
+message GCGDSCurDeckChangeNotify {
+  option (open_shen.command) = 1753;
+  uint32 deck_id = 1;
+}
+
+message GCGDSDataNotify {
+  option (open_shen.command) = 575;
+  repeated .open_shen.proto.GCGDSDeckData deck_list = 1;
+  repeated uint32 unlock_field_id_list = 2;
+  repeated uint32 unlock_deck_id_list = 3;
+  repeated .open_shen.proto.GCGDSCardData card_list = 4;
+  repeated uint32 unlock_card_back_id_list = 5;
+  uint32 cur_deck_id = 6;
+}
+
+message GCGDSDeckCodeReq {
+  option (open_shen.command) = 1837;
+  string deck_code = 1;
+}
+
+message GCGDSDeckCodeRsp {
+  option (open_shen.command) = 1838;
+  int32 retcode = 1;
+  string deck_code = 2;
+}
+
+message GCGDSDeckData {
+  string name = 1;
+  repeated uint32 character_card_list = 2;
+  repeated uint32 card_list = 3;
+  uint32 card_back_id = 4;
+  bool is_valid = 5;
+  uint32 field_id = 6;
+  fixed32 create_time = 7;
+  uint32 id = 8;
+}
+
+message GCGDSDeckSaveReq {
+  option (open_shen.command) = 576;
+  repeated uint32 card_list = 1;
+  string name = 2;
+  repeated uint32 character_card_list = 3;
+  uint32 deck_id = 4;
+}
+
+message GCGDSDeckSaveRsp {
+  option (open_shen.command) = 577;
+  int32 retcode = 1;
+  uint32 deck_id = 2;
+  fixed32 create_time = 3;
+  bool is_valid = 4;
+}
+
+message GCGDSDeckUnlockNotify {
+  option (open_shen.command) = 1754;
+  uint32 deck_id = 1;
+}
+
+message GCGDSDeckUpdateNotify {
+  option (open_shen.command) = 578;
+  uint32 deck_id = 1;
+  bool is_valid = 2;
+}
+
+message GCGDSDeleteDeckReq {
+  option (open_shen.command) = 1755;
+  uint32 deck_id = 1;
+}
+
+message GCGDSDeleteDeckRsp {
+  option (open_shen.command) = 1756;
+  int32 retcode = 1;
+  uint32 deck_id = 2;
+}
+
+message GCGDSFieldUnlockNotify {
+  option (open_shen.command) = 1757;
+  uint32 field_id = 1;
+}
+
+message GCGDSTakeCardProficiencyRewardReq {
+  uint32 reward_index = 1;
+  uint32 card_id = 2;
+}
+
+message GCGDSTakeCardProficiencyRewardRsp {
+  uint32 card_id = 1;
+  uint32 reward_index = 2;
+  int32 retcode = 3;
+}
+
+message GCGDamageDetail {
+  uint32 skill_id = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGDebugReplayNotify {
+  string json_str = 1;
+}
+
+message GCGDeckHonorCharacterInfoNotify {
+  option (open_shen.command) = 579;
+  repeated uint32 character_card_list = 1;
+}
+
+message GCGDuel {
+  repeated .open_shen.proto.GCGCard card_list = 1;
+  repeated uint32 card_id_list = 2;
+  repeated .open_shen.proto.GCGDuelChallenge challenge_list = 3;
+  repeated uint32 forbid_finish_challenge_list = 4;
+  repeated .open_shen.proto.GCGMessagePack history_msg_pack_list = 5;
+  repeated .open_shen.proto.GCGControllerShowInfo show_info_list = 6;
+  .open_shen.proto.GCGPhase phase = 7;
+  repeated .open_shen.proto.GCGCard history_card_list = 8;
+  repeated .open_shen.proto.GCGPlayerField field_list = 9;
+  .open_shen.proto.GCGCostReviseInfo cost_revise = 10;
+  repeated .open_shen.proto.GCGOpTimer op_timer_list = 11;
+  repeated .open_shen.proto.GCGPlayerField history_field_list = 12;
+  repeated .open_shen.proto.GCGPVEIntention intention_list = 13;
+  uint32 round = 14;
+  uint32 game_id = 15;
+  uint32 server_seq = 16;
+  uint32 cur_controller_id = 17;
+  uint32 operation_seq = 18;
+  uint32 controller_id = 19;
+  .open_shen.proto.GCGGameBusinessType business_type = 20;
+  uint32 game_type = 21;
+}
+
+message GCGDuelChallenge {
+  uint32 total_progress = 1;
+  uint32 challenge_id = 2;
+  uint32 cur_progress = 3;
+}
+
+message GCGDuelCompareNotify {
+  option (open_shen.command) = 580;
+  string cur_duel_str = 1;
+  string compare_duel_str = 2;
+  bool is_success = 3;
+}
+
+message GCGDuelPrepareReq {
+  option (open_shen.command) = 1800;
+}
+
+message GCGDuelPrepareRsp {
+  option (open_shen.command) = 1801;
+  int32 retcode = 1;
+}
+
+message GCGGameBriefData {
+  repeated .open_shen.proto.GCGPlayerBriefData player_brief_list = 1;
+  uint32 game_uid = 2;
+  uint32 platform_type = 3;
+  uint32 verify_code = 4;
+  .open_shen.proto.GCGGameBusinessType business_type = 5;
+  uint32 game_id = 6;
+}
+
+message GCGGameBriefDataNotify {
+  option (open_shen.command) = 581;
+  .open_shen.proto.GCGGameBriefData gcg_brief_data = 1;
+  bool is_new_game = 2;
+}
+
+message GCGGameCreateFailReasonNotify {
+  option (open_shen.command) = 582;
+  enum GCGGameCreateReason {
+    GCG_GAME_CREATE_REASON_NONE = 0;
+    GCG_GAME_CREATE_REASON_GAME_MAX = 1;
+    GCG_GAME_CREATE_REASON_CLIENT_VERSION_NOT_LATEST = 2;
+    GCG_GAME_CREATE_REASON_RESOURCE_NOT_COMPLETE = 3;
+    GCG_GAME_CREATE_REASON_TIMEOUT = 4;
+    GCG_GAME_CREATE_REASON_OPPONENT_CLIENT_VERSION_NOT_LATEST = 5;
+  }
+  .open_shen.proto.GCGGameCreateFailReasonNotify.GCGGameCreateReason reason = 1;
+}
+
+message GCGGameMaxNotify {
+}
+
+message GCGGetArenaHistoryDeckDetailInfoReq {
+  option (open_shen.command) = 583;
+  uint32 schedule_id = 1;
+  uint32 deck_index = 2;
+}
+
+message GCGGetArenaHistoryDeckDetailInfoRsp {
+  option (open_shen.command) = 584;
+  .open_shen.proto.GCGArenaHistoryDeckDetailInfo deck_detail_info = 1;
+  uint32 deck_index = 2;
+  int32 retcode = 3;
+  uint32 schedule_id = 4;
+}
+
+message GCGGetArenaHistoryInfoReq {
+  option (open_shen.command) = 1857;
+}
+
+message GCGGetArenaHistoryInfoRsp {
+  option (open_shen.command) = 585;
+  repeated .open_shen.proto.GCGArenaHistoryScheduleInfo schedule_info_list = 1;
+  int32 retcode = 2;
+}
+
+message GCGGetArenaHonorCharacterInfoReq {
+  option (open_shen.command) = 1858;
+  uint32 schedule_id = 1;
+}
+
+message GCGGetArenaHonorCharacterInfoRsp {
+  option (open_shen.command) = 1859;
+  repeated .open_shen.proto.GCGArenaHonorCharacterInfo character_info_list = 1;
+  uint32 schedule_id = 2;
+  int32 retcode = 3;
+}
+
+message GCGGetArenaScheduleInfoReq {
+  option (open_shen.command) = 1860;
+}
+
+message GCGGetArenaScheduleInfoRsp {
+  option (open_shen.command) = 586;
+  .open_shen.proto.GCGArenaChallengeFinishInfo challenge_finish_info = 1;
+  .open_shen.proto.GCGArenaScheduleLookBackInfo look_back_info = 2;
+  .open_shen.proto.GCGArenaScheduleDetailInfo detail_info = 3;
+  int32 retcode = 4;
+}
+
+message GCGGetReplayListReq {
+}
+
+message GCGGetReplayListRsp {
+  repeated uint32 history_replay_id_list = 1;
+  repeated .open_shen.proto.GCGReplayBriefData replay_list = 2;
+  repeated uint32 favorite_replay_id_list = 3;
+  int32 retcode = 4;
+}
+
+message GCGGrowthLevelNotify {
+  option (open_shen.command) = 587;
+  uint32 level = 1;
+  uint32 exp = 2;
+}
+
+message GCGGrowthLevelRewardNotify {
+  option (open_shen.command) = 588;
+  repeated uint32 level_reward_taken_list = 1;
+}
+
+message GCGGrowthLevelTakeRewardReq {
+  option (open_shen.command) = 1758;
+  uint32 level = 1;
+}
+
+message GCGGrowthLevelTakeRewardRsp {
+  option (open_shen.command) = 1759;
+  int32 retcode = 1;
+  uint32 level = 2;
+}
+
+message GCGHeartBeatNotify {
+  option (open_shen.command) = 589;
+  uint32 server_seq = 1;
+}
+
+message GCGHintNotify {
+  option (open_shen.command) = 590;
+  enum GCGHintType {
+    GCG_HINT_TYPE_NONE = 0;
+    GCG_HINT_TYPE_GAME_NOT_FOUND = 1;
+  }
+  .open_shen.proto.GCGHintNotify.GCGHintType hint_type = 1;
+}
+
+message GCGInitFinishReq {
+  option (open_shen.command) = 1760;
+}
+
+message GCGInitFinishRsp {
+  option (open_shen.command) = 1761;
+  int32 retcode = 1;
+}
+
+message GCGInviteBattleNotify {
+  option (open_shen.command) = 591;
+  uint32 confirm_end_time = 1;
+  uint32 festival_mode_type = 2;
+  uint32 unknown_01 = 5000;
+}
+
+message GCGInviteGuestBattleReq {
+  option (open_shen.command) = 592;
+  uint32 festival_mode_type = 1;
+  uint32 uid = 2;
+}
+
+message GCGInviteGuestBattleRsp {
+  option (open_shen.command) = 593;
+  uint32 punish_end_time = 1;
+  uint32 festival_mode_type = 2;
+  uint32 confirm_end_time = 3;
+  int32 retcode = 4;
+  uint32 uid = 5;
+  uint32 unknown_01 = 5000;
+}
+
+message GCGLevelChallengeDeleteNotify {
+  option (open_shen.command) = 1810;
+  repeated uint32 level_id_list = 1;
+}
+
+message GCGLevelChallengeFinishNotify {
+  option (open_shen.command) = 594;
+  repeated uint32 finished_challenge_id_list = 1;
+  uint32 level_id = 2;
+}
+
+message GCGLevelChallengeNotify {
+  option (open_shen.command) = 595;
+  repeated .open_shen.proto.GCGBossChallengeData unlock_boss_challenge_list = 1;
+  repeated .open_shen.proto.GCGLevelData level_list = 2;
+  repeated uint32 unlock_world_challenge_list = 3;
+}
+
+message GCGLevelData {
+  repeated uint32 finished_challenge_id_list = 1;
+  uint32 level_id = 2;
+}
+
+message GCGLimitsInfo {
+  uint32 limit_type = 1;
+  uint32 limit_value = 2;
+}
+
+message GCGMessage {
+  oneof message {
+    .open_shen.proto.GCGMsgTokenChange token_change = 1;
+    .open_shen.proto.GCGMsgPhaseChange phase_change = 2;
+    .open_shen.proto.GCGMsgAddCards add_cards = 3;
+    .open_shen.proto.GCGMsgRemoveCards remove_cards = 4;
+    .open_shen.proto.GCGMsgSelectOnStage select_on_stage = 5;
+    .open_shen.proto.GCGMsgDiceRoll dice_roll = 6;
+    .open_shen.proto.GCGMsgDiceReroll dice_reroll = 7;
+    .open_shen.proto.GCGMsgPass pass = 8;
+    .open_shen.proto.GCGMsgSkillResult skill_result = 9;
+    .open_shen.proto.GCGMsgCostDice cost_dice = 10;
+    .open_shen.proto.GCGMsgAddDice add_dice = 11;
+    .open_shen.proto.GCGMsgMoveCard move_card = 12;
+    .open_shen.proto.GCGMsgUseSkill use_skill = 13;
+    .open_shen.proto.GCGMsgNewCard new_card = 14;
+    .open_shen.proto.GCGMsgUpdateController update_controller = 15;
+    .open_shen.proto.GCGMsgModifyAdd modify_add = 16;
+    .open_shen.proto.GCGMsgModifyRemove modify_remove = 17;
+    .open_shen.proto.GCGMsgUseSkillEnd use_skill_end = 18;
+    .open_shen.proto.GCGMsgDuelDataChange duel_data_change = 19;
+    .open_shen.proto.GCGMsgClientPerform client_perform = 20;
+    .open_shen.proto.GCGMsgGameOver game_over = 21;
+    .open_shen.proto.GCGMsgOpTimer op_timer = 22;
+    .open_shen.proto.GCGMsgWaitingListChange waiting_list_change = 23;
+    .open_shen.proto.GCGMsgCardUpdate card_update = 24;
+    .open_shen.proto.GCGMsgSelectOnStageByEffect select_on_stage_by_effect = 25;
+    .open_shen.proto.GCGMsgCostRevise cost_revise = 26;
+    .open_shen.proto.GCGMsgPhaseContinue phase_continue = 27;
+    .open_shen.proto.GCGMsgPVEIntentionInfo pve_intention_info = 28;
+    .open_shen.proto.GCGMsgPVEIntentionChange pve_intention_change = 29;
+    .open_shen.proto.GCGMsgSkillLimitsChange skill_limits_change = 30;
+    .open_shen.proto.GCGMsgNoDamageSkillResult no_damage_skill_result = 31;
+    .open_shen.proto.GCGMsgReactionBegin reaction_begin = 32;
+    .open_shen.proto.GCGMsgReactionEnd reaction_end = 33;
+    .open_shen.proto.GCGMsgCharDie char_die = 34;
+    .open_shen.proto.GCGMsgCardHenshin card_henshin = 35;
+    .open_shen.proto.GCGMsgChangeCharacterIndex change_character_index = 36;
+    .open_shen.proto.GCGMsgDiscoverRefreshCount discover_refresh_count = 37;
+    .open_shen.proto.GCGMsgDiscoverRefresh discover_refresh = 38;
+    .open_shen.proto.GCGMsgElementMasteryChange element_mastery_change = 39;
+    .open_shen.proto.GCGMsgDiscoverEnd discover_end = 40;
+  }
+}
+
+message GCGMessagePack {
+  repeated .open_shen.proto.GCGMessage msg_list = 1;
+  uint32 action_trans_id = 2;
+  .open_shen.proto.GCGActionType action_type = 3;
+  uint32 controller_id = 4;
+}
+
+message GCGMessagePackNotify {
+  option (open_shen.command) = 596;
+  repeated .open_shen.proto.GCGMessagePack msg_pack_list = 1;
+  uint32 server_seq = 2;
+}
+
+message GCGMsgAddCards {
+  repeated uint32 card_guid_list = 1;
+  .open_shen.proto.GCGZoneType zone = 2;
+  uint32 controller_id = 3;
+  uint32 pos = 4;
+  .open_shen.proto.GCGReason reason = 5;
+}
+
+message GCGMsgAddDice {
+  map<uint32, .open_shen.proto.GCGDiceSideType> before_dice_map = 1;
+  map<uint32, .open_shen.proto.GCGDiceSideType> dice_map = 2;
+  int32 change_count = 3;
+  uint32 controller_id = 4;
+  .open_shen.proto.GCGReason reason = 5;
+}
+
+message GCGMsgCardHenshin {
+  .open_shen.proto.GCGCard card = 1;
+}
+
+message GCGMsgCardUpdate {
+  .open_shen.proto.GCGCard card = 1;
+}
+
+message GCGMsgChangeCharacterIndex {
+  repeated uint32 new_character_index_list = 1;
+  uint32 controller_id = 2;
+}
+
+message GCGMsgCharDie {
+  uint32 controller_id = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGMsgClientPerform {
+  repeated uint32 param_list = 1;
+  .open_shen.proto.GCGClientPerformType perform_type = 2;
+}
+
+message GCGMsgCostDice {
+  repeated uint32 select_dice_index_list = 1;
+  uint32 controller_id = 2;
+  .open_shen.proto.GCGReason reason = 3;
+}
+
+message GCGMsgCostRevise {
+  .open_shen.proto.GCGCostReviseInfo cost_revise = 1;
+  uint32 controller_id = 2;
+}
+
+message GCGMsgDiceReroll {
+  repeated .open_shen.proto.GCGDiceSideType dice_side_list = 1;
+  repeated uint32 select_dice_index_list = 2;
+  uint32 controller_id = 3;
+}
+
+message GCGMsgDiceRoll {
+  repeated .open_shen.proto.GCGDiceSideType dice_side_list = 1;
+  uint32 controller_id = 2;
+  uint32 dice_num = 3;
+}
+
+message GCGMsgDiscoverEnd {
+  uint32 controller_id = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGMsgDiscoverRefresh {
+  repeated uint32 guid_list = 1;
+  uint32 refresh_count = 2;
+  uint32 controller_id = 3;
+}
+
+message GCGMsgDiscoverRefreshCount {
+  uint32 controller_id = 1;
+  uint32 refresh_count = 2;
+}
+
+message GCGMsgDuelDataChange {
+  uint32 round = 1;
+}
+
+message GCGMsgElementMasteryChange {
+  uint32 controller_id = 1;
+  uint32 value = 2;
+}
+
+message GCGMsgGameOver {
+  .open_shen.proto.GCGEndReason end_reason = 1;
+  uint32 win_controller_id = 2;
+}
+
+message GCGMsgModifyAdd {
+  repeated uint32 card_guid_list = 1;
+  uint32 controller_id = 2;
+  .open_shen.proto.GCGReason reason = 3;
+  uint32 owner_card_guid = 4;
+  uint32 pos = 5;
+}
+
+message GCGMsgModifyRemove {
+  repeated uint32 card_guid_list = 1;
+  .open_shen.proto.GCGReason reason = 2;
+  uint32 controller_id = 3;
+  uint32 owner_card_guid = 4;
+}
+
+message GCGMsgMoveCard {
+  repeated uint32 fail_guid_list = 1;
+  repeated uint32 card_guid_list = 2;
+  .open_shen.proto.GCGZoneType to = 3;
+  .open_shen.proto.GCGReason reason = 4;
+  uint32 controller_id = 5;
+  .open_shen.proto.GCGZoneType from = 6;
+}
+
+message GCGMsgNewCard {
+  .open_shen.proto.GCGCard card = 1;
+}
+
+message GCGMsgNoDamageSkillResult {
+  repeated .open_shen.proto.GCGDamageDetail detail_list = 1;
+  uint32 target_card_guid = 2;
+  uint32 effect_element = 3;
+  uint32 skill_id = 4;
+  uint32 src_card_guid = 5;
+  uint32 result_seq = 6;
+  uint32 from_result_seq = 7;
+}
+
+message GCGMsgOpTimer {
+  fixed64 time_stamp = 1;
+  uint32 controller_id = 2;
+  .open_shen.proto.GCGPhaseType phase = 3;
+  fixed64 begin_time = 4;
+}
+
+message GCGMsgPVEIntention {
+  repeated uint32 skill_id_list = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGMsgPVEIntentionChange {
+  repeated .open_shen.proto.GCGMsgPVEIntention change_intention_list = 1;
+  .open_shen.proto.GCGIntentionChangeType change_type = 2;
+}
+
+message GCGMsgPVEIntentionInfo {
+  map<uint32, .open_shen.proto.GCGMsgPVEIntention> intention_map = 1;
+}
+
+message GCGMsgPass {
+  uint32 controller_id = 1;
+}
+
+message GCGMsgPhaseChange {
+  repeated .open_shen.proto.Uint32Pair allow_controller_list = 1;
+  .open_shen.proto.GCGPhaseType before_phase = 2;
+  .open_shen.proto.GCGPhaseType after_phase = 3;
+  map<uint32, uint32> allow_controller_map = 4;
+  .open_shen.proto.GCGPhaseDetail detail = 5;
+}
+
+message GCGMsgPhaseContinue {
+}
+
+message GCGMsgReactionBegin {
+  uint32 skill_id = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGMsgReactionEnd {
+  uint32 skill_id = 1;
+}
+
+message GCGMsgRemoveCards {
+  repeated uint32 card_guid_list = 1;
+  uint32 controller_id = 2;
+  .open_shen.proto.GCGReason reason = 3;
+  .open_shen.proto.GCGZoneType zone = 4;
+}
+
+message GCGMsgSelectOnStage {
+  .open_shen.proto.GCGReason reason = 1;
+  uint32 controller_id = 2;
+  uint32 card_guid = 3;
+}
+
+message GCGMsgSelectOnStageByEffect {
+  uint32 controller_id = 1;
+  uint32 skill_id = 2;
+  uint32 card_guid = 3;
+}
+
+message GCGMsgSkillLimitsChange {
+  repeated .open_shen.proto.GCGCardSkillLimitsInfo card_limits_change_list = 1;
+  map<uint32, .open_shen.proto.GCGCardSkillLimitsInfo> card_limits_change_map = 2;
+}
+
+message GCGMsgSkillResult {
+  repeated .open_shen.proto.GCGDamageDetail detail_list = 1;
+  uint32 from_result_seq = 2;
+  uint32 last_hp = 3;
+  uint32 result_seq = 4;
+  uint32 before_hp = 5;
+  uint32 skill_id = 6;
+  uint32 target_card_guid = 7;
+  uint32 damage = 8;
+  uint32 effect_element = 9;
+  uint32 flag = 10;
+  uint32 src_card_guid = 11;
+}
+
+message GCGMsgTokenChange {
+  uint32 before = 1;
+  uint32 card_guid = 2;
+  .open_shen.proto.GCGReason reason = 3;
+  uint32 after = 4;
+  uint32 token_type = 5;
+}
+
+message GCGMsgUpdateController {
+  repeated .open_shen.proto.Uint32Pair allow_controller_list = 1;
+  map<uint32, uint32> allow_controller_map = 2;
+}
+
+message GCGMsgUseSkill {
+  uint32 skill_id = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGMsgUseSkillEnd {
+  uint32 card_guid = 1;
+  uint32 skill_id = 2;
+}
+
+message GCGMsgWaitingListChange {
+  uint32 controller_id = 1;
+  uint32 cur_index = 2;
+}
+
+message GCGOpTimer {
+  fixed64 begin_time = 1;
+  fixed64 time_stamp = 2;
+  uint32 controller_id = 3;
+}
+
+message GCGOperation {
+  oneof op {
+    .open_shen.proto.GCGOperationRedraw op_redraw = 1;
+    .open_shen.proto.GCGOperationOnStageSelect op_select_on_stage = 2;
+    .open_shen.proto.GCGOperationReroll op_reroll = 3;
+    .open_shen.proto.GCGOperationAttack op_attack = 4;
+    .open_shen.proto.GCGOperationPass op_pass = 5;
+    .open_shen.proto.GCGOperationPlayCard op_play_card = 6;
+    .open_shen.proto.GCGOperationReboot op_reboot = 7;
+    .open_shen.proto.GCGOperationSurrender op_surrender = 8;
+    .open_shen.proto.GCGOperationVehicle op_vehicle = 9;
+    .open_shen.proto.GCGOperationDiscover op_discover = 10;
+    .open_shen.proto.GCGOperationDiscoverRefresh op_discover_refresh = 11;
+    .open_shen.proto.GCGOperationChangeCharacterIndex op_change_character_index = 12;
+  }
+}
+
+message GCGOperationAttack {
+  repeated uint32 cost_dice_index_list = 1;
+  uint32 skill_id = 2;
+}
+
+message GCGOperationChangeCharacterIndex {
+  repeated uint32 new_character_index_list = 1;
+}
+
+message GCGOperationDiscover {
+  uint32 card_guid = 1;
+  uint32 unknown_1 = 5000;
+}
+
+message GCGOperationDiscoverRefresh {
+}
+
+message GCGOperationOnStageSelect {
+  repeated uint32 cost_dice_index_list = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGOperationPass {
+}
+
+message GCGOperationPlayCard {
+  repeated uint32 cost_dice_index_list = 1;
+  repeated uint32 target_card_guid_list = 2;
+  uint32 replace_card_guid = 3;
+  uint32 card_guid = 4;
+}
+
+message GCGOperationReboot {
+  repeated uint32 dice_index_list = 1;
+  repeated uint32 cost_card_guid_list = 2;
+}
+
+message GCGOperationRedraw {
+  repeated uint32 card_list = 1;
+}
+
+message GCGOperationReplay {
+  repeated .open_shen.proto.GCGReplayOperationData operation_data_list = 1;
+  repeated .open_shen.proto.GCGReplayControllerData controller_data_list = 2;
+  uint32 seed = 3;
+  uint32 game_id = 4;
+}
+
+message GCGOperationReq {
+  option (open_shen.command) = 597;
+  .open_shen.proto.GCGOperation op = 1;
+  uint32 redirect_uid = 2;
+  uint32 op_seq = 3;
+}
+
+message GCGOperationReroll {
+  repeated uint32 dice_index_list = 1;
+}
+
+message GCGOperationRsp {
+  option (open_shen.command) = 1762;
+  int32 retcode = 1;
+  uint32 op_seq = 2;
+}
+
+message GCGOperationSurrender {
+}
+
+message GCGOperationVehicle {
+  repeated uint32 cost_dice_index_list = 1;
+  repeated uint32 target_card_guid_list = 2;
+  uint32 skill_id = 3;
+}
+
+message GCGPVEActivitySettle {
+  repeated uint32 score_list = 1;
+  uint32 level_id = 2;
+  bool is_new_record = 3;
+}
+
+message GCGPVEInfiniteStartGameReq {
+  option (open_shen.command) = 2103;
+  uint32 level_id = 1;
+}
+
+message GCGPVEIntention {
+  repeated uint32 skill_id_list = 1;
+  uint32 card_guid = 2;
+}
+
+message GCGPVEPuzzleStartGameReq {
+  option (open_shen.command) = 2104;
+  uint32 level_id = 1;
+}
+
+message GCGPhase {
+  map<uint32, uint32> allow_controller_map = 1;
+  .open_shen.proto.GCGPhaseType phase_type = 2;
+}
+
+message GCGPhaseDetail {
+  oneof detail {
+    .open_shen.proto.Discover discover = 1;
+  }
+}
+
+message GCGPickConfirmReq {
+  option (open_shen.command) = 1845;
+  repeated uint32 cur_pick_list = 1;
+}
+
+message GCGPickConfirmRsp {
+  option (open_shen.command) = 1920;
+  repeated uint32 cur_pick_list = 1;
+  int32 retcode = 2;
+}
+
+message GCGPickDetailNotify {
+  option (open_shen.command) = 1872;
+  .open_shen.proto.GCGPickRoundInfo round_info = 1;
+  repeated uint32 candidate_pick_list = 2;
+  repeated .open_shen.proto.OnlinePlayerInfo player_info_list = 3;
+  uint32 game_id = 4;
+  uint32 match_id = 5;
+  uint32 first_hand_uid = 6;
+  .open_shen.proto.GCGGameBusinessType business_type = 7;
+}
+
+message GCGPickDetailReq {
+  option (open_shen.command) = 1876;
+}
+
+message GCGPickDetailRsp {
+  int32 retcode = 1;
+}
+
+message GCGPickFinishNotify {
+  option (open_shen.command) = 1873;
+  reserved 2;
+  uint32 force_stop_uid = 1;
+  bool is_force_stop = 3;
+  fixed32 close_time = 4;
+}
+
+message GCGPickGiveUpReq {
+  option (open_shen.command) = 1877;
+}
+
+message GCGPickGiveUpRsp {
+  int32 retcode = 1;
+}
+
+message GCGPickInfoNotify {
+  option (open_shen.command) = 1871;
+}
+
+message GCGPickPlayerInfo {
+  repeated uint32 card_face_list = 1;
+  repeated uint32 pick_list = 2;
+  uint32 uid = 3;
+}
+
+message GCGPickRoundInfo {
+  reserved 5;
+  repeated .open_shen.proto.GCGPickPlayerInfo player_pick_info_list = 1;
+  repeated uint32 cur_pick_list = 2;
+  uint32 round = 3;
+  uint32 cur_uid = 4;
+  uint32 cur_pick_num = 6;
+  fixed32 expire_time = 7;
+}
+
+message GCGPickRoundInfoUpdateNotify {
+  option (open_shen.command) = 1875;
+  .open_shen.proto.GCGPickRoundInfo round_info = 1;
+}
+
+message GCGPickSelectNotify {
+  option (open_shen.command) = 1874;
+  repeated uint32 cur_pick_list = 1;
+  uint32 uid = 2;
+}
+
+message GCGPickSelectReq {
+  option (open_shen.command) = 1844;
+  repeated uint32 pick_list = 1;
+}
+
+message GCGPickSelectRsp {
+  option (open_shen.command) = 1919;
+  repeated uint32 cur_pick_list = 1;
+  int32 retcode = 2;
+}
+
+message GCGPlayCardCostInfo {
+  repeated .open_shen.proto.Uint32Pair cost_list = 1;
+  uint32 card_id = 2;
+  map<uint32, uint32> cost_map = 3;
+  uint32 card_guid = 4;
+}
+
+message GCGPlayCardTargetParam {
+  repeated uint32 card_guid_list = 1;
+}
+
+message GCGPlayerBriefData {
+  .open_shen.proto.ProfilePicture profile_picture = 1;
+  string psn_id = 2;
+  string online_id = 3;
+  repeated uint32 card_id_list = 4;
+  map<uint32, uint32> card_face_map = 5;
+  string nick_name = 6;
+  uint32 controller_id = 7;
+  uint32 uid = 8;
+}
+
+message GCGPlayerField {
+  .open_shen.proto.GCGZone hand_zone = 1;
+  .open_shen.proto.GCGZone on_stage_zone = 2;
+  .open_shen.proto.GCGZone summon_zone = 3;
+  .open_shen.proto.GCGZone character_zone = 4;
+  map<uint32, .open_shen.proto.GCGZone> modify_zone_map = 5;
+  repeated .open_shen.proto.GCGWaitingCharacter waiting_list = 6;
+  repeated .open_shen.proto.GCGDiceSideType dice_side_list = 7;
+  .open_shen.proto.GCGZone assist_zone = 8;
+  uint32 controller_id = 9;
+  uint32 deck_card_num = 10;
+  uint32 field_show_id = 11;
+  uint32 card_back_show_id = 12;
+  bool is_passed = 13;
+  uint32 cur_waiting_index = 14;
+  uint32 dice_count = 15;
+  uint32 on_stage_character_guid = 16;
+  repeated .open_shen.proto.GCGPVEIntention intention_list = 17;
+  uint32 refresh_count = 18;
+}
+
+message GCGPlayerGCGState {
+  bool is_resource_complete = 1;
+  bool is_gcg_state_open = 2;
+  uint32 uid = 3;
+}
+
+message GCGPveInfiniteActivitySettle {
+  uint32 level_id = 1;
+  uint32 score = 2;
+  bool is_new_record = 3;
+}
+
+message GCGReplayAskDuelReq {
+}
+
+message GCGReplayAskDuelRsp {
+  option (open_shen.command) = 599;
+  .open_shen.proto.GCGDuel duel = 1;
+  repeated .open_shen.proto.GCGMessagePack msg_pack_list = 2;
+  int32 retcode = 3;
+}
+
+message GCGReplayBriefData {
+  repeated .open_shen.proto.Uint32Pair card_replay_version_list = 1;
+  repeated .open_shen.proto.GCGPlayerBriefData player_brief_list = 2;
+  uint32 controller_id = 3;
+  uint32 game_id = 4;
+  bool is_invalid = 5;
+  .open_shen.proto.GCGGameBusinessType business_type = 6;
+  uint32 time_stamp = 7;
+  uint32 expire_time = 8;
+  uint32 win_controller_id = 9;
+  uint32 id = 10;
+}
+
+message GCGReplayBriefDataNotify {
+  option (open_shen.command) = 600;
+  .open_shen.proto.GCGGameBriefData replay_brief_data = 1;
+}
+
+message GCGReplayControllerData {
+  repeated uint32 card_id_list = 1;
+  uint32 controller_id = 2;
+}
+
+message GCGReplayOperationData {
+  uint32 controller_id = 1;
+  .open_shen.proto.GCGOperation op = 2;
+}
+
+message GCGReplaySetFavoriteReq {
+  option (open_shen.command) = 601;
+  uint32 id = 1;
+  bool is_favorite = 2;
+}
+
+message GCGReplaySetFavoriteRsp {
+  option (open_shen.command) = 602;
+  int32 retcode = 1;
+  bool is_favorite = 2;
+  uint32 id = 3;
+}
+
+message GCGReplaySettleReq {
+}
+
+message GCGReplaySettleRsp {
+  uint32 close_time = 1;
+  int32 retcode = 2;
+}
+
+message GCGReplayStartReq {
+  uint32 id = 1;
+}
+
+message GCGReplayStartRsp {
+  int32 retcode = 1;
+}
+
+message GCGResourceStateNotify {
+  bool is_complete = 1;
+}
+
+message GCGSelectOnStageCostInfo {
+  repeated .open_shen.proto.Uint32Pair cost_list = 1;
+  uint32 card_guid = 2;
+  map<uint32, uint32> cost_map = 3;
+}
+
+message GCGSetArenaDeckReq {
+  option (open_shen.command) = 603;
+  uint32 deck_id = 1;
+  uint32 schedule_id = 2;
+}
+
+message GCGSetArenaDeckRsp {
+  option (open_shen.command) = 604;
+  .open_shen.proto.GCGArenaDeckInfo deck_info = 1;
+  int32 retcode = 2;
+  uint32 schedule_id = 3;
+}
+
+message GCGSettleNotify {
+  option (open_shen.command) = 605;
+  repeated uint32 forbid_finish_challenge_list = 1;
+  repeated uint32 finished_challenge_id_list = 2;
+  repeated .open_shen.proto.ItemParam reward_item_list = 3;
+  uint32 win_controller_id = 4;
+  .open_shen.proto.GCGEndReason reason = 5;
+  uint32 game_id = 6;
+  .open_shen.proto.GCGGameBusinessType business_type = 7;
+  bool is_win = 8;
+  oneof detail {
+    .open_shen.proto.GCGPVEActivitySettle pve_activity_settle = 9;
+    .open_shen.proto.GCGArenaSettle arena_settle = 10;
+    .open_shen.proto.GCGPveInfiniteActivitySettle pve_infinite_activity_settle = 11;
+  }
+}
+
+message GCGSettleOptionReq {
+  option (open_shen.command) = 606;
+  .open_shen.proto.GCGSettleOption option = 1;
+}
+
+message GCGSettleOptionRsp {
+  option (open_shen.command) = 607;
+  int32 retcode = 1;
+  .open_shen.proto.GCGSettleOption option = 2;
+}
+
+message GCGSkillLimitsInfo {
+  repeated .open_shen.proto.GCGLimitsInfo limits_list = 1;
+  uint32 skill_id = 2;
+}
+
+message GCGSkillPreviewAskReq {
+}
+
+message GCGSkillPreviewAskRsp {
+  int32 retcode = 1;
+}
+
+message GCGSkillPreviewCardInfo {
+  .open_shen.proto.GCGZoneType zone_type = 1;
+  uint32 card_guid = 2;
+  uint32 face_type = 3;
+  uint32 operator_type = 4;
+  uint32 owner_card_guid = 5;
+  uint32 controller_id = 6;
+  uint32 card_id = 7;
+}
+
+message GCGSkillPreviewElementReactionInfo {
+  repeated uint32 source_list = 1;
+  repeated uint32 fresh_list = 2;
+  repeated .open_shen.proto.GCGSkillPreviewReactionInfo reaction_list = 3;
+}
+
+message GCGSkillPreviewExtraInfo {
+  repeated .open_shen.proto.GCGSkillPreviewCardInfo refresh_card_when_exist_list = 1;
+  repeated .open_shen.proto.GCGSkillPreviewCardInfo fail_added_when_full_list = 2;
+}
+
+message GCGSkillPreviewHpInfo {
+  bool is_revive = 1;
+  uint32 hp_change_value = 2;
+  .open_shen.proto.GCGSkillHpChangeType change_type = 3;
+}
+
+message GCGSkillPreviewInfo {
+  map<uint32, .open_shen.proto.GCGSkillPreviewElementReactionInfo> reaction_info_map = 1;
+  map<uint32, .open_shen.proto.GCGSkillPreviewTokenChangeInfo> card_token_change_map = 2;
+  map<uint32, .open_shen.proto.GCGSkillPreviewHpInfo> hp_info_map = 3;
+  .open_shen.proto.GCGSkillPreviewExtraInfo extra_info = 4;
+  repeated .open_shen.proto.GCGSkillPreviewCardInfo rm_card_list = 5;
+  repeated .open_shen.proto.GCGSkillPreviewOnstageChangeInfo change_onstage_character_list = 6;
+  repeated .open_shen.proto.GCGSkillPreviewCardInfo add_card_list = 7;
+  uint32 skill_id = 8;
+}
+
+message GCGSkillPreviewNotify {
+  option (open_shen.command) = 608;
+  repeated .open_shen.proto.GCGChangeOnstageInfo change_onstage_preview_list = 1;
+  repeated .open_shen.proto.GCGSkillPreviewPlayCardInfo play_card_list = 2;
+  repeated .open_shen.proto.GCGSkillPreviewInfo skill_preview_list = 3;
+  uint32 onstage_card_guid = 4;
+  uint32 controller_id = 5;
+  repeated .open_shen.proto.GCGSkillPreviewTargetInfo skill_target_preview_list = 6;
+}
+
+message GCGSkillPreviewOnstageChangeInfo {
+  uint32 target_onstage_card_guid = 1;
+  uint32 source_onstage_card_guid = 2;
+}
+
+message GCGSkillPreviewPlayCardInfo {
+  .open_shen.proto.GCGSkillPreviewInfo play_card_info = 1;
+  uint32 hand_card_guid = 2;
+  uint32 target_card_guid = 3;
+}
+
+message GCGSkillPreviewReactionInfo {
+  uint32 target_element = 1;
+  uint32 source_element = 2;
+}
+
+message GCGSkillPreviewTargetInfo {
+  .open_shen.proto.GCGSkillPreviewInfo skill_preview_info = 1;
+  uint32 target_card_guid = 2;
+}
+
+message GCGSkillPreviewTokenChangeInfo {
+  repeated .open_shen.proto.GCGSkillPreviewTokenInfo token_change_list = 1;
+}
+
+message GCGSkillPreviewTokenInfo {
+  uint32 before_value = 1;
+  uint32 after_value = 2;
+  uint32 token_type = 3;
+}
+
+message GCGStartArenaChallengeReq {
+  option (open_shen.command) = 1840;
+  uint32 schedule_id = 1;
+}
+
+message GCGStartArenaChallengeRsp {
+  option (open_shen.command) = 1841;
+  .open_shen.proto.GCGArenaScheduleDetailInfo schedule_detail_info = 1;
+  int32 retcode = 2;
+}
+
+message GCGStartChallengeByCheckRewardReq {
+  option (open_shen.command) = 1775;
+  .open_shen.proto.GCGLevelType level_type = 1;
+  uint32 level_id = 2;
+  uint32 config_id = 3;
+}
+
+message GCGStartChallengeByCheckRewardRsp {
+  option (open_shen.command) = 609;
+  repeated uint32 exceeded_item_list = 1;
+  repeated uint32 exceeded_item_type_list = 2;
+  uint32 config_id = 3;
+  int32 retcode = 4;
+  .open_shen.proto.GCGLevelType level_type = 5;
+  uint32 level_id = 6;
+}
+
+message GCGStartChallengeReq {
+  option (open_shen.command) = 1763;
+  uint32 level_id = 1;
+  uint32 config_id = 2;
+  .open_shen.proto.GCGLevelType level_type = 3;
+}
+
+message GCGStartChallengeRsp {
+  option (open_shen.command) = 610;
+  .open_shen.proto.GCGLevelType level_type = 1;
+  uint32 level_id = 2;
+  int32 retcode = 3;
+  uint32 config_id = 4;
+}
+
+message GCGTCInviteReq {
+  option (open_shen.command) = 611;
+  uint32 character_id = 1;
+  uint32 level_id = 2;
+}
+
+message GCGTCInviteRsp {
+  option (open_shen.command) = 612;
+  uint32 character_id = 1;
+  int32 retcode = 2;
+}
+
+message GCGTCTavernChallengeData {
+  repeated uint32 unlock_level_id_list = 1;
+  uint32 character_id = 2;
+}
+
+message GCGTCTavernChallengeDataNotify {
+  option (open_shen.command) = 613;
+  repeated .open_shen.proto.GCGTCTavernChallengeData tavern_challenge_list = 1;
+}
+
+message GCGTCTavernChallengeUpdateNotify {
+  option (open_shen.command) = 614;
+  .open_shen.proto.GCGTCTavernChallengeData tavern_challenge = 1;
+}
+
+message GCGTCTavernInfoNotify {
+  option (open_shen.command) = 615;
+  uint32 avatar_id = 1;
+  uint32 character_id = 2;
+  bool is_owner_in_duel = 3;
+  bool is_last_duel_win = 4;
+  uint32 element_type = 5;
+  uint32 level_id = 6;
+  uint32 point_id = 7;
+}
+
+message GCGTavernNpcInfo {
+  uint32 id = 1;
+  uint32 level_id = 2;
+  uint32 scene_point_id = 3;
+}
+
+message GCGTavernNpcInfoNotify {
+  option (open_shen.command) = 616;
+  repeated .open_shen.proto.GCGTavernNpcInfo week_npc_list = 1;
+  .open_shen.proto.GCGTavernNpcInfo character_npc = 2;
+  repeated .open_shen.proto.GCGTavernNpcInfo const_npc_list = 3;
+}
+
+message GCGToken {
+  uint32 key = 1;
+  uint32 value = 2;
+}
+
+message GCGWaitingCharacter {
+  uint32 cond_count = 1;
+  uint32 card_id = 2;
+}
+
+message GCGWeekChallengeInfo {
+  uint32 unlock_time = 1;
+  uint32 npc_id = 2;
+  bool is_finished = 3;
+}
+
+message GCGWeekChallengeInfoNotify {
+  option (open_shen.command) = 617;
+  repeated .open_shen.proto.GCGWeekChallengeInfo challenge_info_list = 1;
+  uint32 next_refresh_time = 2;
+  bool is_notify_npc_change = 3;
+}
+
+message GCGWorldChallengeUnlockNotify {
+  option (open_shen.command) = 1809;
+  repeated uint32 unlock_id_list = 1;
+}
+
+message GCGWorldPlayerGCGStateReq {
+}
+
+message GCGWorldPlayerGCGStateRsp {
+  option (open_shen.command) = 1683;
+  repeated .open_shen.proto.GCGPlayerGCGState player_state = 1;
+  int32 retcode = 2;
+}
+
+message GCGZone {
+  repeated uint32 card_list = 1;
+}

@@ -1,0 +1,38 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message AddAranaraCollectionNotify {
+  option (open_shen.command) = 36;
+  .open_shen.proto.AranaraCollectionState from_state = 1;
+  uint32 collection_type = 2;
+  uint32 collection_id = 3;
+  .open_shen.proto.AranaraCollectionState target_state = 4;
+}
+
+message AranaraCollectionDataNotify {
+  option (open_shen.command) = 67;
+  repeated .open_shen.proto.AranaraCollectionSuite collection_suite_list = 1;
+}
+
+message AranaraCollectionSuite {
+  map<uint32, .open_shen.proto.AranaraCollectionState> collection_id_state_map = 1;
+  uint32 collection_type = 2;
+}
+
+message CataLogFinishedGlobalWatcherAllDataNotify {
+  option (open_shen.command) = 195;
+  repeated .open_shen.proto.CataLogGlobalWatcherFinishedData finished_global_watcher_data_list = 1;
+}
+
+message CataLogGlobalWatcherFinishedData {
+  repeated uint32 finished_global_watcher_list = 1;
+  uint32 catalog_type = 2;
+}
+
+message CataLogNewFinishedGlobalWatcherNotify {
+  option (open_shen.command) = 196;
+  repeated .open_shen.proto.CataLogGlobalWatcherFinishedData new_finished_global_watcher_data_list = 1;
+}

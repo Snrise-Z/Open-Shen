@@ -1,0 +1,632 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_activity.proto";
+import "cmd_misc.proto";
+import "cmd_tower.proto";
+import "cmd_ugc_dungeon.proto";
+import "define.proto";
+import "open_shen/options.proto";
+
+message ChallengeBrief {
+  bool is_success = 1;
+  uint32 challenge_index = 2;
+  uint32 challenge_id = 3;
+  uint32 cur_progress = 4;
+}
+
+message ChallengeDataNotify {
+  option (open_shen.command) = 197;
+  uint32 challenge_index = 1;
+  uint32 value = 2;
+  uint32 param_index = 3;
+}
+
+message ChallengeRecord {
+  uint32 challenge_record_type = 1;
+  uint32 challenge_index = 2;
+  uint32 best_value = 3;
+  uint32 challenge_id = 4;
+}
+
+message ChallengeRecordNotify {
+  option (open_shen.command) = 198;
+  repeated .open_shen.proto.ChallengeRecord challenge_record_list = 1;
+  uint32 group_id = 2;
+}
+
+message CrystalLinkDungeonSettleInfo {
+  uint32 kill_normal_monster_num = 1;
+  uint32 final_score = 2;
+  bool APILNLMNBCA = 3;
+  bool is_new_record = 4;
+  uint32 kill_elite_monster_num = 5;
+  uint32 difficulty_id = 6;
+  uint32 level_id = 7;
+}
+
+message CustomDungeonResultInfo {
+  repeated .open_shen.proto.ChallengeBrief child_challenge_list = 1;
+  uint32 got_coin_num = 2;
+  bool is_stored = 3;
+  bool is_liked = 4;
+  bool is_arrive_finish = 5;
+  uint32 time_cost = 6;
+  .open_shen.proto.CustomDungeonFinishType finish_type = 7;
+  uint64 dungeon_guid = 8;
+}
+
+message DailyDungeonEntryInfo {
+  .open_shen.proto.DungeonEntryInfo recommend_dungeon_entry_info = 1;
+  uint32 dungeon_entry_config_id = 2;
+  uint32 dungeon_entry_id = 3;
+  uint32 recommend_dungeon_id = 4;
+  bool is_explorable = 5;
+  repeated uint32 dungeon_id_list = 6;
+}
+
+message DiversityBattleSettleInfo {
+  uint32 difficulty_id = 1;
+  uint32 level_id = 2;
+  repeated uint32 score_list = 3;
+  bool is_new_record = 4;
+}
+
+message DungeonBatchPreloadMonsterNotify {
+  option (open_shen.command) = 349;
+  message PreloadData {
+    repeated uint32 monster_id_list = 1;
+    string batch_name = 2;
+    repeated .open_shen.proto.PlatformType platform_list = 3;
+  }
+  repeated .open_shen.proto.DungeonBatchPreloadMonsterNotify.PreloadData preload_data_list = 1;
+}
+
+message DungeonCandidateTeamAvatar {
+  .open_shen.proto.AvatarInfo avatar_info = 1;
+  uint32 player_uid = 2;
+  oneof detail {
+    .open_shen.proto.UgcDungeonCandidateTeamAvatarInfo ugc_avatar_info = 3;
+  }
+}
+
+message DungeonCandidateTeamChangeAvatarReq {
+  option (open_shen.command) = 350;
+  repeated uint64 avatar_guid_list = 1;
+}
+
+message DungeonCandidateTeamChangeAvatarRsp {
+  option (open_shen.command) = 351;
+  int32 retcode = 1;
+}
+
+message DungeonCandidateTeamCreateReq {
+  option (open_shen.command) = 352;
+  uint32 point_id = 1;
+  uint32 dungeon_id = 2;
+}
+
+message DungeonCandidateTeamCreateRsp {
+  option (open_shen.command) = 353;
+  int32 retcode = 1;
+}
+
+message DungeonCandidateTeamDismissNotify {
+  option (open_shen.command) = 354;
+  .open_shen.proto.DungeonCandidateTeamDismissReason reason = 1;
+  uint32 player_uid = 2;
+}
+
+message DungeonCandidateTeamInfoNotify {
+  option (open_shen.command) = 355;
+  map<uint32, .open_shen.proto.DungeonCandidateTeamPlayerState> player_state_map = 1;
+  repeated uint32 ready_player_uid = 2;
+  repeated .open_shen.proto.DungeonCandidateTeamAvatar avatar_list = 3;
+  uint32 dungeon_id = 4;
+  uint32 match_type = 5;
+  oneof detail {
+    .open_shen.proto.UgcDungeonCandidateTeamInfo ugc_team_info = 6;
+  }
+}
+
+message DungeonCandidateTeamInviteNotify {
+  option (open_shen.command) = 356;
+  uint32 player_uid = 1;
+  uint32 dungeon_id = 2;
+  uint32 valid_deadline_time_sec = 3;
+}
+
+message DungeonCandidateTeamInviteReq {
+  option (open_shen.command) = 357;
+  repeated uint32 player_uids = 1;
+}
+
+message DungeonCandidateTeamInviteRsp {
+  option (open_shen.command) = 358;
+  repeated uint32 invalid_player_uids = 1;
+  int32 retcode = 2;
+}
+
+message DungeonCandidateTeamKickReq {
+  option (open_shen.command) = 359;
+  uint32 player_uid = 1;
+}
+
+message DungeonCandidateTeamKickRsp {
+  option (open_shen.command) = 360;
+  int32 retcode = 1;
+}
+
+message DungeonCandidateTeamLeaveReq {
+  option (open_shen.command) = 361;
+}
+
+message DungeonCandidateTeamLeaveRsp {
+  option (open_shen.command) = 362;
+  int32 retcode = 1;
+}
+
+message DungeonCandidateTeamPlayerLeaveNotify {
+  option (open_shen.command) = 363;
+  .open_shen.proto.DungeonCandidateTeamPlayerLeaveReason reason = 1;
+  uint32 player_uid = 2;
+}
+
+message DungeonCandidateTeamRefuseNotify {
+  option (open_shen.command) = 364;
+  uint32 player_uid = 1;
+}
+
+message DungeonCandidateTeamReplyInviteReq {
+  option (open_shen.command) = 365;
+  bool is_accept = 1;
+}
+
+message DungeonCandidateTeamReplyInviteRsp {
+  option (open_shen.command) = 366;
+  uint32 dungeon_id = 1;
+  int32 retcode = 2;
+  bool is_trans_point = 3;
+}
+
+message DungeonCandidateTeamSetChangingAvatarReq {
+  option (open_shen.command) = 367;
+  bool is_changing_avatar = 1;
+}
+
+message DungeonCandidateTeamSetChangingAvatarRsp {
+  option (open_shen.command) = 368;
+  int32 retcode = 1;
+}
+
+message DungeonCandidateTeamSetReadyReq {
+  option (open_shen.command) = 369;
+  bool is_ready = 1;
+}
+
+message DungeonCandidateTeamSetReadyRsp {
+  option (open_shen.command) = 370;
+  int32 retcode = 1;
+}
+
+message DungeonChallengeBeginNotify {
+  option (open_shen.command) = 371;
+  repeated uint32 uid_list = 1;
+  repeated uint32 param_list = 2;
+  uint32 father_index = 3;
+  uint32 challenge_id = 4;
+  uint32 challenge_index = 5;
+  uint32 group_id = 6;
+}
+
+message DungeonChallengeFinishNotify {
+  option (open_shen.command) = 372;
+  map<uint32, .open_shen.proto.StrengthenPointData> strengthen_point_data_map = 1;
+  uint32 challenge_index = 2;
+  .open_shen.proto.ChallengeFinishType finish_type = 3;
+  uint32 current_value = 4;
+  bool is_new_record = 5;
+  bool is_success = 6;
+  uint32 time_cost = 7;
+  uint32 challenge_record_type = 8;
+  oneof detail {
+    .open_shen.proto.ChannelerSlabLoopDungeonResultInfo channeler_slab_loop_dungeon_result_info = 9 [(open_shen.alts) = "channeller_slab_loop_dungeon_result_info"];
+    .open_shen.proto.EffigyChallengeDungeonResultInfo effigy_challenge_dungeon_result_info = 10;
+    .open_shen.proto.PotionDungeonResultInfo potion_dungeon_result_info = 11;
+    .open_shen.proto.CustomDungeonResultInfo custom_dungeon_result_info = 12;
+  }
+}
+
+message DungeonDataNotify {
+  option (open_shen.command) = 373;
+  map<uint32, uint32> dungeon_data_map = 1;
+}
+
+message DungeonDieOptionReq {
+  option (open_shen.command) = 374;
+  .open_shen.proto.PlayerDieOption die_option = 1;
+  bool is_quit_immediately = 2;
+}
+
+message DungeonDieOptionRsp {
+  option (open_shen.command) = 375;
+  uint32 revive_count = 1;
+  int32 retcode = 2;
+  .open_shen.proto.PlayerDieOption die_option = 3;
+}
+
+message DungeonEnterPosInfo {
+  uint32 quest_id = 1;
+  uint32 point_id = 2;
+}
+
+message DungeonEntryInfo {
+  .open_shen.proto.WeeklyBossResinDiscountInfo weekly_boss_resin_discount_info = 1;
+  uint32 left_times = 2;
+  uint32 dungeon_id = 3;
+  uint32 end_time = 4;
+  uint32 next_refresh_time = 5;
+  uint32 start_time = 6;
+  uint32 boss_chest_num = 7;
+  uint32 max_boss_chest_num = 8;
+  bool is_passed = 9;
+}
+
+message DungeonEntryInfoReq {
+  option (open_shen.command) = 376;
+  repeated .open_shen.proto.Uint32Pair scene_point_id_list = 1;
+  uint32 scene_id = 2;
+  uint32 point_id = 3;
+}
+
+message DungeonEntryInfoRsp {
+  option (open_shen.command) = 377;
+  repeated .open_shen.proto.DungeonEntryInfo dungeon_entry_list = 1;
+  repeated .open_shen.proto.DungeonEntryPointInfo dungeon_entry_point_list = 2;
+  uint32 point_id = 3;
+  uint32 recommend_dungeon_id = 4;
+  int32 retcode = 5;
+  bool unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message DungeonEntryPointInfo {
+  repeated .open_shen.proto.DungeonEntryInfo dungeon_entry_list = 1;
+  uint32 scene_id = 2;
+  uint32 point_id = 3;
+  uint32 recommend_dungeon_id = 4;
+}
+
+message DungeonFollowNotify {
+  option (open_shen.command) = 1675;
+  uint32 target_uid = 1;
+}
+
+message DungeonGetStatueDropReq {
+}
+
+message DungeonGetStatueDropRsp {
+  option (open_shen.command) = 1676;
+  int32 retcode = 1;
+}
+
+message DungeonInterruptChallengeReq {
+  option (open_shen.command) = 379;
+  uint32 group_id = 1;
+  uint32 challenge_index = 2;
+  uint32 challenge_id = 3;
+}
+
+message DungeonInterruptChallengeRsp {
+  option (open_shen.command) = 380;
+  int32 retcode = 1;
+  uint32 challenge_id = 2;
+  uint32 group_id = 3;
+  uint32 challenge_index = 4;
+}
+
+message DungeonPlayerDieNotify {
+  option (open_shen.command) = 381;
+  map<uint32, .open_shen.proto.StrengthenPointData> strengthen_point_data_map = 1;
+  uint32 revive_count = 2;
+  uint32 wait_time = 3;
+  uint32 dungeon_id = 4;
+  .open_shen.proto.PlayerDieType die_type = 5;
+  uint32 murderer_entity_id = 6 [(open_shen.entity_id) = true];
+  oneof entity {
+    uint32 monster_id = 7;
+    uint32 gadget_id = 8;
+  }
+  .open_shen.proto.DungeonDieOptionReq unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message DungeonPlayerDieReq {
+  option (open_shen.command) = 382;
+  uint32 dungeon_id = 1;
+  .open_shen.proto.PlayerDieType die_type = 2;
+}
+
+message DungeonPlayerDieRsp {
+  option (open_shen.command) = 383;
+  int32 retcode = 1;
+}
+
+message DungeonPreloadMonsterNotify {
+  option (open_shen.command) = 384;
+  repeated .open_shen.proto.PlatformType platform_list = 1;
+  repeated uint32 monster_id_list = 2;
+}
+
+message DungeonRestartInviteNotify {
+  option (open_shen.command) = 385;
+  uint32 point_id = 1;
+  uint32 cd = 2;
+  uint32 player_uid = 3;
+  uint32 dungeon_id = 4;
+}
+
+message DungeonRestartInviteReplyNotify {
+  option (open_shen.command) = 386;
+  bool is_accept = 1;
+  uint32 player_uid = 2;
+}
+
+message DungeonRestartInviteReplyReq {
+  option (open_shen.command) = 387;
+  bool is_accept = 1;
+}
+
+message DungeonRestartInviteReplyRsp {
+  option (open_shen.command) = 388;
+  int32 retcode = 1;
+  bool is_accept = 2;
+  bool is_trans_point = 3;
+}
+
+message DungeonRestartReq {
+  option (open_shen.command) = 389;
+}
+
+message DungeonRestartResultNotify {
+  option (open_shen.command) = 390;
+  bool is_add_accept = 1;
+}
+
+message DungeonRestartRsp {
+  option (open_shen.command) = 391;
+  int32 retcode = 1;
+  uint32 point_id = 2;
+  uint32 dungeon_id = 3;
+}
+
+message DungeonReviseLevelNotify {
+  option (open_shen.command) = 392;
+  uint32 revise_level = 1;
+  uint32 scene_level = 2;
+  uint32 dungeon_id = 3;
+}
+
+message DungeonSettleExhibitionInfo {
+  repeated .open_shen.proto.ExhibitionDisplayInfo card_list = 1;
+  .open_shen.proto.OnlinePlayerInfo player_info = 2;
+}
+
+message DungeonSettleNotify {
+  option (open_shen.command) = 393;
+  repeated .open_shen.proto.DungeonSettleExhibitionInfo exhibition_info_list = 1;
+  map<uint32, .open_shen.proto.StrengthenPointData> strengthen_point_data_map = 2;
+  map<uint32, .open_shen.proto.ParamList> settle_show = 3;
+  repeated uint32 fail_cond_list = 4;
+  uint32 dungeon_id = 5;
+  uint32 create_player_uid = 6;
+  uint32 use_time = 7;
+  bool is_success = 8;
+  uint32 result = 9;
+  uint32 close_time = 10;
+  oneof detail {
+    .open_shen.proto.TowerLevelEndNotify tower_level_end_notify = 11;
+    .open_shen.proto.TrialAvatarFirstPassDungeonNotify trial_avatar_first_pass_dungeon_notify = 12;
+    .open_shen.proto.ChannelerSlabLoopDungeonResultInfo channeler_slab_loop_dungeon_result_info = 13 [(open_shen.alts) = "channeller_slab_loop_dungeon_result_info"];
+    .open_shen.proto.EffigyChallengeDungeonResultInfo effigy_challenge_dungeon_result_info = 14;
+    .open_shen.proto.RoguelikeDungeonSettleInfo roguelike_dungeon_settle_info = 15;
+    .open_shen.proto.CrystalLinkDungeonSettleInfo crystal_link_settle_info = 16;
+    .open_shen.proto.SummerTimeV2DungeonSettleInfo summer_time_v2_dungeon_settle_info = 17 [(open_shen.alts) = "summer_time_v_2_dungeon_settle_info"];
+    .open_shen.proto.InstableSprayDungeonSettleInfo instable_spray_settle_info = 18;
+    .open_shen.proto.WindFieldDungeonSettleInfo wind_field_dungeon_settle_info = 19;
+    .open_shen.proto.EffigyChallengeV2SettleInfo effigy_challenge_v2_settle_info = 20 [(open_shen.alts) = "effigy_challenge_v_2_settle_info"];
+    .open_shen.proto.TeamChainSettleInfo team_chain_settle_info = 21;
+    .open_shen.proto.PacmanSettleInfo pacman_settle_info = 22;
+    .open_shen.proto.FungusFighterV2SettleInfo fungus_fighter_v2_settle_info = 23 [(open_shen.alts) = "fungus_fighter_v_2_settle_info"];
+    .open_shen.proto.DiversityBattleSettleInfo diversity_battle_settle_info = 58;
+    .open_shen.proto.ThemeParkParkourSettleInfo theme_park_parkour_settle_info = 59;
+    .open_shen.proto.ThemeParkTriathlonSettleInfo theme_park_triathlon_settle_info = 60;
+    .open_shen.proto.RoleCombatSettleInfo role_combat_settle_info = 63;
+  }
+  repeated uint32 unknown_32 = 5000;
+}
+
+message DungeonShowReminderNotify {
+  option (open_shen.command) = 394;
+  uint32 reminder_id = 1;
+}
+
+message DungeonSlipRevivePointActivateReq {
+  option (open_shen.command) = 395;
+  uint32 slip_revive_point_id = 1;
+}
+
+message DungeonSlipRevivePointActivateRsp {
+  option (open_shen.command) = 396;
+  uint32 slip_revive_point_id = 1;
+  int32 retcode = 2;
+}
+
+message DungeonWayPointActivateReq {
+  option (open_shen.command) = 397;
+  uint32 way_point_id = 1;
+}
+
+message DungeonWayPointActivateRsp {
+  option (open_shen.command) = 398;
+  int32 retcode = 1;
+  uint32 way_point_id = 2;
+}
+
+message DungeonWayPointNotify {
+  option (open_shen.command) = 399;
+  repeated uint32 active_way_point_list = 1;
+  bool is_add = 2;
+}
+
+message EffigyChallengeV2SettleInfo {
+  bool is_new_record_time = 1;
+  bool is_challenge_highest_difficulty = 2;
+  uint32 create_dungeon_player_uid = 3;
+  uint32 first_time_finish_difficulty = 4;
+  uint32 challenge_mode_difficulty = 5;
+  uint32 record_time = 6;
+}
+
+message FungusFighterV2SettleInfo {
+  uint32 level_id = 1;
+  bool is_new_record = 2;
+  uint32 died_monster_count = 3;
+  uint32 total_tower_count = 4;
+  uint32 defeated_tower_count = 5;
+  uint32 cost_time = 6;
+}
+
+message GetDailyDungeonEntryInfoReq {
+  option (open_shen.command) = 699;
+  uint32 scene_id = 1;
+}
+
+message GetDailyDungeonEntryInfoRsp {
+  option (open_shen.command) = 700;
+  repeated .open_shen.proto.DailyDungeonEntryInfo daily_dungeon_info_list = 1;
+  int32 retcode = 2;
+}
+
+message InstableSprayDungeonSettleInfo {
+  repeated uint32 score_list = 1;
+  uint32 stage_id = 2;
+  bool is_new_record = 3;
+  uint32 difficulty = 4;
+  uint32 level_id = 5;
+  uint32 round = 6;
+}
+
+message InteractDailyDungeonInfoNotify {
+  option (open_shen.command) = 918;
+}
+
+message MistTrialFloorLevelNotify {
+  option (open_shen.command) = 993;
+  uint32 dungeon_scene_id = 1;
+  uint32 floor_level = 2;
+}
+
+message PacmanSettleInfo {
+  .open_shen.proto.PacmanDungeonStopReason reason = 1;
+  uint32 final_score = 2;
+  bool is_new_record = 3;
+  uint32 killed_monster_num = 4;
+  uint32 coin_num = 5 [(open_shen.alts) = "coin"];
+}
+
+message PlayerEnterDungeonReq {
+  option (open_shen.command) = 1091;
+  .open_shen.proto.DungeonEnterPosInfo enter_pos_info = 1;
+  uint32 point_id = 2;
+  uint32 dungeon_id = 3;
+}
+
+message PlayerEnterDungeonRsp {
+  option (open_shen.command) = 1092;
+  uint32 dungeon_id = 1;
+  int32 retcode = 2;
+  uint32 point_id = 3;
+}
+
+message PlayerQuitDungeonReq {
+  option (open_shen.command) = 1132;
+  uint32 point_id = 1;
+  bool is_quit_immediately = 2;
+}
+
+message PlayerQuitDungeonRsp {
+  option (open_shen.command) = 1133;
+  uint32 point_id = 1;
+  int32 retcode = 2;
+}
+
+message RoleCombatSettleInfo {
+  .open_shen.proto.RoleCombatActResult act_result = 1;
+  uint32 difficulty_id = 2;
+  uint32 coin_num = 3 [(open_shen.alts) = "coin"];
+  uint32 use_time = 4;
+  repeated .open_shen.proto.RoleCombatLevelTarget target_list = 5;
+}
+
+message StrengthenPointData {
+  uint32 base_point = 1;
+  uint32 cur_point = 2;
+}
+
+message SummerTimeV2DungeonSettleInfo {
+  uint32 taken_reward_count = 1;
+  uint32 cur_dungeon_reward_limit = 2;
+  bool is_success = 3;
+}
+
+message TeamChainSettleInfo {
+  repeated uint32 score_list = 1;
+  uint32 stage_id = 2;
+  uint32 difficulty = 3;
+  bool is_new_record = 4;
+  uint32 total_score = 5;
+}
+
+message ThemeParkParkourSettleInfo {
+  bool unknown_1 = 1;
+  uint32 level_id = 2;
+}
+
+message ThemeParkTriathlonSettleInfo {
+  bool unknown_1 = 1;
+  uint32 level_id = 2;
+}
+
+message UgcDungeonCandidateTeamInfo {
+  .open_shen.proto.UgcDungeonBrief ugc_brief_data = 1;
+  .open_shen.proto.EnterUgcDungeonType enter_type = 2;
+}
+
+message UgcTeam {
+  repeated uint32 tag_list = 1;
+  .open_shen.proto.EditUgcDungeon ugc_status = 2;
+  uint32 BGEAFIOFIAI = 3;
+  bool DFFHACPAKKN = 4;
+  string creator_nickname = 5;
+  string share_code = 6;
+  uint32 dungeon_id = 7;
+  bool DNOFGBKGANP = 8;
+  uint32 KKHMFNJJMHB = 9;
+  uint32 BCGJBPBHCIH = 10;
+  uint32 GEHEFABOGJD = 11;
+  uint64 dungeon_guid = 12;
+  uint32 NLDAPLLDGFO = 13;
+  bool HHBNJPAEHMO = 14;
+}
+
+message UgcTeamInfo {
+  .open_shen.proto.UgcTeam avatar_info = 1;
+  .open_shen.proto.EnterUgcDungeon enter_type = 2;
+}
+
+message WindFieldDungeonSettleInfo {
+  repeated uint32 after_watcher_id_list = 1;
+  repeated uint32 before_watcher_id_list = 2;
+  .open_shen.proto.WindFieldDungeonFailReason fail_reason = 3;
+}

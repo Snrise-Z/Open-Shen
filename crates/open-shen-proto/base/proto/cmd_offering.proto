@@ -1,0 +1,105 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message OfferingInteractReq {
+  option (open_shen.command) = 1025;
+  uint32 offering_id = 1;
+}
+
+message OfferingInteractRsp {
+  option (open_shen.command) = 1026;
+  .open_shen.proto.PlayerOfferingData offering_data = 1;
+  int32 retcode = 2;
+}
+
+message OfferingPariDetailData {
+  bool is_taken_finish_reward = 1;
+  uint32 JDCCOJLEIBP = 2;
+}
+
+message OfferingPariSearchFinishNotify {
+  option (open_shen.command) = 1027;
+  uint32 offering_id = 1;
+  uint32 config_id = 2;
+  uint32 group_id = 3;
+}
+
+message OfferingPariSearchReq {
+  option (open_shen.command) = 2001;
+  uint32 offering_id = 1;
+}
+
+message OfferingPariSearchResultNotify {
+  option (open_shen.command) = 2002;
+  .open_shen.proto.Vector hint_center_pos = 1;
+  uint32 offering_id = 2;
+  uint32 group_id = 3;
+  uint32 config_id = 4;
+  uint32 hint_radius = 5;
+  uint32 map_layer_id = 6;
+  uint32 sub_area_id = 7;
+}
+
+message OfferingPariSearchRsp {
+  option (open_shen.command) = 1028;
+  uint32 offering_id = 1;
+  int32 retcode = 2;
+}
+
+message OfferingPariTakeFinishRewardReq {
+  option (open_shen.command) = 2003;
+  uint32 offering_id = 1;
+}
+
+message OfferingPariTakeFinishRewardRsp {
+  option (open_shen.command) = 1029;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  uint32 offering_id = 2;
+  int32 retcode = 3;
+}
+
+message PlayerOfferingData {
+  map<uint32, uint32> taken_random_level_reward_map = 1;
+  repeated uint32 taken_level_reward_list = 2;
+  uint32 offering_id = 3;
+  bool is_new_max_level = 4;
+  bool is_first_interact = 5;
+  uint32 level = 6;
+  oneof detail {
+    .open_shen.proto.OfferingPariDetailData offering_pari_detail_data = 7;
+  }
+}
+
+message PlayerOfferingDataNotify {
+  option (open_shen.command) = 1125;
+  repeated .open_shen.proto.PlayerOfferingData offering_data_list = 1;
+}
+
+message PlayerOfferingReq {
+  option (open_shen.command) = 1126;
+  uint32 offering_id = 1;
+}
+
+message PlayerOfferingRsp {
+  option (open_shen.command) = 1127;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  .open_shen.proto.PlayerOfferingData offering_data = 2;
+  int32 retcode = 3;
+}
+
+message TakeOfferingLevelRewardReq {
+  option (open_shen.command) = 1468;
+  uint32 offering_id = 1;
+  uint32 level = 2;
+}
+
+message TakeOfferingLevelRewardRsp {
+  option (open_shen.command) = 1469;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  int32 retcode = 2;
+  uint32 take_level = 3;
+  uint32 offering_id = 4;
+}

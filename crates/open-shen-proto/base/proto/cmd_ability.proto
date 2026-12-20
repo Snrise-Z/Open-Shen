@@ -1,0 +1,550 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "define_base.proto";
+import "open_shen/options.proto";
+
+message AbilityActionBlink {
+  .open_shen.proto.Vector rot = 1;
+  .open_shen.proto.Vector pos = 2;
+}
+
+message AbilityActionCallPlayerSnezhnayaTrain {
+  .open_shen.proto.SnezhnayaTrainState train_state = 1;
+}
+
+message AbilityActionCreateGadget {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+  uint32 room_id = 3;
+}
+
+message AbilityActionCreateTile {
+  .open_shen.proto.Vector rot = 1;
+  .open_shen.proto.Vector pos = 2;
+}
+
+message AbilityActionDeductStamina {
+  bool is_swim = 1;
+}
+
+message AbilityActionDestroyTile {
+  .open_shen.proto.Vector rot = 1;
+  .open_shen.proto.Vector pos = 2;
+}
+
+message AbilityActionFireAfterImage {
+  .open_shen.proto.Vector dir = 1;
+}
+
+message AbilityActionFireAfterImgae {
+  .open_shen.proto.Vector dir = 1;
+}
+
+message AbilityActionGenerateElemBall {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+  uint32 room_id = 3;
+}
+
+message AbilityActionHitEffect {
+  uint32 trigger_id = 1;
+}
+
+message AbilityActionServerMonsterLog {
+  repeated int32 param_list = 1;
+}
+
+message AbilityActionSetBulletTrackTarget {
+  uint32 lock_point_index = 1;
+  uint32 chased_entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message AbilityActionSetCrashDamage {
+  .open_shen.proto.Vector hit_pos = 1;
+  float damage = 2;
+}
+
+message AbilityActionSetRandomOverrideMapValue {
+  float random_value = 1;
+}
+
+message AbilityActionSummon {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+}
+
+message AbilityActionTriggerAbility {
+  uint32 other_id = 1;
+}
+
+message AbilityApplyLevelModifier {
+  uint32 apply_entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message AbilityBornType {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector move_dir = 2;
+  .open_shen.proto.Vector rot = 3;
+}
+
+message AbilityChangeNotify {
+  option (open_shen.command) = 1;
+  .open_shen.proto.AbilityControlBlock ability_control_block = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message AbilityFireworkBornType {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+  .open_shen.proto.Vector move_dir = 3;
+  uint32 effect_index = 4;
+}
+
+message AbilityInvocationFailNotify {
+  option (open_shen.command) = 2;
+  .open_shen.proto.AbilityInvokeEntry invoke = 1;
+  string reason = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message AbilityInvocationFixedNotify {
+  option (open_shen.command) = 3;
+  .open_shen.proto.AbilityInvokeEntry invoke1st = 1;
+  .open_shen.proto.AbilityInvokeEntry invoke6th = 2;
+  .open_shen.proto.AbilityInvokeEntry invoke2nd = 3;
+  .open_shen.proto.AbilityInvokeEntry invoke3rd = 4;
+  .open_shen.proto.AbilityInvokeEntry invoke4th = 5;
+  .open_shen.proto.AbilityInvokeEntry invoke5th = 6;
+}
+
+message AbilityInvocationsNotify {
+  option (open_shen.command) = 4;
+  repeated .open_shen.proto.AbilityInvokeEntry invokes = 1;
+}
+
+message AbilityInvokeEntry {
+  .open_shen.proto.AbilityInvokeEntryHead head = 1;
+  bytes ability_data = 2 [(open_shen.payload_by) = "argument_type"];
+  uint32 event_id = 3;
+  bool is_ignore_auth = 4;
+  uint32 forward_peer = 5;
+  uint32 entity_id = 6 [(open_shen.entity_id) = true];
+  .open_shen.proto.ForwardType forward_type = 7;
+  .open_shen.proto.AbilityInvokeArgument argument_type = 8;
+  double total_tick_time = 9;
+}
+
+message AbilityInvokeEntryHead {
+  reserved 5;
+  int32 modifier_config_local_id = 1;
+  uint32 target_id = 2 [(open_shen.entity_id) = true];
+  uint32 instanced_modifier_id = 3;
+  uint32 instanced_ability_id = 4;
+  uint32 server_buff_uid = 6;
+  int32 local_id = 7;
+  .open_shen.proto.ModifierSource is_serverbuff_modifier = 8;
+}
+
+message AbilityMetaAddAbility {
+  .open_shen.proto.AbilityAppliedAbility ability = 1;
+}
+
+message AbilityMetaAddOrGetAbilityAndTrigger {
+  .open_shen.proto.AbilityString ability_name = 1;
+  float trigger_argument = 2;
+  .open_shen.proto.AbilityString ability_override = 3;
+}
+
+message AbilityMetaAddSpecialEnergyValue {
+  float special_energy_delta = 1;
+}
+
+message AbilityMetaDurabilityIsZero {
+  bool is_zero = 1;
+}
+
+message AbilityMetaElementReactionVisual {
+  int32 hit_index = 1;
+  uint32 element_source_type = 2;
+  uint32 element_reactor_type = 3;
+  uint32 element_reaction_type = 4;
+}
+
+message AbilityMetaLoseHp {
+  uint32 lose_hp_config_idx = 1;
+}
+
+message AbilityMetaModifierChange {
+  .open_shen.proto.AbilityString parent_ability_override = 1;
+  repeated .open_shen.proto.ModifierProperty properties = 2;
+  .open_shen.proto.AbilityString parent_ability_name = 3;
+  .open_shen.proto.AbilityAttachedModifier attached_instanced_modifier = 4;
+  .open_shen.proto.ModifierAction action = 5;
+  int32 modifier_local_id = 6;
+  uint32 apply_entity_id = 7 [(open_shen.entity_id) = true];
+  bool is_mute_remote = 8;
+  bool is_attached_parent_ability = 9;
+  bool is_durability_zero = 10;
+  uint32 server_buff_uid = 11;
+}
+
+message AbilityMetaModifierDurabilityChange {
+  float remain_durability = 1;
+  float reduce_durability = 2;
+}
+
+message AbilityMetaReInitOverrideMap {
+  repeated .open_shen.proto.AbilityScalarValueEntry override_map = 1;
+}
+
+message AbilityMetaSetAbilityTrigger {
+  uint32 trigger_ability_entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message AbilityMetaSetKilledState {
+  bool killed = 1;
+}
+
+message AbilityMetaSetModifierApplyEntityId {
+  uint32 apply_entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message AbilityMetaSetPoseParameter {
+  .open_shen.proto.AnimatorParameterValueInfoPair value = 1;
+}
+
+message AbilityMetaSpecialFloatArgument {
+  float argument_value = 1;
+  bool is_on = 2;
+}
+
+message AbilityMetaTriggerElementReaction {
+  uint32 trigger_entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 element_source_type = 2;
+  uint32 element_reaction_type = 3;
+  int32 hit_index = 4;
+  uint32 element_reactor_type = 5;
+}
+
+message AbilityMetaUpdateBaseReactionDamage {
+  .open_shen.proto.AbilityString global_value_key = 1;
+  .open_shen.proto.AbilityString ability_name = 2;
+  uint32 source_caster_id = 3;
+  uint32 reaction_type = 4;
+}
+
+message AbilityMixinAvatarCombat {
+  bool is_enter_combat = 1;
+}
+
+message AbilityMixinAvatarSteerByCamera {
+  .open_shen.proto.Vector target_pos = 1;
+  .open_shen.proto.Vector target_dir = 2;
+}
+
+message AbilityMixinBreakout {
+  enum SyncType {
+    SYNC_TYPE_NONE = 0;
+    SYNC_TYPE_CREATE_CONNECT = 1;
+    SYNC_TYPE_START_GAME = 2;
+    SYNC_TYPE_PING = 3;
+    SYNC_TYPE_FINISH_GAME = 4;
+    SYNC_TYPE_SNAP_SHOT = 5;
+    SYNC_TYPE_ACTION = 6;
+  }
+  .open_shen.proto.AbilityMixinBreakout.SyncType sync_type = 1;
+  int32 retcode = 2;
+  oneof sync {
+    .open_shen.proto.BreakoutSyncCreateConnect sync_create_connect = 3;
+    .open_shen.proto.BreakoutSyncPing sync_ping = 4;
+    .open_shen.proto.BreakoutSyncFinishGame sync_finish_game = 5;
+    .open_shen.proto.BreakoutSyncSnapShot sync_snap_shot = 6;
+    .open_shen.proto.BreakoutSyncAction sync_action = 7;
+  }
+}
+
+message AbilityMixinBreakoutV2 {
+  enum SyncTypeV2 {
+    SYNC_TYPE_NONE = 0;
+    SYNC_TYPE_CREATE_CONNECT = 1;
+    SYNC_TYPE_START_GAME = 2;
+    SYNC_TYPE_PING = 3;
+    SYNC_TYPE_FINISH_GAME = 4;
+    SYNC_TYPE_SNAP_SHOT = 5;
+    SYNC_TYPE_ACTION = 6;
+    SYNC_TYPE_SNAP_SHOT_FOR_DEBUG_LOG = 7;
+  }
+  oneof sync {
+    .open_shen.proto.BreakoutSyncCreateConnect sync_create_connect = 1;
+    .open_shen.proto.BreakoutSyncPing sync_ping = 2;
+    .open_shen.proto.BreakoutSyncFinishGame sync_finish_game = 3;
+    .open_shen.proto.BreakoutSyncSnapShot sync_snap_shot = 4;
+    .open_shen.proto.BreakoutSyncAction sync_action = 5;
+  }
+  .open_shen.proto.AbilityMixinBreakoutV2.SyncTypeV2 sync_type = 6;
+  int32 retcode = 7;
+}
+
+message AbilityMixinBroadcastGV {
+  float gv_value = 1;
+}
+
+message AbilityMixinChangePhlogiston {
+}
+
+message AbilityMixinCostStamina {
+  bool is_swim = 1;
+}
+
+message AbilityMixinDamageLoanSync {
+  uint32 create_count = 1;
+  uint32 target_id = 2;
+  float damage_loan = 3;
+}
+
+message AbilityMixinDoActionByElementReaction {
+  uint32 target_entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message AbilityMixinDoActionBySelfModifierElementDurabilityRatio {
+  float last_durability_ratio = 1;
+}
+
+message AbilityMixinElementShield {
+  uint32 absorb_type = 1;
+  float max_shield = 2;
+  float shield = 3;
+  float sub_shield = 4;
+  bool is_shield_broken = 5;
+  uint32 player_num = 6;
+}
+
+message AbilityMixinEliteShield {
+  float sub_shield = 1;
+}
+
+message AbilityMixinEmpty {
+}
+
+message AbilityMixinEnergyCrystalTarget {
+  bool is_dis_crystal = 1;
+}
+
+message AbilityMixinEraseBrickActivity {
+  repeated uint32 data = 1;
+}
+
+message AbilityMixinFieldEntityCountChange {
+  uint32 field_entity_count = 1;
+}
+
+message AbilityMixinFireworksLauncher {
+  repeated uint32 fireworks_config = 1;
+  uint32 phase = 2;
+  uint32 fired_bullet_count = 3;
+  uint32 invoke_type = 4;
+  uint32 start_count_down_time = 5;
+  uint32 turn_index = 6;
+}
+
+message AbilityMixinGlobalShield {
+  string shield_effect_name = 1;
+  float sub_shield = 2;
+  uint32 avatar_id = 3;
+  bool is_create_effect = 4;
+  float height_offset = 5;
+  float max_shield = 6;
+}
+
+message AbilityMixinHumanDragonCollabPickPhlogistonBall {
+  uint32 ball_entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message AbilityMixinReceiveGV {
+  float gv_value = 1;
+}
+
+message AbilityMixinScenePropSync {
+  repeated int64 delete_id_list = 1;
+  repeated .open_shen.proto.MassivePropSyncInfo massive_prop_list = 2;
+  bool is_clear_all = 3;
+}
+
+message AbilityMixinShieldBar {
+  uint32 element_type = 1;
+  uint32 player_num = 2;
+  float shield = 3;
+  float max_shield = 4;
+}
+
+message AbilityMixinShootFromCamera {
+  .open_shen.proto.Vector init_pos = 1;
+  .open_shen.proto.Vector forward = 2;
+}
+
+message AbilityMixinUGCTimeControl {
+  uint64 start_move_time_ms = 1;
+  uint32 start_move_time = 2;
+}
+
+message AbilityMixinUIInteract {
+}
+
+message AbilityMixinWidgetMpSupport {
+  uint32 target_entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message AbilityMixinWindSeedSpawner {
+  message AddSignal {
+  }
+  message CatchSeed {
+    uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  }
+  message RefreshSeed {
+    repeated .open_shen.proto.Vector pos_list = 1;
+  }
+  oneof kind {
+    .open_shen.proto.AbilityMixinWindSeedSpawner.AddSignal add_signal = 1;
+    .open_shen.proto.AbilityMixinWindSeedSpawner.RefreshSeed refresh_seed = 2;
+    .open_shen.proto.AbilityMixinWindSeedSpawner.CatchSeed catch_seed = 3;
+  }
+}
+
+message AbilityMixinWindZone {
+  repeated uint32 entity_ids = 1 [(open_shen.entity_id) = true];
+  repeated uint32 zone_id_list = 2;
+}
+
+message AttackResultCreateCount {
+  repeated uint32 create_count_no_cost_list = 1;
+  repeated uint32 create_count_list = 2;
+}
+
+message BreakoutSyncAction {
+  .open_shen.proto.BreakoutAction action = 1;
+}
+
+message BreakoutSyncCreateConnect {
+  repeated .open_shen.proto.BreakoutSyncConnectUidInfo uid_info_list = 1;
+}
+
+message BreakoutSyncFinishGame {
+  uint64 server_game_time = 1;
+  bool is_win = 2;
+  bool is_stop_gallery = 3;
+}
+
+message BreakoutSyncPing {
+  uint64 client_game_time = 1;
+  uint64 server_game_time = 2;
+}
+
+message BreakoutSyncSnapShot {
+  .open_shen.proto.BreakoutSnapShot snap_shot = 1;
+}
+
+message ClientAIStateNotify {
+  option (open_shen.command) = 259;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 cur_tactic = 2;
+}
+
+message ClientAbilitiesInitFinishCombineNotify {
+  option (open_shen.command) = 260;
+  repeated .open_shen.proto.EntityAbilityInvokeEntry entity_invoke_list = 1;
+}
+
+message ClientAbilityChangeNotify {
+  option (open_shen.command) = 261;
+  repeated .open_shen.proto.AbilityInvokeEntry invokes = 1;
+  bool is_init_hash = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message ClientAbilityInitBeginNotify {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message ClientAbilityInitFinishNotify {
+  option (open_shen.command) = 262;
+  repeated .open_shen.proto.AbilityInvokeEntry invokes = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message ClientRemoveCombatEndModifierNotify {
+  option (open_shen.command) = 269;
+  repeated uint32 combat_end_type_list = 1;
+}
+
+message EntityAbilityInvokeEntry {
+  repeated .open_shen.proto.AbilityInvokeEntry invokes = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message ModifierProperty {
+  .open_shen.proto.AbilityString key = 1;
+  float value = 2;
+}
+
+message PerformOperationNotify {
+  option (open_shen.command) = 1044;
+  enum OperateType {
+    OPERATE_TYPE_NONE = 0;
+    OPERATE_TYPE_EFFECT = 1;
+  }
+  .open_shen.proto.Vector rot = 1;
+  .open_shen.proto.Vector pos = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 index = 4;
+  .open_shen.proto.PerformOperationNotify.OperateType operate_type = 5;
+}
+
+message ServerCombatEndNotify {
+  option (open_shen.command) = 1342;
+  repeated uint32 combat_end_type_list = 1;
+}
+
+message ServerGlobalValueChangeNotify {
+  option (open_shen.command) = 1345;
+  uint32 key_hash = 1;
+  float value = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message ServerUpdateGlobalValueNotify {
+  option (open_shen.command) = 1348;
+  enum UpdateType {
+    UPDATE_TYPE_INVALID = 0;
+    UPDATE_TYPE_ADD = 1;
+    UPDATE_TYPE_SET = 2;
+  }
+  uint32 key_hash = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  .open_shen.proto.ServerUpdateGlobalValueNotify.UpdateType update_type = 3;
+  float delta = 4;
+  float value = 5;
+}
+
+message WindSeedClientNotify {
+  option (open_shen.command) = 1633;
+  message AddWindBulletNotify {
+    .open_shen.proto.Vector seed_pos = 1;
+    uint32 catch_player_uid = 2;
+    uint32 seed_entity_id = 3 [(open_shen.entity_id) = true];
+  }
+  message AreaNotify {
+    bytes area_code = 1;
+    uint32 area_type = 2;
+    uint32 area_id = 3;
+  }
+  message RefreshNotify {
+    uint32 refresh_num = 1;
+  }
+  oneof kind {
+    .open_shen.proto.WindSeedClientNotify.RefreshNotify refresh_notify = 1;
+    .open_shen.proto.WindSeedClientNotify.AddWindBulletNotify add_wind_bullet_notify = 2;
+    .open_shen.proto.WindSeedClientNotify.AreaNotify area_notify = 3;
+  }
+}

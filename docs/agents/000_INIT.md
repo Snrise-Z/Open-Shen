@@ -117,3 +117,4 @@ A plan's "Open questions" are for the human. Do not answer them by guessing; ask
 | `082_FEATURE_ROLE_COMBAT.md` | `open-shen-feature-role-combat` (not built) | Imaginarium Theater: the 7.2 messages, client tables and run state recovered, the design |
 | `083_FEATURE_LEY_LINE.md` | `open-shen-feature-activity` (not built) | Stygian Onslaught: the 7.2 messages, client tables and settle recovered, the design |
 | `084_FEATURE_REUNION.md` | `open-shen-feature-reunion` | Stellar Reunion: official 3.4's server side over the 3.4 tables 7.2 ships, the 7.2 shapes recovered, the V2 gaps |
+| `100_PROTO_RESTORE.md` | `open-shen-proto`, `tools/proto-restore/` | The protocol crate rebuilt from a release binary's descriptors: layouts, gaps and how each is filled |

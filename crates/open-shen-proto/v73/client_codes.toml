@@ -1,0 +1,941 @@
+[[code]]
+family = "activity_cond_type"
+name = "NEW_ACTIVITY_COND_REGISTER_DAYS_LESS_EQUAL"
+code = 137
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GCG_FESTIVAL"
+code = 3404
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SANDY_LAND_BANNER"
+code = 3405
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FLEURFAIR_V2"
+code = 3500
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FUNGUS_FIGHTER_V2"
+code = 3501
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SANDWORM_CANNON"
+code = 3600
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_AKA_FES"
+code = 3601
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SORUSH_TRIAL"
+code = 3602
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_UGC_V2"
+code = 3701
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_EFFIGY_CHALLENGE_V4"
+code = 3702
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_JOURNEY"
+code = 3703
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GCG_PVE"
+code = 3705
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_PENUMBRA_ADVENTURE"
+code = 3800
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MULTI_CHARACTER_FIGHT"
+code = 3801
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ANIMAL_VIEW"
+code = 3802
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GCG_PVE_INFINITE"
+code = 3803
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_PHOTO_UNDERSEA"
+code = 4000
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TOY_BATTLE"
+code = 4001
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FONTAINE_GATHER"
+code = 4002
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GCG_PVE_PUZZLE"
+code = 4003
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_COLLECT_UNDERWATER"
+code = 4100
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_QUICK_TIME_COMBAT"
+code = 4101
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_POETRY_FESTIVAL"
+code = 4102
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FISHBLASTER"
+code = 4103
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_RAINBOW_PRINCE"
+code = 4200
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BLESSING_V2"
+code = 4201
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FUNGUS_FIGHTER_V3"
+code = 4202
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FILMFEST"
+code = 4300
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GOAL_CHALLENGE"
+code = 4301
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TREASURE_HUNT_V4"
+code = 4302
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FURNITURE_BROADCAST"
+code = 4303
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_STAMINA_FIGHT"
+code = 4401
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LANTERN_RITE_V4"
+code = 4402
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LOST_SAMACHURL"
+code = 4403
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_COOK_GAME"
+code = 4404
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_CATCAFE"
+code = 4501
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ALCHEMY_SIM"
+code = 4502
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_AUTO_TIME_STOP"
+code = 4503
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SLIME_CANNON"
+code = 4504
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_EFFIGY_CHALLENGE_V5"
+code = 4601
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GREAT_FESTIVAL_V2"
+code = 4602
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_HIDE_AND_SEEK_V4"
+code = 4603
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_WATERGUN"
+code = 4701
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ACROBATICS_BATTLE"
+code = 4702
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MONSTER_VS_MONSTER"
+code = 4703
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ROLE_COMBAT_RESET"
+code = 4704
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BULLET_HELL"
+code = 4705
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BIRD_BALL"
+code = 4801
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FAIRY_TALES"
+code = 4802
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_RECHARGE_DISK"
+code = 4803
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_CHAR_MASTER_BROADCAST"
+code = 4804
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BOMBER_DODOCO"
+code = 5001
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GAIN_BUFF"
+code = 5002
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MAIN_LINE_BANNER"
+code = 5003
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_QUICK_LAUNCH_BANNER"
+code = 5004
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NATLAN_TOUR"
+code = 5005
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BONUS_AVATAR_BANNER"
+code = 5006
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TRIBAL_PERSONAL_LINE_BANNER"
+code = 5007
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_PERMANENT_BANNER"
+code = 5008
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_COOPERATE_CHALLENGE"
+code = 5101
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ARENA_CHALLENGE_V5"
+code = 5102
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NAHIDA_BIRTH"
+code = 5103
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BOLTBUG_ABYSS"
+code = 5104
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LIMITED_TIME_REWARD_AREA_BANNER"
+code = 5105
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GCG_AUTO_BATTLE_CARD"
+code = 5201
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MONSTER_CHESS"
+code = 5202
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_CEREMONY"
+code = 5203
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LANTERN_RITE_V5"
+code = 5204
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ELECTROHERCULES_BATTLE_V3"
+code = 5301
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NATLAN_RACE"
+code = 5302
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MUSIC_GAME_BOOK_BANNER"
+code = 5303
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MIKAWA_FLOWER"
+code = 5401
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_AD_SHOOTING"
+code = 5402
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FISHING_JOY"
+code = 5403
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TOWER_CHALLENGE"
+code = 5404
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ANECDOTE"
+code = 5405
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NATLAN_DRILL"
+code = 5501
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_PARTY"
+code = 5502
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NATLAN_ARENA"
+code = 5503
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_DIVERSITY_BATTLE"
+code = 5601
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_THEME_PARK_SIM"
+code = 5602
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SAURUS_1V3"
+code = 5603
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MVM2"
+code = 5604
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LEY_LINE_CHALLENGE"
+code = 5701
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_AUTO_CHESS"
+code = 5702
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_HOLIDAY_RESORT"
+code = 5801
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_AGENTRECON"
+code = 5802
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MUSIC_GAME_BOOK_LIMITED_TIME_BANNER"
+code = 5803
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BOMBER_V3"
+code = 6001
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NODKRAI_TOUR"
+code = 6002
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_WEEK_ACTIVE"
+code = 6003
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NEWBIE_PERMANENT_BANNER"
+code = 6101
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SUMERU_ADVENTURE_TRAINING"
+code = 6102
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_HUMAN_DRAGON_PUZZLE"
+code = 6103
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MUSIC_PARTY"
+code = 6104
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BEYOND_COSTUME_BANNER"
+code = 6105
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BEYOND_INITIAL_ACTIVE"
+code = 6106
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BIRD_PIN_BALL"
+code = 6201
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SNOW_RACE"
+code = 6202
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NATLAN_DRAGON_PARTY"
+code = 6203
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MONSTER_CHESS_V2"
+code = 6301
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TIME_STOP_PHOTO"
+code = 6302
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LANTERN_RITE_V6"
+code = 6303
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SKIN_BANNER"
+code = 6304
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TOWER_DEFENSE"
+code = 6401
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MONSTER_SNAP"
+code = 6402
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BUBBLE_DRAMA"
+code = 6403
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BEYOND_WELFARE"
+code = 6404
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MAP_MARK"
+code = 6501
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SHORT_VIDEO"
+code = 6502
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TRADE_SHOW"
+code = 6503
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LOLI_FRIEND"
+code = 6601
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BLADE_HEART"
+code = 6602
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_COLOR_BALL"
+code = 6603
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_NICOLE_BANNER"
+code = 6604
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ONE_SHOT"
+code = 6701
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ACTIVITY_AQUARIUM"
+code = 6702
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_RANKED_MATCH"
+code = 7001
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_ADVENTURER_STATUE"
+code = 7002
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_TPS_DEFENSE"
+code = 7003
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SNOW_BALL_FIGHT"
+code = 7101
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GAMBLING_CHESS_FIGHT"
+code = 7102
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_GAMBLING_CHESS"
+code = 7103
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_LUNA_RITE_V2"
+code = 7104
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_VESNA_QUEST"
+code = 7105
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_VODYANITSA_QUEST"
+code = 7106
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_BEYOND_ANNIVERSARY_BANNER"
+code = 7107
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_INVITE_BANNER"
+code = 7108
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_SAVE_TEYVAT"
+code = 7201
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_DIG_V2"
+code = 7202
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_FIND_FAULT"
+code = 7301
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_VENNESSA_EVENT"
+code = 7302
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_MONSTER_CHESS_PVE"
+code = 7303
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "activity_type"
+name = "NEW_ACTIVITY_DANICA_QUEST"
+code = 7304
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "gacha_type"
+name = "GACHA_TYPE_ACTIVITY_CITY"
+code = 500
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "multistage_play_type"
+name = "MULTISTAGE_PLAY_TYPE_HIDE_AND_SEEK_V4"
+code = 16
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "multistage_stage_type"
+name = "MULTISTAGE_STAGE_HIDE_AND_SEEK_V4_PREPARE"
+code = 36
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "multistage_stage_type"
+name = "MULTISTAGE_STAGE_HIDE_AND_SEEK_V4_PICK"
+code = 37
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "multistage_stage_type"
+name = "MULTISTAGE_STAGE_HIDE_AND_SEEK_V4_SEEK"
+code = 38
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "multistage_stage_type"
+name = "MULTISTAGE_STAGE_HIDE_AND_SEEK_V4_SETTLE"
+code = 39
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_NATLAN_RELATION_COMPLETE"
+code = 18
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_MUSIC_GAME_BOOK_OPEN"
+code = 19
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_MUSIC_GAME_BOOK_BEAT_OPEN"
+code = 20
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_MUSIC_GAME_BOOK_ALBUM_OPEN"
+code = 21
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_MUSIC_GAME_BOOK_FIRST_PLAY"
+code = 22
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_RELIC_DUST_PAGE"
+code = 23
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_OPEN_INSTRUMENT_WIDGET_PAGE"
+code = 24
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_MUSIC_GAME_BOOK_OFFICIAL_DETAIL_OPEN"
+code = 27
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_MUSIC_GAME_BOOK_MOD_PAGE_OPEN"
+code = 28
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_DUNGEON_REWIND_HINT"
+code = 29
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_ADVENTURE_GLOSSARY_UNLOCK"
+code = 30
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_ROLE_COMBAT_OPEN_SHOP"
+code = 4711
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_ROLE_COMBAT_OPEN_BUILD_EVENT_DETAIL"
+code = 4714
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_CHAR_MASTER_OPEN_DETAIL_PAGE"
+code = 4807
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_OPEN_TEAM_SIDE_SELECT_DIALOG"
+code = 5031
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_CLIENT_SUBSCRIBE_BEYOND_LEVEL"
+code = 6111
+read = "restored from the v0.1.6 release binary"
+
+[[code]]
+family = "watcher_trigger_type"
+name = "TRIGGER_CLIENT_OPEN_EDIT_BEYOND_PERSONAL"
+code = 6113
+read = "restored from the v0.1.6 release binary"

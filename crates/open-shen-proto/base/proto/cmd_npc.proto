@@ -1,0 +1,54 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message FinishedTalkIdListNotify {
+  option (open_shen.command) = 497;
+  repeated uint32 finished_talk_id_list = 1;
+}
+
+message GetSceneNpcPositionReq {
+  option (open_shen.command) = 760;
+  repeated uint32 npc_id_list = 1;
+  uint32 scene_id = 2;
+}
+
+message GetSceneNpcPositionRsp {
+  option (open_shen.command) = 761;
+  repeated .open_shen.proto.NpcPositionInfo npc_info_list = 1;
+  uint32 scene_id = 2;
+  int32 retcode = 3;
+}
+
+message MeetNpcReq {
+  option (open_shen.command) = 977;
+  uint32 npc_id = 1;
+}
+
+message MeetNpcRsp {
+  option (open_shen.command) = 978;
+  uint32 npc_first_met_id = 1;
+  int32 retcode = 2;
+}
+
+message MetNpcIdListNotify {
+  option (open_shen.command) = 979;
+  repeated uint32 npc_first_met_id_list = 1;
+}
+
+message NpcTalkReq {
+  option (open_shen.command) = 1021;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 talk_id = 2;
+  uint32 npc_entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message NpcTalkRsp {
+  option (open_shen.command) = 1022;
+  int32 retcode = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 cur_talk_id = 3;
+  uint32 npc_entity_id = 4 [(open_shen.entity_id) = true];
+}

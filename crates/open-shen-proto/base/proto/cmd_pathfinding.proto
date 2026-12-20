@@ -1,0 +1,168 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message GMObstacleInfo {
+  .open_shen.proto.MathQuaternion rotation = 1;
+  .open_shen.proto.Vector center = 2;
+  .open_shen.proto.Vector3Int extents = 3;
+  int32 obstacle_id = 4;
+  .open_shen.proto.ObstacleInfo.ShapeType shape = 5;
+  int64 timestamp = 6;
+}
+
+message GMPathPolygon {
+  repeated .open_shen.proto.Vector points = 1;
+}
+
+message GMQueryPathReq {
+  .open_shen.proto.QueryFilter filter = 1;
+  .open_shen.proto.Vector source_pos = 2;
+  .open_shen.proto.Vector3Int source_extend = 3;
+  .open_shen.proto.Vector destination_pos = 4;
+  .open_shen.proto.Vector3Int destination_extend = 5;
+  int32 uid = 6;
+  int32 query_id = 7;
+  uint32 scene_id = 8;
+}
+
+message GMQueryPathRsp {
+  enum PathStatusType {
+    PATH_STATUS_TYPE_FAIL = 0;
+    PATH_STATUS_TYPE_SUCC = 1;
+    PATH_STATUS_TYPE_PARTIAL = 2;
+  }
+  repeated .open_shen.proto.Vector ICEFFKBDGJI = 1;
+  repeated .open_shen.proto.GMPathPolygon result_polys = 2;
+  repeated .open_shen.proto.GMPathPolygon path_polys = 3;
+  repeated .open_shen.proto.Vector corners = 4;
+  int32 query_id = 5;
+  int32 retcode = 6;
+  .open_shen.proto.GMQueryPathRsp.PathStatusType query_status = 7;
+}
+
+message GMShowNavMeshReq {
+  .open_shen.proto.Vector center = 1;
+  .open_shen.proto.Vector extent = 2;
+  int32 uid = 3;
+}
+
+message GMShowNavMeshRsp {
+  option (open_shen.command) = 618;
+  repeated .open_shen.proto.PBNavMeshTile tiles = 1;
+  int32 retcode = 2;
+}
+
+message GMShowObstacleReq {
+  int32 uid = 1;
+}
+
+message GMShowObstacleRsp {
+  option (open_shen.command) = 619;
+  repeated .open_shen.proto.GMObstacleInfo obstacles = 1;
+  int32 retcode = 2;
+}
+
+message NavMeshStatsNotify {
+  repeated .open_shen.proto.PbNavMeshStatsInfo infos = 1;
+}
+
+message ObstacleInfo {
+  enum ShapeType {
+    SHAPE_TYPE_OBSTACLE_SHAPE_CAPSULE = 0;
+    SHAPE_TYPE_OBSTACLE_SHAPE_BOX = 1;
+  }
+  .open_shen.proto.Vector center = 1;
+  .open_shen.proto.MathQuaternion rotation = 2;
+  .open_shen.proto.Vector3Int extents = 3;
+  int32 obstacle_id = 4;
+  .open_shen.proto.ObstacleInfo.ShapeType shape = 5;
+}
+
+message ObstacleModifyNotify {
+  option (open_shen.command) = 1024;
+  repeated .open_shen.proto.ObstacleInfo add_obstacles = 1;
+  repeated int32 remove_obstacle_ids = 2;
+  uint32 scene_id = 3;
+}
+
+message PBNavMeshPoly {
+  enum EdgeType {
+    EDGE_TYPE_INNER = 0;
+    EDGE_TYPE_TILE_BOUND = 1;
+    EDGE_TYPE_TILE_BOUND_UNCONNECTED = 2;
+    EDGE_TYPE_TILE_BOUND_OVERRIDE = 3;
+  }
+  repeated .open_shen.proto.PBNavMeshPoly.EdgeType edge_types = 1;
+  repeated int32 vects = 2;
+  int32 area = 3;
+}
+
+message PBNavMeshTile {
+  repeated .open_shen.proto.Vector vecs = 1;
+  repeated .open_shen.proto.PBNavMeshPoly polys = 2;
+}
+
+message PathfindingEnterSceneReq {
+  option (open_shen.command) = 1042;
+  repeated .open_shen.proto.ObstacleInfo obstacles = 1;
+  uint32 scene_id = 2;
+  uint32 polygon_id = 3;
+  uint32 version = 4;
+  bool is_editor = 5;
+  uint32 scene_tag_hash = 6;
+  repeated uint32 activity_id = 7;
+}
+
+message PathfindingEnterSceneRsp {
+  option (open_shen.command) = 1043;
+  int32 retcode = 1;
+}
+
+message PathfindingPingNotify {
+}
+
+message PbNavMeshStatsInfo {
+  int32 authority_ai_in_combat = 1;
+  int32 total_no_authority_ai = 2;
+  int32 total_authority_ai = 3;
+  int32 no_authority_ai_in_combat = 4;
+}
+
+message QueryFilter {
+  int32 area_mask = 1;
+  int32 type_id = 2;
+}
+
+message QueryPathReq {
+  option (open_shen.command) = 1178;
+  enum OptionType {
+    OPTION_TYPE_NONE = 0;
+    OPTION_TYPE_NORMAL = 1;
+    OPTION_TYPE_FIRST_CAN_GO = 2;
+    OPTION_TYPE_FIRST_CAN_GO_SUCCESS_ONLY = 3;
+  }
+  .open_shen.proto.Vector source_pos = 1;
+  repeated .open_shen.proto.Vector destination_pos = 2;
+  .open_shen.proto.QueryFilter filter = 3;
+  .open_shen.proto.Vector3Int destination_extend = 4;
+  .open_shen.proto.Vector3Int source_extend = 5;
+  .open_shen.proto.QueryPathReq.OptionType query_type = 6;
+  int32 query_id = 7;
+  uint32 scene_id = 8;
+}
+
+message QueryPathRsp {
+  option (open_shen.command) = 1179;
+  enum PathStatusType {
+    PATH_STATUS_TYPE_FAIL = 0;
+    PATH_STATUS_TYPE_SUCC = 1;
+    PATH_STATUS_TYPE_PARTIAL = 2;
+  }
+  repeated .open_shen.proto.Vector corners = 1;
+  int32 retcode = 2;
+  .open_shen.proto.QueryPathRsp.PathStatusType query_status = 3;
+  int32 query_id = 4;
+}

@@ -1,0 +1,3006 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_chat.proto";
+import "cmd_home.proto";
+import "cmd_hunting.proto";
+import "cmd_item.proto";
+import "cmd_player.proto";
+import "cmd_scene.proto";
+import "cmd_social.proto";
+import "define.proto";
+import "define_base.proto";
+import "open_shen/options.proto";
+
+message ActivityClientPlayCurLevelInfoUpdateNotify {
+  option (open_shen.command) = 2111;
+  .open_shen.proto.ClientPlayCurLevelInfo info = 1;
+  uint32 activity_id = 2;
+}
+
+message AddAvatarTalentNotify {
+  option (open_shen.command) = 2119;
+  repeated .open_shen.proto.AddAvatarTalentTransferItem transfer_item_list = 1;
+  uint32 item_id = 2;
+  uint32 reason = 3;
+  uint32 avatar_id = 4;
+}
+
+message AddAvatarTalentTransferItem {
+  uint32 item_id = 1;
+  uint32 count = 2;
+  bool is_new = 3;
+}
+
+message AddMutelistReq {
+  option (open_shen.command) = 2120;
+  uint32 target_uid = 1;
+}
+
+message AddMutelistRsp {
+  option (open_shen.command) = 2121;
+  .open_shen.proto.FriendBrief target_friend_brief = 1;
+  int32 retcode = 2;
+}
+
+message AdventurerStatueEditStatueCombinationReq {
+  option (open_shen.command) = 2124;
+  .open_shen.proto.CustomGadgetTreeInfo custom_gadget_tree_info = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message AdventurerStatueEditStatueCombinationRsp {
+  option (open_shen.command) = 2125;
+  int32 retcode = 1;
+}
+
+message AlbumDetailInfo {
+}
+
+message AnecdoteAreaInfo {
+  repeated uint32 unlock_area_list = 1;
+}
+
+message AnecdoteAreaInfoUpdateNotify {
+  option (open_shen.command) = 2126;
+  .open_shen.proto.AnecdoteAreaInfo anecdote_area_info = 1;
+}
+
+message AnecdoteCanWishReq {
+  option (open_shen.command) = 2127;
+  uint32 npc_id = 1;
+}
+
+message AnecdoteCanWishRsp {
+  option (open_shen.command) = 2128;
+  .open_shen.proto.AnecdoteConflictInfo anecdote_conflict_info = 1;
+  int32 retcode = 2;
+  uint32 npc_id = 3;
+  bool is_wish_available = 4;
+}
+
+message AnecdoteConflictInfo {
+  repeated .open_shen.proto.AnecdoteConflictQuest anecdote_conflict_quest_list = 1;
+  repeated .open_shen.proto.AnecdoteConflictOther anecdote_conflict_other_list = 2;
+}
+
+message AnecdoteConflictInfoReq {
+  option (open_shen.command) = 2129;
+  uint32 npc_id = 1;
+}
+
+message AnecdoteConflictInfoRsp {
+  option (open_shen.command) = 2130;
+  int32 retcode = 1;
+  uint32 npc_id = 2;
+  .open_shen.proto.AnecdoteConflictInfo anecdote_conflict_info = 3;
+}
+
+message AnecdoteConflictOther {
+  repeated uint32 conflict_place_id_list = 1;
+  uint32 anecdote_id = 2;
+  repeated uint32 conflict_npc_id_list = 3;
+}
+
+message AnecdoteConflictQuest {
+  uint32 quest_id = 1;
+  repeated uint32 conflict_npc_id_list = 2;
+  repeated uint32 conflict_place_id_list = 3;
+}
+
+message AnecdoteDelNotify {
+  option (open_shen.command) = 2096;
+  repeated uint32 anecdote_id_list = 1;
+  .open_shen.proto.AnecdoteDeleteReason reason = 2;
+}
+
+message AnecdoteFinishInfo {
+  uint32 anecdote_id = 1;
+  bool is_new_anecdote = 2;
+}
+
+message AnecdoteFinishNotify {
+  option (open_shen.command) = 2095;
+  repeated .open_shen.proto.AnecdoteFinishInfo anecdote_finish_info_list = 1;
+}
+
+message AnecdoteFinishReq {
+  option (open_shen.command) = 2105;
+  uint32 anecdote_id = 1;
+}
+
+message AnecdoteFinishRsp {
+  option (open_shen.command) = 2106;
+  int32 retcode = 1;
+  uint32 anecdote_id = 2;
+}
+
+message AnecdoteGetDataReq {
+  option (open_shen.command) = 2092;
+}
+
+message AnecdoteGetDataRsp {
+  option (open_shen.command) = 2093;
+  int32 retcode = 1;
+  repeated .open_shen.proto.AnecdoteInfo anecdote_info_list = 2;
+  .open_shen.proto.AnecdoteAreaInfo anecdote_area_info = 3;
+  .open_shen.proto.AnecdoteWishInfo anecdote_wish_info = 4;
+  .open_shen.proto.AnecdoteRewardInfo anecdote_reward_info = 5;
+}
+
+message AnecdoteInfo {
+  uint32 id = 1;
+  uint32 state = 2;
+  uint32 finish_count = 3;
+}
+
+message AnecdoteInfoUpdateNotify {
+  option (open_shen.command) = 2094;
+  repeated .open_shen.proto.AnecdoteInfo anecdote_info_list = 1;
+}
+
+message AnecdoteMakeWishReq {
+  option (open_shen.command) = 2131;
+  uint32 npc_id = 1;
+}
+
+message AnecdoteMakeWishRsp {
+  option (open_shen.command) = 2132;
+  int32 retcode = 1;
+  uint32 npc_id = 2;
+}
+
+message AnecdoteRewardInfo {
+  repeated uint32 completed_anecdote_id_list = 1;
+}
+
+message AnecdoteRewardInfoUpdateNotify {
+  option (open_shen.command) = 2133;
+  .open_shen.proto.AnecdoteRewardInfo anecdote_reward_info = 1;
+}
+
+message AnecdoteTakeRewardReq {
+  option (open_shen.command) = 2134;
+  uint32 reward_index = 1;
+}
+
+message AnecdoteTakeRewardRsp {
+  option (open_shen.command) = 2135;
+  int32 retcode = 1;
+}
+
+message AnecdoteWishInfo {
+  uint32 cur_wished_npc_id = 1;
+  uint32 last_wish_time = 2;
+}
+
+message AnecdoteWishInfoUpdateNotify {
+  option (open_shen.command) = 2136;
+  .open_shen.proto.AnecdoteWishInfo anecdote_wish_info = 1;
+}
+
+message AquariumDivingBagDetail {
+  repeated .open_shen.proto.AquariumDivingItem item_list = 1;
+}
+
+message AquariumDivingBagUpdateReq {
+  option (open_shen.command) = 2137;
+  .open_shen.proto.AquariumDivingBagDetail bag_detail = 1;
+  uint32 bait_count = 2;
+  repeated .open_shen.proto.AquariumDivingItem pickup_item_list = 3;
+  bool is_bag_full = 4;
+  repeated .open_shen.proto.AquariumDivingItem drop_item_list = 5;
+}
+
+message AquariumDivingItem {
+  uint32 item_id = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 rot = 3;
+  .open_shen.proto.Uint32Pair pos = 4;
+}
+
+message ArtifactOp {
+  uint32 artifact_id = 1;
+}
+
+message ArtifactOpInfo {
+  uint32 artifact_id = 1;
+}
+
+message AutoChessSettleNotify {
+  option (open_shen.command) = 2138;
+  bool is_succ = 1;
+  uint32 score_limit = 2;
+  repeated .open_shen.proto.ExhibitionDisplayInfo score_list = 3;
+  uint32 score = 4;
+  bool is_new_record = 5;
+  uint32 cur_score = 6;
+  bool is_unlock_next_level = 7;
+  repeated uint32 unknown_1 = 5000;
+  bool unknown_2 = 5001;
+}
+
+message AvatarEscoffierSkillCookDataNotify {
+  option (open_shen.command) = 1778;
+  uint32 last_refresh_time = 1;
+  uint32 finished_weekly_cook_num = 2;
+}
+
+message AvatarEscoffierSkillCookReq {
+  option (open_shen.command) = 1781;
+}
+
+message AvatarEscoffierSkillCookRsp {
+  option (open_shen.command) = 1777;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  uint32 last_refresh_time = 2;
+  uint32 finished_weekly_cook_num = 3;
+  int32 retcode = 4;
+}
+
+message AvatarExtraLevelUpgradeReq {
+  option (open_shen.command) = 1738;
+  uint64 avatar_guid = 1;
+  uint32 from_level = 2;
+}
+
+message AvatarExtraLevelUpgradeRsp {
+  option (open_shen.command) = 1739;
+  int32 retcode = 1;
+  uint64 avatar_guid = 2;
+  uint32 old_level = 3;
+  uint32 cur_level = 4;
+}
+
+message AvatarLinneaSkillCaptureNotify {
+  option (open_shen.command) = 2011;
+  int32 retcode = 1;
+}
+
+message AvatarPriorityListNotify {
+  option (open_shen.command) = 1826;
+  repeated uint32 avatar_id_list = 1;
+  repeated uint32 other_avatar_id_list = 2;
+}
+
+message AvatarWeaponSkinDataNotify {
+  option (open_shen.command) = 1727;
+  repeated .open_shen.proto.WeaponSkinInfo weapon_skin_info_list = 1;
+  repeated uint32 record_weapon_skin_id_list = 2;
+}
+
+message BatchGetGameplayRecommendationReq {
+  option (open_shen.command) = 1791;
+  repeated .open_shen.proto.GetGameplayRecommendationReq req_list = 1;
+  bool option_flag = 2;
+  uint32 source_page = 3;
+  uint32 avatar_id = 4;
+  uint32 reason = 5;
+}
+
+message BatchGetGameplayRecommendationRsp {
+  option (open_shen.command) = 1792;
+  repeated .open_shen.proto.GetGameplayRecommendationRsp rsp_list = 1;
+  bool option_flag = 2;
+  uint32 reason = 3;
+  int32 retcode = 4;
+  uint32 source_page = 5;
+  uint32 avatar_id = 6;
+}
+
+message BeyondActivityCoinInfoNotify {
+  option (open_shen.command) = 2139;
+  uint32 activity_id = 1;
+  map<uint32, uint32> activity_coin_map = 2;
+  uint32 schedule_id = 3;
+}
+
+message BeyondActivityInfo {
+  uint32 activity_id = 1;
+  uint32 activity_type = 2;
+  bool is_finished = 3;
+  bool is_common_content_closed = 4;
+  uint32 schedule_id = 5;
+  bool is_starting = 6;
+  map<uint32, uint32> activity_coin_map = 7;
+  oneof kind {
+    .open_shen.proto.FashionWelfareDetailInfo fashion_welfare_detail_info = 8;
+    .open_shen.proto.LevelScoreDetailInfo level_score_detail_info = 9;
+    .open_shen.proto.AlbumDetailInfo album_detail_info = 10;
+    .open_shen.proto.WelfareDetailInfo welfare_detail_info = 11;
+  }
+  repeated .open_shen.proto.BeyondActivityWatcherInfo watcher_info_list = 12;
+  uint32 first_day_start_time = 13;
+  uint32 end_time = 14;
+  repeated uint32 taken_reward_list = 15;
+  uint32 begin_time = 16;
+  repeated uint64 unknown_1 = 5000;
+}
+
+message BeyondActivityInfoNotify {
+  option (open_shen.command) = 2140;
+  .open_shen.proto.BeyondActivityInfo activity_info = 1;
+}
+
+message BeyondActivityScheduleInfo {
+  bool is_open = 1;
+  uint32 begin_time = 2;
+  uint32 schedule_id = 3;
+  uint32 activity_id = 4;
+  uint32 end_time = 5;
+}
+
+message BeyondActivityScheduleInfoNotify {
+  option (open_shen.command) = 2141;
+  repeated .open_shen.proto.BeyondActivityScheduleInfo activity_schedule_list = 1;
+}
+
+message BeyondActivityTakeWatcherRewardBatchReq {
+  option (open_shen.command) = 2142;
+  uint32 activity_id = 1;
+  repeated uint32 watcher_id_list = 2;
+}
+
+message BeyondActivityTakeWatcherRewardBatchRsp {
+  option (open_shen.command) = 2143;
+  uint32 activity_id = 1;
+  int32 retcode = 2;
+  repeated uint32 watcher_id_list = 3;
+  repeated .open_shen.proto.ItemParam item_list = 4;
+}
+
+message BeyondActivityTakeWatcherRewardReq {
+  option (open_shen.command) = 2144;
+  uint32 activity_id = 1;
+  uint32 watcher_id = 2;
+}
+
+message BeyondActivityTakeWatcherRewardRsp {
+  option (open_shen.command) = 2145;
+  int32 retcode = 1;
+  uint32 watcher_id = 2;
+  uint32 activity_id = 3;
+}
+
+message BeyondActivityUpdateWatcherNotify {
+  option (open_shen.command) = 2146;
+  .open_shen.proto.BeyondActivityWatcherInfo watcher_info = 1;
+  uint32 activity_id = 2;
+}
+
+message BeyondActivityWatcherExtraInfo {
+  repeated .open_shen.proto.BeyondActivityWatcherVar var_list = 1;
+  uint32 unknown_1 = 5000;
+}
+
+message BeyondActivityWatcherInfo {
+  uint32 cur_progress = 1;
+  uint32 watcher_id = 2;
+  bool is_taken_reward = 3;
+  uint32 total_progress = 4;
+  .open_shen.proto.BeyondActivityWatcherExtraInfo extra_info = 5;
+  uint32 unknown_1 = 5000;
+}
+
+message BeyondActivityWatcherVar {
+  uint32 key = 1;
+  int32 value = 2;
+}
+
+message BeyondAddCosmeticNotify {
+  option (open_shen.command) = 2147;
+  repeated uint32 beyond_transfer_effect_id_list = 1;
+  repeated uint32 pose_id_list = 2;
+  repeated uint32 emoji_id_list = 3;
+  map<uint32, uint32> unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message BeyondBattlePassAllDataNotify {
+  option (open_shen.command) = 2148;
+  .open_shen.proto.BeyondBattlePassProduct product_info = 1;
+  .open_shen.proto.BeyondBattlePassSchedule cur_schedule = 2;
+  bool have_cur_beyond_schedule = 3;
+  repeated .open_shen.proto.BeyondBattlePassMission mission_list = 4;
+  uint32 unknown_1 = 5000;
+}
+
+message BeyondBattlePassCurScheduleUpdateNotify {
+  option (open_shen.command) = 2149;
+  bool have_cur_beyond_schedule = 1;
+  .open_shen.proto.BeyondBattlePassSchedule cur_schedule = 2;
+  uint32 unknown_1 = 5000;
+}
+
+message BeyondBattlePassMission {
+  enum BeyondMissionStatus {
+    BEYOND_MISSION_STATUS_MISSION_INVALID = 0;
+    BEYOND_MISSION_STATUS_MISSION_UNFINISHED = 1;
+    BEYOND_MISSION_STATUS_MISSION_FINISHED = 2;
+    BEYOND_MISSION_STATUS_MISSION_POINT_TAKEN = 3;
+  }
+  uint32 cur_progress = 1;
+  uint32 mission_id = 2;
+  uint32 total_progress = 3;
+  .open_shen.proto.BeyondBattlePassMission.BeyondMissionStatus mission_status = 4;
+  uint32 reward_battle_pass_point = 5;
+  uint32 mission_type = 6;
+}
+
+message BeyondBattlePassMissionDelNotify {
+  option (open_shen.command) = 2150;
+  repeated uint32 del_mission_id_list = 1;
+}
+
+message BeyondBattlePassMissionUpdateNotify {
+  option (open_shen.command) = 2151;
+  repeated .open_shen.proto.BeyondBattlePassMission mission_list = 1;
+}
+
+message BeyondBattlePassProduct {
+  string normal_product_id = 1;
+  string upgrade_product_id = 2;
+  string unknown_1 = 5000;
+}
+
+message BeyondBattlePassRewardTag {
+  oneof kind {
+    .open_shen.proto.PaidTag paid_tag = 1;
+    .open_shen.proto.LevelTag level_tag = 2;
+  }
+}
+
+message BeyondBattlePassRewardTakeOption {
+  .open_shen.proto.BeyondBattlePassRewardTag tag = 1;
+  uint32 option_idx = 2;
+}
+
+message BeyondBattlePassSchedule {
+  uint32 point = 1;
+  bool is_extra_paid_reward_taken = 2;
+  .open_shen.proto.BeyondBattlePassUnlockStatus unlock_status = 3;
+  uint32 level = 4;
+  uint32 end_time = 5;
+  uint32 begin_time = 6;
+  repeated .open_shen.proto.BeyondBattlePassRewardTag reward_taken_list = 7;
+  uint32 schedule_id = 8;
+  .open_shen.proto.BeyondBattlePassProduct product_info = 9;
+  uint32 unknown_1 = 5000;
+  bool unknown_2 = 5001;
+}
+
+message BeyondBuyPaidDlcReq {
+  option (open_shen.command) = 2152;
+  uint64 dungeon_guid = 1;
+}
+
+message BeyondBuyPaidDlcRsp {
+  option (open_shen.command) = 2153;
+  uint64 dungeon_guid = 1;
+  int32 retcode = 2;
+  bool unknown_1 = 5000;
+}
+
+message BeyondChatChannelDataNotify {
+  option (open_shen.command) = 2154;
+  message BeyondChatChannelInfo {
+    bool is_shield = 1;
+    .open_shen.proto.BeyondChatIndex index = 2;
+    repeated uint32 uid_list = 3;
+  }
+  repeated .open_shen.proto.BeyondChatChannelDataNotify.BeyondChatChannelInfo beyond_channel_info_list = 1;
+}
+
+message BeyondChatChannelUpdateNotify {
+  option (open_shen.command) = 2155;
+  repeated uint32 uid_list = 1;
+  bool is_shield = 2;
+  .open_shen.proto.BeyondChatIndex index = 3;
+  string unknown_1 = 5000;
+}
+
+message BeyondChatIndex {
+  .open_shen.proto.ChatChannel type = 1;
+  uint64 type_guid = 2;
+}
+
+message BeyondChatNotify {
+  option (open_shen.command) = 2156;
+  .open_shen.proto.ChatInfo chat_info = 1;
+  .open_shen.proto.BeyondChatIndex index = 2;
+}
+
+message BeyondChatReq {
+  option (open_shen.command) = 2157;
+  .open_shen.proto.ChatInfo chat_info = 1;
+  .open_shen.proto.BeyondChatIndex index = 2;
+}
+
+message BeyondChatRsp {
+  option (open_shen.command) = 2158;
+  uint32 chat_forbidden_endtime = 1;
+  int32 retcode = 2;
+}
+
+message BeyondCosmeticDataNotify {
+  option (open_shen.command) = 2159;
+  repeated uint32 emoji_id_list = 1;
+  repeated uint32 pose_id_list = 2;
+  repeated uint32 beyond_transfer_effect_id_list = 3;
+  map<uint32, uint32> unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+  bool unknown_3 = 5002;
+}
+
+message BeyondCreateHallReq {
+  option (open_shen.command) = 2160;
+  .open_shen.proto.BeyondHallAuthMode auth_mode = 1;
+  repeated uint32 hall_tag_id_list = 2;
+  string create_hall_description = 3 [(open_shen.alts) = "hall_desc"];
+  uint64 unknown_1 = 5000;
+}
+
+message BeyondCreateHallRsp {
+  option (open_shen.command) = 2161;
+  uint64 created_hall_guid = 1;
+  int32 retcode = 2;
+  bool unknown_1 = 5000;
+}
+
+message BeyondDelCostumeSetReq {
+  option (open_shen.command) = 2162;
+  uint64 avatar_guid = 1;
+  uint32 costume_set_index = 2 [(open_shen.alts) = "target_costume_set_index"];
+}
+
+message BeyondDelCostumeSetRsp {
+  option (open_shen.command) = 2163;
+  uint64 avatar_guid = 1;
+  int32 retcode = 2;
+  uint32 costume_set_index = 3 [(open_shen.alts) = "target_costume_set_index"];
+}
+
+message BeyondDoGachaReq {
+  option (open_shen.command) = 2164;
+  uint32 beyond_gacha_type = 1;
+  uint32 schedule_id = 2;
+  uint32 verify_code = 3;
+  uint32 gacha_times = 4;
+  uint32 unknown_1 = 5000;
+}
+
+message BeyondDoGachaRsp {
+  option (open_shen.command) = 2165;
+  uint32 daily_gacha_times = 1;
+  uint32 gacha_times = 2;
+  uint32 beyond_gacha_type = 3;
+  int32 retcode = 4;
+  uint32 schedule_id = 5;
+  repeated .open_shen.proto.BeyondGachaItem beyond_gacha_item_list = 6;
+  bool is_under_minors_restrict = 7;
+  bool is_under_general_restrict = 8;
+}
+
+message BeyondGachaBriefInfo {
+  uint32 beyond_gacha_type = 1;
+  uint32 schedule_id = 2;
+}
+
+message BeyondGachaBriefInfoNotify {
+  option (open_shen.command) = 2166;
+  repeated .open_shen.proto.BeyondGachaBriefInfo brief_info_list = 1;
+}
+
+message BeyondGachaInfo {
+  uint32 end_time = 1;
+  uint32 begin_time = 2;
+  uint32 beyond_gacha_type = 3;
+  uint32 cost_item_id = 4;
+  uint32 schedule_id = 5;
+  uint32 cost_item_num = 6;
+  repeated .open_shen.proto.BeyondGachaUpInfo beyond_gacha_up_info_list = 7;
+  uint32 daily_gacha_times = 8;
+}
+
+message BeyondGachaItem {
+  repeated .open_shen.proto.BeyondGachaTransferItem transfer_item_list = 1;
+  .open_shen.proto.ItemParam item_param = 2;
+  bool is_beyond_gacha_item_new = 3;
+}
+
+message BeyondGachaTransferItem {
+  .open_shen.proto.ItemParam item_param = 1;
+  bool is_beyond_gacha_item_new = 2;
+}
+
+message BeyondGachaUpInfo {
+  repeated uint32 item_id_list = 1;
+  uint32 beyond_item_parent_type = 2;
+}
+
+message BeyondHallChangeAuthModeNotify {
+  option (open_shen.command) = 2167;
+  .open_shen.proto.BeyondHallAuthMode auth_mode = 1;
+  uint64 hall_guid = 2;
+}
+
+message BeyondHallChangeAuthModeReq {
+  option (open_shen.command) = 2168;
+  .open_shen.proto.BeyondHallAuthMode auth_mode = 1;
+  uint64 hall_passcode = 2;
+}
+
+message BeyondHallChangeAuthModeRsp {
+  option (open_shen.command) = 2169;
+  .open_shen.proto.BeyondHallAuthMode auth_mode = 1;
+  uint64 hall_passcode = 2;
+  int32 retcode = 3;
+}
+
+message BeyondHallChangeBgmNotify {
+  option (open_shen.command) = 2170;
+  uint32 bgm_id = 1;
+  uint64 hall_guid = 2;
+}
+
+message BeyondHallChangeBgmReq {
+  option (open_shen.command) = 2171;
+  uint32 bgm_id = 1;
+}
+
+message BeyondHallChangeBgmRsp {
+  option (open_shen.command) = 2172;
+  uint32 bgm_id = 1;
+  int32 retcode = 2;
+}
+
+message BeyondHallChangeTagsNotify {
+  option (open_shen.command) = 2173;
+  repeated uint32 tag_list = 1;
+  uint64 hall_guid = 2;
+}
+
+message BeyondHallChangeTagsReq {
+  option (open_shen.command) = 2174;
+  repeated uint32 tag_list = 1;
+}
+
+message BeyondHallChangeTagsRsp {
+  option (open_shen.command) = 2175;
+  int32 retcode = 1;
+  repeated uint32 tag_list = 2;
+}
+
+message BeyondHallRoomCardChangeNotify {
+  option (open_shen.command) = 2176;
+  uint32 cur_buy_count = 1;
+  uint32 next_add_timestamp = 2;
+  uint32 cur_value = 3;
+}
+
+message BeyondItemAddHintNotify {
+  option (open_shen.command) = 2177;
+  repeated .open_shen.proto.ItemHint item_list = 1;
+}
+
+message BeyondPlayerDetail {
+  .open_shen.proto.BeyondPlayerSocialInfo beyond_player_social_info = 1;
+  repeated .open_shen.proto.CostumeInfo costume_info_list = 2;
+  repeated uint32 unknown_1 = 5000;
+  repeated uint64 unknown_2 = 5001;
+  int64 unknown_3 = 5002;
+}
+
+message BeyondPlayerInfo {
+  enum OnlineState {
+    ONLINE_STATE_OFFLINE = 0;
+    ONLINE_STATE_ONLINE = 1;
+  }
+  enum WorldType {
+    WORLD_TYPE_TEYVAT = 0;
+    WORLD_TYPE_BEYOND = 1;
+  }
+  uint32 uid = 1;
+  .open_shen.proto.BeyondPlayerInfo.OnlineState online_state = 2;
+  .open_shen.proto.BeyondPlayerInfo.WorldType world_type = 3;
+}
+
+message BeyondPlayerReportReq {
+  option (open_shen.command) = 2178;
+  oneof kind {
+    .open_shen.proto.ChatReportInfo chat_report_info = 1;
+    .open_shen.proto.GiftTextReportInfo gift_text_report_info = 2;
+    .open_shen.proto.LevelInternalReportInfo level_internal_report_info = 3;
+    .open_shen.proto.HallReportInfo hall_report_info = 4;
+    .open_shen.proto.CostumeReportInfo costume_report_info = 5;
+    .open_shen.proto.TeyvatCommonReportInfo teyvat_common_report_info = 6;
+    .open_shen.proto.LevelMinimapReportInfo level_minimap_report_info = 7;
+    .open_shen.proto.CustomProfilePictureReportInfo custom_profile_picture_report_info = 8;
+    .open_shen.proto.VoiceChatReportInfo voice_chat_report_info = 9;
+    .open_shen.proto.LevelBriefReportInfo level_brief_report_info = 10;
+  }
+  .open_shen.proto.ReportSubtype report_subtype = 11;
+  .open_shen.proto.ReportReasonType report_type = 12;
+  string report_detail = 13;
+}
+
+message BeyondPlayerReportRsp {
+  option (open_shen.command) = 2179;
+  .open_shen.proto.ReportReasonType report_type = 1;
+  int32 retcode = 2;
+  .open_shen.proto.ReportSubtype report_subtype = 3;
+  uint32 unknown_1 = 5000;
+}
+
+message BeyondPlayerSocialInfo {
+  uint32 uid = 1;
+  .open_shen.proto.BeyondProfilePicture beyond_profile_picture = 2;
+  string nickname = 3;
+  string signature = 4;
+  uint32 platform_type = 5;
+  string online_id = 6;
+  string xbox_gamertag = 7;
+  repeated uint32 blacklist_uid_list = 8;
+  string xuid = 9 [(open_shen.alts) = "xbox_id"];
+  uint32 beyond_player_level = 10;
+  uint32 total_achievement_value = 11;
+  uint32 total_social_value = 12;
+  uint32 total_fashion_value = 13;
+  uint32 name_card_id = 14;
+  repeated .open_shen.proto.BeyondProfileTag beyond_profile_tag_list = 15;
+  uint32 creator_level = 16;
+  .open_shen.proto.ProfilePicture profile_picture = 17;
+  bool is_allow_stranger_chat = 18;
+  map<uint32, uint32> unknown_1 = 5000;
+  repeated .open_shen.proto.FeatureBlockType unknown_2 = 5001;
+}
+
+message BeyondProfilePicture {
+  uint32 profile_picture_id = 1 [(open_shen.alts) = "picture_id"];
+  bool unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message BeyondProfilePictureDataNotify {
+  option (open_shen.command) = 2180;
+  .open_shen.proto.BeyondProfilePicture beyond_profile_picture = 1;
+  repeated .open_shen.proto.BeyondProfilePictureSlotInfo slot_info_list = 2;
+  bool unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message BeyondProfilePictureSlotInfo {
+  uint32 index = 1;
+  bool unknown_1 = 5000;
+}
+
+message BeyondProfileTag {
+  uint64 level_guid = 1;
+  uint32 unknown_1 = 5000;
+}
+
+message BeyondProfileTagListNotify {
+  option (open_shen.command) = 2181;
+  repeated .open_shen.proto.BeyondProfileTag profile_tag_list = 1;
+  repeated uint32 tag_list = 2;
+}
+
+message BeyondProfileTagListUpdateReq {
+  option (open_shen.command) = 2182;
+  repeated .open_shen.proto.BeyondProfileTag profile_tag_list = 1;
+}
+
+message BeyondProfileTagListUpdateRsp {
+  option (open_shen.command) = 2183;
+  repeated .open_shen.proto.BeyondProfileTag profile_tag_list = 1;
+  int32 retcode = 2;
+}
+
+message BeyondRenameCostumeSetReq {
+  option (open_shen.command) = 2184;
+  uint32 costume_set_index = 1 [(open_shen.alts) = "target_costume_set_index"];
+  uint64 avatar_guid = 2;
+  string new_costume_set_name = 3;
+}
+
+message BeyondRenameCostumeSetRsp {
+  option (open_shen.command) = 2185;
+  uint64 avatar_guid = 1;
+  string new_costume_set_name = 2;
+  int32 retcode = 3;
+  uint32 costume_set_index = 4 [(open_shen.alts) = "target_costume_set_index"];
+}
+
+message BeyondSeasonNotify {
+  option (open_shen.command) = 2186;
+  .open_shen.proto.BeyondSeasonPhase season_phase = 1;
+}
+
+message BuildOp {
+  uint32 tower_mod_id = 1;
+  uint32 grid_index = 2;
+  uint32 tower_gadget_id = 3;
+}
+
+message BuildOpInfo {
+  uint32 tower_gadget_id = 1;
+  uint32 grid_index = 2;
+}
+
+message ChangeServerGlobalValueNotify {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message ChatReportInfo {
+  uint32 report_chat_time = 1;
+  string report_text = 2;
+  .open_shen.proto.BeyondChatIndex report_index = 3;
+  uint32 target_uid = 4;
+}
+
+message CheckSegmentCRCNotify {
+  option (open_shen.command) = 246;
+  repeated .open_shen.proto.SegmentInfo info_list = 1;
+}
+
+message CheckSegmentCRCReq {
+  option (open_shen.command) = 247;
+  repeated .open_shen.proto.SegmentCRCInfo info_list = 1;
+}
+
+message ClientBulletCreateNotify {
+  uint32 param = 1;
+}
+
+message ClientPlayCurLevelInfo {
+  .open_shen.proto.ClientPlayType client_play_type = 1;
+  uint32 level_id = 2;
+}
+
+message ClientReconnectNotify {
+  option (open_shen.command) = 268;
+  .open_shen.proto.ClientReconnectReason reason = 1;
+}
+
+message ClientReportNotify {
+  option (open_shen.command) = 270;
+  string report_value = 1;
+  string report_type = 2;
+}
+
+message ConfirmChallengeFinishOp {
+}
+
+message CostumeInfo {
+  uint32 avatar_id = 1;
+  .open_shen.proto.BeyondCostumeSetInfo costume_set_detail = 2;
+}
+
+message CostumeReportInfo {
+  uint32 target_uid = 1;
+}
+
+message CustomProfilePictureReportInfo {
+  uint32 target_uid = 1;
+}
+
+message DailyAttendanceDataNotify {
+  option (open_shen.command) = 1786;
+  uint32 max_point = 1;
+  uint32 point = 2;
+  uint32 taken_reward_num = 3;
+  uint32 long_term_point = 4;
+  uint32 long_term_reset_time = 5;
+  uint32 reward_id = 6;
+}
+
+message DailyAttendanceTakeRewardReq {
+  option (open_shen.command) = 1787;
+}
+
+message DailyAttendanceTakeRewardRsp {
+  option (open_shen.command) = 1788;
+  int32 retcode = 1;
+  repeated .open_shen.proto.ItemParam item_list = 2;
+}
+
+message DestroyOp {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message DestroyOpInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message Discover {
+  repeated uint32 guid_list = 1;
+  bool is_can_refresh = 2;
+}
+
+message DungeonChatChannelDataNotify {
+  option (open_shen.command) = 2189;
+  repeated .open_shen.proto.ChatChannelInfo channel_info_list = 1;
+  uint32 dungeon_id = 2;
+  repeated .open_shen.proto.ChatChannelPlayerInfo channel_player_info_list = 3;
+}
+
+message DungeonChatChannelUpdateNotify {
+  option (open_shen.command) = 2190;
+  bool is_create = 1;
+  uint32 channel_id = 2;
+  .open_shen.proto.ChatChannelInfo channel_info = 3;
+  uint32 dungeon_id = 4;
+  .open_shen.proto.ChatChannelPlayerInfo channel_player_info = 5;
+}
+
+message DungeonLowerDifficultyReq {
+  option (open_shen.command) = 2191;
+  uint32 dungeon_id = 1;
+  uint32 unknown_1 = 5000;
+}
+
+message DungeonLowerDifficultyRsp {
+  option (open_shen.command) = 2192;
+  int32 retcode = 1;
+  uint32 dungeon_id = 2;
+  uint32 unknown_1 = 5000;
+}
+
+message DungeonQuickOpenReq {
+  option (open_shen.command) = 2193;
+  uint32 dungeon_entry_config_id = 1;
+}
+
+message DungeonQuickOpenRsp {
+  option (open_shen.command) = 2194;
+  int32 retcode = 1;
+  uint32 dungeon_entry_config_id = 2;
+}
+
+message DungeonTeamBuilderAvatarInfo {
+  uint64 guid = 1;
+  uint32 avatar_id = 2;
+  .open_shen.proto.AvatarInfo avatar_info = 3;
+  uint32 costume_id = 4;
+}
+
+message DungeonTeamBuilderOperation {
+  message InviteOp {
+    repeated uint32 unknown_1 = 5000;
+    uint32 unknown_2 = 5001;
+  }
+  message KickOp {
+    uint32 unknown_1 = 5000;
+  }
+  message LeaveOp {
+  }
+  message ReplyOp {
+    bool is_accept = 1;
+  }
+  message SetPlayerStateOp {
+    .open_shen.proto.DungeonTeamBuilderPlayerState state = 1;
+  }
+  message SetTeamOp {
+    repeated .open_shen.proto.DungeonTeamBuilderTeamInfo team_info_list = 1;
+  }
+  oneof kind {
+    .open_shen.proto.DungeonTeamBuilderOperation.InviteOp invite_op = 1;
+    .open_shen.proto.DungeonTeamBuilderOperation.LeaveOp leave_op = 2;
+    .open_shen.proto.DungeonTeamBuilderOperation.KickOp kick_op = 3;
+    .open_shen.proto.DungeonTeamBuilderOperation.ReplyOp reply_op = 4;
+    .open_shen.proto.DungeonTeamBuilderOperation.SetTeamOp set_team_op = 5;
+    .open_shen.proto.DungeonTeamBuilderOperation.SetPlayerStateOp set_player_state_op = 6;
+  }
+}
+
+message DungeonTeamBuilderOperationReq {
+  option (open_shen.command) = 2195;
+  .open_shen.proto.DungeonTeamBuilderOperation dungeon_team_builder_op = 1;
+}
+
+message DungeonTeamBuilderTeamInfo {
+  repeated .open_shen.proto.DungeonTeamBuilderAvatarInfo avatar_info_list = 1;
+}
+
+message EchoNotify {
+  option (open_shen.command) = 400;
+  string content = 1;
+  uint32 seq_id = 2;
+}
+
+message EnterMapLayerReq {
+  option (open_shen.command) = 1896;
+  uint32 map_layer_id = 1;
+}
+
+message EnterMapLayerRsp {
+  option (open_shen.command) = 1897;
+  int32 retcode = 1;
+}
+
+message EntityChangeAnimHashReq {
+  option (open_shen.command) = 2196;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 anim_hash = 2;
+}
+
+message EntityChangeAnimHashRsp {
+  option (open_shen.command) = 2197;
+  uint32 anim_hash = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  int32 retcode = 3;
+}
+
+message EvtDieAnimatorChange {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EvtMultiOverrideAnim {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message EvtSpecialMotionInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message ExchangeItemReq {
+  option (open_shen.command) = 2198;
+  uint32 exchange_id = 1;
+  uint32 exchange_count = 2;
+}
+
+message ExchangeItemRsp {
+  option (open_shen.command) = 2199;
+  int32 retcode = 1;
+  repeated .open_shen.proto.ItemParam item_list = 2;
+}
+
+message ExplosionGallerySettleInfo {
+  uint32 count = 1;
+  .open_shen.proto.HomeGroupPlayerInfo player_info = 2;
+}
+
+message FashionWelfareDetailInfo {
+  bool is_points_claimed_today = 1;
+  uint32 current_target_reward = 2;
+  uint32 weekly_reward_refresh_time = 3;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message FashionWelfareSelectTargetRewardReq {
+  option (open_shen.command) = 2200;
+  uint32 target_reward = 1;
+  uint32 activity_id = 2;
+}
+
+message FashionWelfareSelectTargetRewardRsp {
+  option (open_shen.command) = 2201;
+  uint32 activity_id = 1;
+  uint32 target_reward = 2;
+  int32 retcode = 3;
+}
+
+message FoodStarNotify {
+  option (open_shen.command) = 2202;
+  repeated uint32 food_id_list = 1;
+}
+
+message GetAvatarRecommendationReq {
+  option (open_shen.command) = 1765;
+  repeated uint32 avatar_id_list = 1;
+}
+
+message GetAvatarRecommendationRsp {
+  option (open_shen.command) = 1766;
+  int32 retcode = 1;
+}
+
+message GetBeyondActivityInfoReq {
+  option (open_shen.command) = 2209;
+  repeated uint32 activity_id_list = 1;
+}
+
+message GetBeyondActivityInfoRsp {
+  option (open_shen.command) = 2210;
+  repeated .open_shen.proto.BeyondActivityInfo activity_info_list = 1;
+  int32 retcode = 2;
+}
+
+message GetBeyondActivityScheduleRsp {
+  option (open_shen.command) = 2211;
+  repeated .open_shen.proto.BeyondActivityScheduleInfo activity_schedule_list = 1;
+  int32 retcode = 2;
+}
+
+message GetBeyondGachaInfoReq {
+  option (open_shen.command) = 2212;
+}
+
+message GetBeyondGachaInfoRsp {
+  option (open_shen.command) = 2213;
+  uint32 verify_code = 1;
+  repeated .open_shen.proto.BeyondGachaInfo beyond_gacha_info_list = 2;
+  int32 retcode = 3;
+  bool is_under_minors_restrict = 4;
+  bool is_under_general_restrict = 5;
+}
+
+message GetBeyondPlayerDetailReq {
+  option (open_shen.command) = 2214;
+  uint32 param = 1;
+  repeated uint32 player_uid_list = 2;
+}
+
+message GetBeyondPlayerDetailRsp {
+  option (open_shen.command) = 2215;
+  repeated .open_shen.proto.BeyondPlayerDetail beyond_player_detail_list = 1;
+  int32 retcode = 2;
+  repeated uint32 invalid_player_uid_list = 3;
+  uint32 param = 4;
+}
+
+message GetBeyondPlayerInfoReq {
+  option (open_shen.command) = 1769;
+  repeated uint32 player_uid_list = 1;
+  uint32 reason = 2;
+}
+
+message GetBeyondPlayerInfoRsp {
+  option (open_shen.command) = 1770;
+  uint32 reason = 1;
+  int32 retcode = 2;
+  repeated .open_shen.proto.BeyondPlayerInfo player_info_list = 3;
+}
+
+message GetBeyondPlayerSocialInfoReq {
+  option (open_shen.command) = 1802;
+  repeated uint32 player_uid_list = 1;
+  uint32 param = 2;
+}
+
+message GetBeyondPlayerSocialInfoRsp {
+  option (open_shen.command) = 1803;
+  repeated uint32 invalid_player_uid_list = 1;
+  int32 retcode = 2;
+  uint32 param = 3;
+}
+
+message GetLocalLegendInfoReq {
+  option (open_shen.command) = 2218;
+  repeated uint32 local_legend_id_list = 1;
+}
+
+message GetLocalLegendInfoRsp {
+  option (open_shen.command) = 2219;
+  int32 retcode = 1;
+  repeated .open_shen.proto.LocalLegendMonsterInfo monster_info_list = 2;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message GetMultiAreaExplorePercentReq {
+  option (open_shen.command) = 2107;
+  repeated uint32 area_id_list = 1;
+}
+
+message GetMultiAreaExplorePercentRsp {
+  option (open_shen.command) = 2108;
+  repeated uint32 area_id_list = 1;
+  uint32 area_explore_percent = 2;
+  int32 retcode = 3;
+}
+
+message GetOnlinePlayerInfoReq {
+  option (open_shen.command) = 726;
+  bool is_online_id = 1;
+  oneof player_id {
+    uint32 target_uid = 2;
+    string online_id = 3;
+    string psn_id = 4;
+  }
+}
+
+message GetOnlinePlayerInfoRsp {
+  option (open_shen.command) = 727;
+  .open_shen.proto.OnlinePlayerInfo target_player_info = 1;
+  uint32 param = 2;
+  uint32 target_uid = 3;
+  int32 retcode = 4;
+}
+
+message GetOnlinePlayerListReq {
+  option (open_shen.command) = 728;
+}
+
+message GetOnlinePlayerListRsp {
+  option (open_shen.command) = 729;
+  repeated .open_shen.proto.OnlinePlayerInfo player_info_list = 1;
+  uint32 param = 2;
+  int32 retcode = 3;
+}
+
+message GetProfilePictureDataReq {
+  option (open_shen.command) = 1734;
+}
+
+message GetProfilePictureDataRsp {
+  option (open_shen.command) = 1735;
+  repeated uint32 special_profile_picture_list = 1;
+  int32 retcode = 2;
+}
+
+message GetReliquaryRecommendationReq {
+  option (open_shen.command) = 1767;
+  uint32 avatar_id = 1;
+  uint32 element_type = 2;
+}
+
+message GetReliquaryRecommendationRsp {
+  option (open_shen.command) = 1768;
+  int32 retcode = 1;
+  uint32 avatar_id = 2;
+  uint32 element_type = 3;
+  repeated .open_shen.proto.GameplayRecommendationReliquaryResponse reliquary_response_list = 4;
+  repeated .open_shen.proto.GameplayRecommendationElementReliquaryResponse element_reliquary_response_list = 5;
+  .open_shen.proto.GameplayRecommendationReliquarySetResponse reliquary_set_response = 6;
+  .open_shen.proto.GameplayRecommendationElementReliquarySetResponse element_reliquary_set_response = 7;
+}
+
+message GetStreamingVideoUrlReq {
+  option (open_shen.command) = 2228;
+  uint32 streaming_video_id = 1;
+}
+
+message GetStreamingVideoUrlRsp {
+  option (open_shen.command) = 2229;
+  string url = 1;
+  uint32 streaming_video_id = 2;
+  int32 retcode = 3;
+}
+
+message GetTribalReputationInfoReq {
+  option (open_shen.command) = 1827;
+  uint32 tribe_id = 1;
+}
+
+message GetTribalReputationInfoRsp {
+  option (open_shen.command) = 1828;
+  .open_shen.proto.TribalReputationInfo tribal_reputation_info = 1;
+  int32 retcode = 2;
+}
+
+message GiftTextReportInfo {
+  uint32 target_uid = 1;
+  string transaction = 2;
+  string unknown_1 = 5000;
+}
+
+message GlobalChatDataNotify {
+  option (open_shen.command) = 2230;
+  uint32 last_message_time = 1;
+  uint32 unknown_1 = 5000;
+}
+
+message GmTalkNotify {
+  string msg = 1;
+}
+
+message GmTalkReq {
+  option (open_shen.command) = 2351;
+  string msg = 1;
+}
+
+message GmTalkRsp {
+  option (open_shen.command) = 783;
+  string retmsg = 1;
+  string msg = 2;
+  int32 retcode = 3;
+}
+
+message HallReportInfo {
+  uint64 hall_guid = 1;
+}
+
+message HomeExplosionGallerySettleNotify {
+  option (open_shen.command) = 2232;
+  bool is_new_record = 1;
+  repeated .open_shen.proto.ExplosionGallerySettleInfo settle_list = 2;
+  uint32 cost_time = 3;
+  uint32 rank = 4;
+}
+
+message HuntingV2FailNotify {
+  option (open_shen.command) = 1985;
+  uint32 region_id = 1;
+  uint32 monster_config_id = 2;
+  .open_shen.proto.HuntingV2FailReason reason = 3;
+}
+
+message HuntingV2GiveUpReq {
+  option (open_shen.command) = 1821;
+  uint32 city_id = 1;
+  uint32 region_id = 2;
+}
+
+message HuntingV2GiveUpRsp {
+  option (open_shen.command) = 1822;
+  uint32 region_id = 1;
+  uint32 city_id = 2;
+  int32 retcode = 3;
+}
+
+message HuntingV2OfferBrief {
+  uint32 region_id = 1;
+  uint32 bundle_id = 2;
+  uint32 tribe_id = 3;
+}
+
+message HuntingV2OfferUpdateNotify {
+  option (open_shen.command) = 1986;
+  repeated .open_shen.proto.HuntingV2OfferBrief offer_list = 1;
+}
+
+message HuntingV2OngoingNotify {
+  option (open_shen.command) = 1983;
+  uint32 fail_time = 1;
+  uint32 region_id = 2;
+  uint32 monster_config_id = 3;
+}
+
+message HuntingV2SelectDifficultyReq {
+  option (open_shen.command) = 1980;
+  uint32 group_id = 1;
+  uint32 difficulty_level = 2;
+}
+
+message HuntingV2SelectDifficultyRsp {
+  option (open_shen.command) = 1981;
+  uint32 difficulty_level = 1;
+  uint32 group_id = 2;
+  int32 retcode = 3;
+}
+
+message HuntingV2StartNotify {
+  option (open_shen.command) = 1982;
+  uint32 fail_time = 1;
+  uint32 region_id = 2;
+  uint32 monster_config_id = 3;
+}
+
+message HuntingV2SuccessNotify {
+  option (open_shen.command) = 1984;
+  uint32 monster_config_id = 1;
+  uint32 region_id = 2;
+}
+
+message IntelligenceBuyGoodsReq {
+  option (open_shen.command) = 2233;
+  uint32 id = 1;
+}
+
+message IntelligenceBuyGoodsRsp {
+  option (open_shen.command) = 2234;
+  int32 retcode = 1;
+}
+
+message IntelligenceScanData {
+  uint32 avatar_id = 1;
+  uint32 id = 2;
+}
+
+message IntelligenceScanInfo {
+  repeated .open_shen.proto.IntelligenceScanData intelligence_scan_data_list = 1;
+  uint32 max_scans = 2;
+  repeated uint32 bought_goods_id_list = 3;
+  uint32 current_scans = 4;
+  uint32 next_refresh_time = 5;
+}
+
+message IntelligenceScanInfoNotify {
+  option (open_shen.command) = 2235;
+  .open_shen.proto.IntelligenceScanInfo intelligence_scan_info = 1;
+}
+
+message IntelligenceScanReq {
+  option (open_shen.command) = 2236;
+  uint32 id = 1;
+  uint32 avatar_id = 2;
+}
+
+message IntelligenceScanRsp {
+  option (open_shen.command) = 2237;
+  int32 retcode = 1;
+}
+
+message KeepAliveNotify {
+}
+
+message LanV6CardCreateReq {
+  option (open_shen.command) = 2239;
+  .open_shen.proto.Vector rot = 1;
+  .open_shen.proto.Vector pos = 2;
+  oneof kind {
+    .open_shen.proto.LanV6Lantern lan_v6_lantern = 3 [(open_shen.alts) = "lan_v_6_lantern"];
+  }
+}
+
+message LanV6CardDeleteRsp {
+  option (open_shen.command) = 2240;
+  repeated fixed64 card_guid_list = 1;
+  int32 retcode = 2;
+}
+
+message LanV6CardDetail {
+  fixed64 card_guid = 1;
+  uint32 background_id = 2;
+  repeated .open_shen.proto.LanV6CardSticker card_sticker = 3;
+  .open_shen.proto.LanV6CardTextInfo card_text_info = 4;
+  uint32 card_index = 5;
+}
+
+message LanV6CardLikeReq {
+  option (open_shen.command) = 2241;
+  fixed64 lan_v6_card_guid = 1;
+}
+
+message LanV6CardNpcLikeRecord {
+  uint32 npc_id = 1;
+  fixed64 lan_v6_card_guid = 2;
+}
+
+message LanV6CardNpcLikeReq {
+  option (open_shen.command) = 2242;
+  repeated .open_shen.proto.LanV6CardNpcLikeRecord record_list = 1;
+}
+
+message LanV6CardSticker {
+  uint32 slot_id = 1;
+  uint32 sticker_id = 2;
+}
+
+message LanV6CardText {
+  uint32 slot_id = 1;
+  uint32 keyword_id = 2;
+}
+
+message LanV6CardTextInfo {
+  repeated .open_shen.proto.LanV6CardText card_text = 1;
+}
+
+message LanV6Lantern {
+  .open_shen.proto.LanV6CardDetail card = 1;
+  .open_shen.proto.LanV6LanternGift gift = 2;
+  fixed64 unknown_1 = 5000;
+}
+
+message LanV6LanternGift {
+  uint32 material_id = 1;
+  uint32 target_uid = 2;
+}
+
+message LanV6LanternGiftFriendInfo {
+  uint32 uid = 1;
+  uint32 num = 2;
+}
+
+message LanV6LanternGiftFriendInfoRsp {
+  option (open_shen.command) = 2245;
+  int32 retcode = 1;
+  repeated .open_shen.proto.LanV6LanternGiftFriendInfo info_list = 2;
+}
+
+message LanV6RemoveCardRsp {
+  option (open_shen.command) = 2246;
+  repeated fixed64 lan_v6_card_guid_list = 1;
+  int32 retcode = 2;
+}
+
+message LanV6TakeLanternGiftReq {
+  option (open_shen.command) = 2247;
+  fixed64 guid = 1;
+}
+
+message LanV6TakeLanternGiftRsp {
+  option (open_shen.command) = 2248;
+  int32 retcode = 1;
+  fixed64 guid = 2;
+}
+
+message LastPacketPrintNotify {
+}
+
+message LevelBriefReportInfo {
+  uint64 dungeon_guid = 1;
+}
+
+message LevelInternalReportInfo {
+  .open_shen.proto.Vector cur_pos = 1;
+  .open_shen.proto.Vector unknown_1 = 5000;
+}
+
+message LevelMinimapReportInfo {
+  uint64 dungeon_guid = 1;
+  uint32 unknown_1 = 5000;
+}
+
+message LevelScoreDetailInfo {
+  repeated .open_shen.proto.LevelScoreLevelInfo level_list = 1;
+  repeated uint64 unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+  repeated .open_shen.proto.LevelScoreLevelInfo unknown_3 = 5002;
+}
+
+message LevelScoreLevelInfo {
+  uint32 level_type = 1;
+  repeated uint64 unknown_1 = 5000;
+}
+
+message LevelTag {
+  uint32 reward_id = 1;
+  .open_shen.proto.BeyondBattlePassLevelRewardType reward_type = 2;
+  uint32 level = 3;
+  uint32 unknown_1 = 5000;
+}
+
+message LeyLineChallengeAvailableReliquaryNotify {
+  option (open_shen.command) = 1912;
+  int32 retcode = 1;
+  repeated uint32 reliquary_id_list = 2;
+}
+
+message LeyLineChallengePopularAvatarNotify {
+  option (open_shen.command) = 1892;
+  repeated uint32 popular_avatar_list = 1;
+}
+
+message LeyLineChallengeSettleNotify {
+  option (open_shen.command) = 1891;
+  bool is_succ = 1;
+  bool is_new_record = 2;
+  uint32 difficulty = 3;
+  .open_shen.proto.LeyLineChallengeTeamRecord team_record = 4;
+}
+
+message LocalLegendMonsterInfo {
+  uint32 map_layer_id = 1;
+  bool is_alive = 2;
+  uint32 next_refresh_time = 3;
+  .open_shen.proto.Vector pos = 4;
+  uint32 local_legend_id = 5;
+  uint32 scene_id = 6;
+  uint32 unknown_1 = 5000;
+}
+
+message MaglevStateChangeNotify {
+  option (open_shen.command) = 2249;
+  uint32 state = 1;
+  uint32 point_index = 2;
+  bool unknown_1 = 5000;
+}
+
+message MirrorWorldSceneDetail {
+  .open_shen.proto.MapLayerInfo map_layer_info = 1;
+  uint32 mirrored_scene_id = 2;
+  repeated uint32 scene_tag_id_list = 3;
+}
+
+message MirrorWorldSceneDetailUpdate {
+  option (open_shen.command) = 2250;
+  .open_shen.proto.MirrorWorldSceneDetail detail = 1;
+}
+
+message MirrorWorldSceneDetailUpdateNotify {
+  option (open_shen.command) = 2251;
+  .open_shen.proto.MirrorWorldSceneDetail detail = 1;
+}
+
+message MiscRenameData {
+  repeated .open_shen.proto.MiscRenameInfo misc_rename_info_list = 1;
+}
+
+message MiscRenameDataNotify {
+  option (open_shen.command) = 2099;
+  .open_shen.proto.MiscRenameData misc_rename_data = 1;
+}
+
+message MiscRenameInfo {
+  string name = 1;
+  uint32 rename_id = 2;
+}
+
+message MonsterChessBattleData {
+  repeated uint32 win_round_list = 1;
+  .open_shen.proto.MonsterChessPhase stage_phase = 2;
+  uint32 cur_round_num = 3 [(open_shen.alts) = "cur_round"];
+  repeated .open_shen.proto.MonsterChessDrawCard draw_card_list = 4;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message MonsterChessBattleDataNotify {
+  option (open_shen.command) = 2253;
+  .open_shen.proto.MonsterChessBattleData battle_data = 1 [(open_shen.alts) = "data"];
+}
+
+message MonsterChessCardSelectRsp {
+  option (open_shen.command) = 2254;
+  .open_shen.proto.MonsterChessCardStarUpInfo card_star_up_info = 1;
+  int32 retcode = 2;
+}
+
+message MonsterChessCardStarUpInfo {
+  uint32 card_id = 1;
+}
+
+message MonsterChessDrawCard {
+  uint32 card_id = 1;
+  uint32 extra_level = 2;
+  uint32 card_base_level = 3;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message MonsterChessSettleNotify {
+  option (open_shen.command) = 2255;
+  repeated uint32 win_round_list = 1;
+  repeated .open_shen.proto.ExhibitionDisplayInfo score_list = 2;
+  uint32 score_limit = 3;
+  uint32 cur_score = 4;
+  bool is_win = 5;
+  uint32 cur_round_num = 6 [(open_shen.alts) = "cur_round"];
+}
+
+message MonsterChessV2ActionNotify {
+  option (open_shen.command) = 2256;
+  repeated uint32 artifact_id_list = 1;
+  uint32 monster_chess_team_num = 2;
+  repeated uint32 flag_guid_list = 3;
+}
+
+message MonsterChessV2BattleData {
+  uint32 infinite_win_num = 1;
+  .open_shen.proto.MonsterChessV2CardStarUpInfo leader_card_star_up_info = 2;
+  repeated .open_shen.proto.MonsterChessV2DrawCard draw_card_list = 3;
+  repeated uint32 win_round_list = 4;
+  .open_shen.proto.MonsterChessV2Phase stage_phase = 5;
+  uint32 cur_round_num = 6 [(open_shen.alts) = "cur_round"];
+  bool is_infinite = 7;
+  repeated .open_shen.proto.MonsterChessV2DrawCard unknown_1 = 5000;
+}
+
+message MonsterChessV2BattleDataNotify {
+  option (open_shen.command) = 2259;
+  .open_shen.proto.MonsterChessV2BattleData battle_data = 1 [(open_shen.alts) = "data"];
+}
+
+message MonsterChessV2CardStarUpInfo {
+  uint32 card_id = 1;
+}
+
+message MonsterChessV2DrawCard {
+  uint32 card_base_level = 1;
+  uint32 extra_level = 2;
+  uint32 card_id = 3;
+}
+
+message MonsterChessV2RoundSettleNotify {
+  option (open_shen.command) = 2265;
+  bool is_win = 1;
+  bool is_infinite = 2;
+  uint32 infinite_win_num = 3;
+  repeated uint32 win_round_list = 4;
+  uint32 cur_round_num = 5 [(open_shen.alts) = "cur_round"];
+  bool is_enter_infinite = 6;
+}
+
+message MonsterChessV2SettleNotify {
+  option (open_shen.command) = 2266;
+  bool is_succ = 1;
+  bool is_new_record = 2;
+  repeated uint32 win_round_list = 3;
+  uint32 cur_score = 4;
+  bool is_infinite = 5;
+  uint32 score_limit = 6;
+  uint32 infinite_win_num = 7;
+  repeated .open_shen.proto.ExhibitionDisplayInfo score_list = 8;
+}
+
+message MonsterSnapSettleReq {
+  option (open_shen.command) = 2267;
+  uint32 score = 1;
+  uint32 photos_taken = 2;
+}
+
+message MoveTeamReq {
+  option (open_shen.command) = 2268;
+  uint32 from_team_id = 1;
+  uint32 to_team_id = 2;
+}
+
+message MoveTeamRsp {
+  option (open_shen.command) = 2269;
+  int32 retcode = 1;
+  uint32 from_team_id = 2;
+  uint32 to_team_id = 3;
+}
+
+message MsgParam {
+  oneof param {
+    uint32 int_param = 1;
+    float flt_param = 2;
+    string str_param = 3;
+  }
+}
+
+message PaidTag {
+  .open_shen.proto.BeyondBattlePassPaidRewardType reward_type = 1;
+}
+
+message PathfindingLeaveSceneReq {
+  option (open_shen.command) = 1813;
+}
+
+message PathfindingLeaveSceneRsp {
+  option (open_shen.command) = 1814;
+  int32 retcode = 1;
+}
+
+message PenumbraAdventureFlightGearSettleNotify {
+  option (open_shen.command) = 2275;
+  bool is_success = 1;
+  uint32 score = 2;
+  uint32 level_id = 3;
+  uint32 collected_coin_num = 4;
+  uint32 total_coin_num = 5;
+  uint32 cost_time = 6;
+  bool unknown_1 = 5000;
+}
+
+message PenumbraAdventureTargetShootingSettleInfo {
+  uint32 kill_num = 1;
+  uint32 score = 2;
+  uint32 uid = 3;
+  bool is_new_record = 4;
+  uint32 max_combo_num = 5;
+}
+
+message PenumbraAdventureTargetShootingSettleNotify {
+  option (open_shen.command) = 2276;
+  uint32 play_index = 1;
+  uint32 duration = 2;
+  bool is_gallery_succ = 3;
+  sfixed32 begin_time = 4;
+  uint32 max_combo_num = 5;
+  bool is_single = 6;
+  uint32 score = 7;
+  uint32 stage_type = 8;
+  uint32 level_id = 9;
+  repeated .open_shen.proto.PenumbraAdventureTargetShootingSettleInfo settle_info_list = 10;
+}
+
+message PingReq {
+  option (open_shen.command) = 1053;
+  bytes sc_data = 1;
+  uint32 seq = 2;
+  double total_tick_time = 3;
+  uint32 client_time = 4;
+  float ue_time = 5;
+  bytes sc_report = 6;
+  uint64 memory_usage = 7;
+  uint32 fps = 8;
+}
+
+message PingRsp {
+  option (open_shen.command) = 1054;
+  int32 retcode = 1;
+  uint32 client_time = 2;
+  uint32 seq = 3;
+}
+
+message PlayerRTTInfo {
+  uint32 uid = 1;
+  uint32 rtt = 2;
+}
+
+message PullStrangerChatReq {
+  option (open_shen.command) = 2280;
+  uint32 target_uid = 1;
+  uint32 pull_num = 2;
+}
+
+message PullStrangerChatRsp {
+  option (open_shen.command) = 2281;
+  uint32 target_uid = 1;
+  int32 retcode = 2;
+  repeated .open_shen.proto.ChatInfo chat_info_list = 3;
+}
+
+message QuestAbyssWarAccountInfo {
+  uint32 type = 1;
+  int32 value = 2;
+  int32 start_value = 3;
+  repeated .open_shen.proto.QuestAbyssWarAccountStage stage_list = 4;
+}
+
+message QuestAbyssWarAccountReq {
+  option (open_shen.command) = 2015;
+}
+
+message QuestAbyssWarAccountRsp {
+  option (open_shen.command) = 2016;
+  int32 retcode = 1;
+  repeated .open_shen.proto.QuestAbyssWarAccountInfo account_info_list = 2;
+}
+
+message QuestAbyssWarAccountStage {
+  uint32 index = 1;
+  repeated int32 change_list = 2;
+}
+
+message QuestAbyssWarDataNotify {
+  option (open_shen.command) = 2012;
+  repeated .open_shen.proto.QuestAbyssWarLevelInfo level_info_list = 1;
+  repeated .open_shen.proto.QuestAbyssWarLimitRegionInfo limit_region_info_list = 2;
+  repeated .open_shen.proto.QuestAbyssWarAccountInfo account_info_list = 3;
+  repeated .open_shen.proto.QuestAbyssWarMistAreaInfo mist_area_list = 4;
+}
+
+message QuestAbyssWarLevelInfo {
+  uint32 level_id = 1;
+  .open_shen.proto.QuestAbyssWarLevelStatus state = 2;
+}
+
+message QuestAbyssWarLimitRegionInfo {
+  uint32 limit_region_id = 1;
+  .open_shen.proto.QuestAbyssWarLimitRegionStatus state = 2;
+}
+
+message QuestAbyssWarMistAreaInfo {
+  uint32 mist_area_id = 1;
+  bool is_open = 2;
+}
+
+message QuestAbyssWarSetLimitRegionReq {
+  option (open_shen.command) = 2014;
+  uint32 limit_region_id = 1;
+}
+
+message QuestAbyssWarStartLevelReq {
+  option (open_shen.command) = 2013;
+  uint32 level_id = 1;
+}
+
+message QuestCheckDataNotify {
+  option (open_shen.command) = 2102;
+  uint32 parent_quest_id = 1;
+  repeated .open_shen.proto.QuestCheckRecord check_record_list = 2;
+}
+
+message QuestCheckReq {
+  option (open_shen.command) = 2100;
+  uint32 parent_quest_id = 1;
+  uint32 check_id = 2;
+}
+
+message QuestCheckRsp {
+  option (open_shen.command) = 2101;
+  uint32 check_id = 1;
+  uint32 total_point = 2;
+  uint32 parent_quest_id = 3;
+  int32 retcode = 4;
+  repeated uint32 bonus_id_list = 5;
+  bool is_success = 6;
+}
+
+message QuestEventArchive {
+  .open_shen.proto.QuestEventArchiveState state = 1;
+  uint32 quest_event_archive_id = 2;
+}
+
+message QuestEventArchiveInfo {
+  repeated .open_shen.proto.QuestEventArchive quest_event_archive = 1;
+}
+
+message QuestEventArchiveInfoUpdateNotify {
+  option (open_shen.command) = 2282;
+  .open_shen.proto.QuestEventArchiveInfo quest_event_archive_info = 1;
+}
+
+message QuestFocusModeNotify {
+  option (open_shen.command) = 2283;
+  bool is_focus_mode = 1;
+  repeated uint32 focused_parent_quest_id_list = 2;
+  repeated uint32 unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message QuestFocusQuitReq {
+  option (open_shen.command) = 2284;
+  .open_shen.proto.QuitFocusReason reason = 1;
+}
+
+message QuestFocusQuitRsp {
+  option (open_shen.command) = 2285;
+  .open_shen.proto.QuitFocusReason reason = 1;
+  int32 retcode = 2;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message QuestMutualContinueReq {
+  option (open_shen.command) = 2020;
+  repeated uint32 continue_quest_id_list = 1;
+}
+
+message QuestMutualContinueRsp {
+  option (open_shen.command) = 2021;
+  repeated uint32 continue_quest_id_list = 1;
+  int32 retcode = 2;
+  bool is_need_confirm = 3;
+}
+
+message QuestMutualShowNotify {
+  option (open_shen.command) = 1804;
+  repeated uint32 mutual_place_list = 1;
+  uint32 quest_id = 2;
+}
+
+message QuestQuickLaunchReq {
+  option (open_shen.command) = 2286;
+  bool is_enter_focus_mode = 1;
+  uint32 quest_id = 2;
+}
+
+message QuestQuickLaunchRsp {
+  option (open_shen.command) = 2287;
+  int32 retcode = 1;
+  uint32 quest_id = 2;
+  bool is_enter_focus_mode = 3;
+  int32 unknown_1 = 5000;
+}
+
+message QuestQuickLaunchUpdateNotify {
+  option (open_shen.command) = 2288;
+  repeated uint32 quest_id_list = 1;
+}
+
+message QuestScenery {
+  uint32 quest_sub_scenery_id = 1;
+  uint32 quest_scenery_id = 2;
+  .open_shen.proto.QuestSceneryState state = 3;
+}
+
+message QuestSceneryInfo {
+  repeated .open_shen.proto.QuestScenery quest_scenery_list = 1;
+}
+
+message QuestSceneryInfoUpdateNotify {
+  option (open_shen.command) = 2289;
+  .open_shen.proto.QuestSceneryInfo info = 1;
+}
+
+message ReadStrangerChatReq {
+  option (open_shen.command) = 2290;
+  bool is_view_requests = 1;
+  uint32 target_uid = 2;
+}
+
+message ReadStrangerChatRsp {
+  option (open_shen.command) = 2291;
+  int32 retcode = 1;
+}
+
+message RecentStrangerChatNotify {
+  option (open_shen.command) = 2292;
+  message StrangerChatDetail {
+    repeated .open_shen.proto.ChatInfo chat_info_list = 1;
+    uint32 target_uid = 2;
+  }
+  repeated .open_shen.proto.RecentStrangerChatNotify.StrangerChatDetail stranger_chat_list = 1;
+}
+
+message RedrawOp {
+}
+
+message ReliquaryPendingDataNotify {
+  option (open_shen.command) = 1785;
+}
+
+message RemoveMutelistReq {
+  option (open_shen.command) = 2293;
+  uint32 target_uid = 1;
+}
+
+message RemoveMutelistRsp {
+  option (open_shen.command) = 2294;
+  int32 retcode = 1;
+  uint32 target_uid = 2;
+}
+
+message ReunionGiftsNotify {
+  option (open_shen.command) = 2025;
+  .open_shen.proto.ReunionGiftsInfo gifts_info = 1;
+}
+
+message ReunionVideoInfo {
+  bool is_video_reward_taken = 1;
+  string video_key = 2;
+  repeated uint32 unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message RobotPushPlayerDataNotify {
+  bytes bin = 1;
+}
+
+message RoleCombatActResult {
+  uint32 difficulty_id = 1;
+}
+
+message RoleCombatAvatar {
+  .open_shen.proto.RoleCombatAvatarType avatar_type = 1;
+  uint32 costume_id = 2;
+  uint32 avatar_level = 3;
+  uint32 avatar_id = 4;
+}
+
+message RoleCombatAvatarPick {
+  oneof detail {
+    uint32 trial_config_id = 1;
+    uint32 avatar_id = 2;
+    uint32 rent_avatar_id = 3;
+  }
+}
+
+message RoleCombatBackToRestReq {
+  option (open_shen.command) = 1907;
+}
+
+message RoleCombatCard {
+  uint32 kind = 1;
+}
+
+message RoleCombatCardNotify {
+  option (open_shen.command) = 2038;
+  .open_shen.proto.RoleCombatCard card = 1;
+}
+
+message RoleCombatCheckEndReq {
+  option (open_shen.command) = 1924;
+}
+
+message RoleCombatCoinChangeNotify {
+  option (open_shen.command) = 1882;
+  .open_shen.proto.RoleCombatCoinChangeReason reason = 1;
+  uint32 coin = 2;
+}
+
+message RoleCombatContinueFightReq {
+  option (open_shen.command) = 1923;
+}
+
+message RoleCombatCurLevel {
+  uint32 level_id = 1;
+}
+
+message RoleCombatData {
+  uint32 level_id = 1;
+  uint32 coin = 2;
+  repeated .open_shen.proto.RoleCombatAvatar avatar_list = 3;
+  .open_shen.proto.RoleCombatState state = 4;
+  repeated .open_shen.proto.RoleCombatLevel level_list = 5;
+  .open_shen.proto.RoleCombatCurLevel cur_level = 6;
+  uint32 cur_round = 7;
+  repeated .open_shen.proto.RoleCombatTeamAvatar team_avatar_list = 8;
+  uint32 won_round_count = 9;
+}
+
+message RoleCombatDataNotify {
+  option (open_shen.command) = 1880;
+  .open_shen.proto.RoleCombatData data = 1;
+}
+
+message RoleCombatEventDetailReq {
+  option (open_shen.command) = 2034;
+  uint32 param = 1;
+  uint32 index = 2;
+}
+
+message RoleCombatEventDetailRsp {
+  option (open_shen.command) = 2035;
+  int32 retcode = 1;
+}
+
+message RoleCombatGetRentCountReq {
+  option (open_shen.command) = 1917;
+}
+
+message RoleCombatGetRentCountRsp {
+  option (open_shen.command) = 1918;
+  int32 retcode = 1;
+  uint32 rent_count = 2;
+}
+
+message RoleCombatLevel {
+  uint32 level_id = 1;
+  bool is_finish = 2;
+}
+
+message RoleCombatLevelTarget {
+  uint32 target_id = 1;
+  uint32 coin = 2;
+  bool is_finish = 3;
+}
+
+message RoleCombatOpenPageReq {
+  option (open_shen.command) = 1910;
+  bool flag = 1 [(open_shen.alts) = "is_interact"];
+}
+
+message RoleCombatOpenPageRsp {
+  option (open_shen.command) = 1911;
+  int32 retcode = 1;
+  .open_shen.proto.RoleCombatData data = 2;
+  .open_shen.proto.RoleCombatScheduleDetail combat_detail = 3;
+}
+
+message RoleCombatQuitStageReq {
+  option (open_shen.command) = 1887;
+}
+
+message RoleCombatQuitStageRsp {
+  option (open_shen.command) = 1888;
+  int32 retcode = 1;
+}
+
+message RoleCombatRedrawCardReq {
+  option (open_shen.command) = 2039;
+}
+
+message RoleCombatRedrawCardRsp {
+  option (open_shen.command) = 2040;
+  int32 retcode = 1;
+}
+
+message RoleCombatRefreshRewardAvatarReq {
+  option (open_shen.command) = 2030;
+}
+
+message RoleCombatRefreshRewardAvatarRsp {
+  option (open_shen.command) = 2031;
+  int32 retcode = 1;
+}
+
+message RoleCombatScheduleDetail {
+  uint32 schedule_id = 1 [(open_shen.alts) = "cur_schedule_id"];
+  uint32 end_time = 2 [(open_shen.alts) = "next_schedule_change_time"];
+}
+
+message RoleCombatScheduleDetailNotify {
+  option (open_shen.command) = 1979;
+  .open_shen.proto.RoleCombatScheduleDetail combat_detail = 1;
+}
+
+message RoleCombatSelectAvatarReq {
+  option (open_shen.command) = 1881;
+  repeated .open_shen.proto.RoleCombatAvatarPick pick_list = 1;
+  uint32 difficulty_id = 2;
+}
+
+message RoleCombatSelectAvatarRsp {
+  option (open_shen.command) = 1898;
+  int32 retcode = 1;
+}
+
+message RoleCombatSelectCardReq {
+  option (open_shen.command) = 2036;
+  uint32 index = 1;
+}
+
+message RoleCombatSelectCardRsp {
+  option (open_shen.command) = 2037;
+  int32 retcode = 1;
+  .open_shen.proto.RoleCombatCard card = 2;
+}
+
+message RoleCombatSelectEventReq {
+  option (open_shen.command) = 2032;
+  bool flag = 1;
+}
+
+message RoleCombatSelectEventRsp {
+  option (open_shen.command) = 2033;
+  int32 retcode = 1;
+}
+
+message RoleCombatSelectRewardAvatarReq {
+  option (open_shen.command) = 2028;
+  uint32 index = 1;
+}
+
+message RoleCombatSelectRewardAvatarRsp {
+  option (open_shen.command) = 2029;
+  int32 retcode = 1;
+  uint64 avatar_guid = 2;
+}
+
+message RoleCombatSetFightTeamReq {
+  option (open_shen.command) = 1883;
+  repeated uint32 avatar_id_list = 1;
+}
+
+message RoleCombatSetFightTeamRsp {
+  option (open_shen.command) = 1884;
+  int32 retcode = 1;
+}
+
+message RoleCombatSkipCardReq {
+  option (open_shen.command) = 2041;
+}
+
+message RoleCombatSkipCardRsp {
+  option (open_shen.command) = 2042;
+  int32 retcode = 1;
+}
+
+message RoleCombatStartFightReq {
+  option (open_shen.command) = 1885;
+}
+
+message RoleCombatStartFightRsp {
+  option (open_shen.command) = 1886;
+  int32 retcode = 1;
+}
+
+message RoleCombatSurrenderReq {
+  option (open_shen.command) = 1921;
+}
+
+message RoleCombatSurrenderRsp {
+  option (open_shen.command) = 1922;
+  int32 retcode = 1;
+  uint32 difficulty_id = 2;
+  repeated .open_shen.proto.RoleCombatLevel level_list = 3;
+}
+
+message RoleCombatTakeOneOffRewardReq {
+  option (open_shen.command) = 2047;
+  repeated uint32 id_list = 1;
+  repeated uint32 extra_id_list = 2;
+}
+
+message RoleCombatTakeOneOffRewardRsp {
+  option (open_shen.command) = 2048;
+  int32 retcode = 1;
+}
+
+message RoleCombatTakeRewardReq {
+  option (open_shen.command) = 2045;
+  repeated uint32 id_list = 1;
+  repeated uint32 extra_id_list = 2;
+}
+
+message RoleCombatTakeRewardRsp {
+  option (open_shen.command) = 2046;
+  int32 retcode = 1;
+}
+
+message RoleCombatTakeStarRewardReq {
+  option (open_shen.command) = 2043;
+  repeated uint32 id_list = 1;
+}
+
+message RoleCombatTakeStarRewardRsp {
+  option (open_shen.command) = 2044;
+  int32 retcode = 1;
+  repeated uint32 taken_id_list = 2;
+}
+
+message RoleCombatTeamAvatar {
+  uint64 avatar_guid = 1;
+  .open_shen.proto.RoleCombatAvatarType avatar_type = 2;
+  uint32 use_time = 3;
+}
+
+message RoleCombatTrialAvatarPreviewReq {
+  option (open_shen.command) = 1915;
+  bool flag = 1;
+}
+
+message RoleCombatTrialAvatarPreviewRsp {
+  option (open_shen.command) = 1916;
+  int32 retcode = 1;
+  repeated .open_shen.proto.AvatarInfo avatar_info_list = 2;
+}
+
+message SceneChangeTagReq {
+  option (open_shen.command) = 2295;
+  uint32 quest_id = 1;
+  bool is_add = 2;
+  uint32 talk_id = 3;
+  uint32 scene_tag_id = 4;
+  uint32 unknown_1 = 5000;
+}
+
+message SceneChangeTagRsp {
+  option (open_shen.command) = 2296;
+  int32 retcode = 1;
+}
+
+message SceneMpUnlockNotify {
+  option (open_shen.command) = 2297;
+  repeated uint32 unlocked_scene_id_list = 1;
+}
+
+message SeeLocalLegendReq {
+  option (open_shen.command) = 2298;
+  uint32 local_legend_id = 1;
+}
+
+message SeeLocalLegendRsp {
+  option (open_shen.command) = 2299;
+  uint32 local_legend_id = 1;
+  int32 retcode = 2;
+}
+
+message SeekerDetectorData {
+  repeated .open_shen.proto.SeekerDetectorMark config_list = 1;
+}
+
+message SeekerDetectorDataNotify {
+  option (open_shen.command) = 2300;
+  uint32 material_id = 1;
+  uint32 scene_id = 2;
+  .open_shen.proto.SeekerDetectorData seeker_detector_data_list = 3;
+  bool is_success = 4;
+}
+
+message SeekerDetectorKey {
+  uint32 config_id = 1;
+  bool is_chest_hidden = 2;
+  uint32 group_id = 3;
+}
+
+message SeekerDetectorMark {
+  .open_shen.proto.Vector mark_pos = 1;
+  .open_shen.proto.SeekerDetectorKey key = 2;
+  uint32 mark_map_layer_id = 3;
+  uint32 widget_seeker_id = 4;
+}
+
+message SegmentCRCInfo {
+  string crc = 1;
+  uint32 size = 2;
+  int32 retcode = 3;
+  uint32 module = 4;
+  uint32 offset = 5;
+}
+
+message SegmentInfo {
+  uint32 offset = 1;
+  uint32 module = 2;
+  uint32 size = 3;
+}
+
+message ServerLogNotify {
+  option (open_shen.command) = 1712;
+  string server_log = 1;
+  .open_shen.proto.ServerLogLevel log_level = 2;
+  .open_shen.proto.ServerLogType log_type = 3;
+}
+
+message ServerTimeNotify {
+  option (open_shen.command) = 1347;
+  uint64 server_time = 1;
+}
+
+message SetFoodStarStateReq {
+  option (open_shen.command) = 2301;
+  uint32 food_id = 1;
+  bool is_starred = 2;
+}
+
+message SetFoodStarStateRsp {
+  option (open_shen.command) = 2302;
+  int32 retcode = 1;
+  uint32 food_id = 2;
+  bool is_starred = 3;
+}
+
+message SetReliquaryStarStateReq {
+  option (open_shen.command) = 2304;
+  bool is_relic_starred = 1;
+  uint64 target_reliquary_guid = 2;
+}
+
+message SetReliquaryStarStateRsp {
+  option (open_shen.command) = 2305;
+  int32 retcode = 1;
+  uint64 target_reliquary_guid = 2;
+  bool is_relic_starred = 3;
+}
+
+message ShowBubbleTalkNotify {
+  option (open_shen.command) = 2308;
+  uint32 gadget_config_id = 1;
+  uint32 group_id = 2;
+  uint32 bubble_talk_id = 3;
+}
+
+message ShowLoadingScreenNotify {
+  option (open_shen.command) = 2309;
+  uint32 template_loading_id = 1;
+  float duration = 2;
+  uint32 textmap_id = 3;
+  bool unknown_1 = 5000;
+}
+
+message ShowMessageNotify {
+  option (open_shen.command) = 1396;
+  repeated .open_shen.proto.MsgParam params = 1;
+  .open_shen.proto.SvrMsgId msg_id = 2;
+}
+
+message SkillOp {
+  uint32 skill_id = 1;
+  uint32 grid_index = 2;
+}
+
+message SkillOpInfo {
+  uint32 grid_index = 1;
+  uint32 skill_id = 2;
+}
+
+message SnezhnayaTrainCallReq {
+  option (open_shen.command) = 2017;
+  .open_shen.proto.SnezhnayaTrainState train_state = 1;
+}
+
+message SnezhnayaTrainStateNotify {
+  option (open_shen.command) = 2018;
+  .open_shen.proto.SnezhnayaTrainState train_state = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message SnowRaceHideSettleInfo {
+  string xbox_gamertag = 1;
+  string nickname = 2;
+  uint32 uid = 3;
+  repeated .open_shen.proto.ExhibitionDisplayInfo card_list = 4;
+  .open_shen.proto.ProfilePicture profile_picture = 5;
+  string online_id = 6;
+}
+
+message SnowRaceHideSettleNotify {
+  option (open_shen.command) = 2310;
+  repeated .open_shen.proto.SnowRaceHideSettleInfo settle_list = 1;
+  repeated uint32 winner_list = 2;
+  bool is_record_score = 3;
+  uint32 hunter_uid = 4;
+  uint32 close_time = 5;
+  uint32 begin_time = 6;
+  bool is_in_play = 7;
+  uint32 cost_time = 8;
+  repeated .open_shen.proto.ExhibitionDisplayInfo score_list = 9;
+}
+
+message StartBladeHeartGalleryReq {
+  option (open_shen.command) = 2312;
+  bool is_cutscene_viewed = 1;
+}
+
+message StrangerChatDataNotify {
+  option (open_shen.command) = 2313;
+  repeated .open_shen.proto.StrangerChatSession outgoing_chat_list = 1;
+  repeated .open_shen.proto.StrangerChatSession accepted_chat_list = 2;
+  repeated .open_shen.proto.StrangerChatSession incoming_chat_list = 3;
+  bool unknown_1 = 5000;
+}
+
+message StrangerChatNotify {
+  option (open_shen.command) = 2314;
+  .open_shen.proto.ChatInfo stranger_chat_info = 1;
+}
+
+message StrangerChatReq {
+  option (open_shen.command) = 2315;
+  uint32 target_uid = 1;
+  oneof kind {
+    string text = 2;
+    uint32 icon = 3;
+  }
+}
+
+message StrangerChatRsp {
+  option (open_shen.command) = 2316;
+  .open_shen.proto.ChatInfo chat_info = 1;
+  uint32 target_uid = 2;
+  uint32 chat_forbidden_endtime = 3;
+  int32 retcode = 4;
+}
+
+message StrangerChatSession {
+  bool is_unread = 1;
+  uint32 target_uid = 2;
+  uint32 unknown_1 = 5000;
+}
+
+message TakeAllForgeOutputReq {
+  option (open_shen.command) = 1732;
+}
+
+message TakeAllForgeOutputRsp {
+  option (open_shen.command) = 1733;
+  repeated int32 retcode_list = 1;
+  repeated .open_shen.proto.ItemHint return_item_list = 2;
+  repeated .open_shen.proto.ItemHint extra_output_item_list = 3;
+  repeated .open_shen.proto.ItemHint output_item_list = 4;
+  int32 retcode = 5;
+}
+
+message TakeAllReunionSignInRewardReq {
+  option (open_shen.command) = 2026;
+  repeated uint32 reward_day_list = 1;
+}
+
+message TakeAllReunionSignInRewardRsp {
+  option (open_shen.command) = 2027;
+  .open_shen.proto.ReunionSignInInfo sign_in_info = 1;
+  int32 retcode = 2;
+}
+
+message TakeBeyondBattlePassMissionPointReq {
+  option (open_shen.command) = 2317;
+  repeated uint32 mission_id_list = 1;
+}
+
+message TakeBeyondBattlePassMissionPointRsp {
+  option (open_shen.command) = 2318;
+  int32 retcode = 1;
+  repeated uint32 mission_id_list = 2;
+}
+
+message TakeBeyondBattlePassRewardReq {
+  option (open_shen.command) = 2319;
+  repeated .open_shen.proto.BeyondBattlePassRewardTakeOption take_option_list = 1;
+}
+
+message TakeBeyondBattlePassRewardRsp {
+  option (open_shen.command) = 2320;
+  int32 retcode = 1;
+  repeated .open_shen.proto.ItemParam item_list = 2;
+  repeated .open_shen.proto.ItemHint beyond_item_hint_list = 3;
+  repeated .open_shen.proto.BeyondBattlePassRewardTakeOption take_option_list = 4;
+}
+
+message TakeDailyTaskScoreRewardReq {
+  option (open_shen.command) = 1789;
+  bool is_claim_daily_attendance = 1;
+}
+
+message TakeDailyTaskScoreRewardRsp {
+  option (open_shen.command) = 1790;
+  int32 retcode = 1;
+  repeated .open_shen.proto.ItemParam item_list = 2;
+  bool is_claim_daily_attendance = 3;
+}
+
+message TakeTowerSkipRewardReq {
+  option (open_shen.command) = 2323;
+}
+
+message TakeTowerSkipRewardRsp {
+  option (open_shen.command) = 2324;
+  int32 retcode = 1;
+  bool unknown_1 = 5000;
+}
+
+message TakeTribalReputationExploreRewardReq {
+  option (open_shen.command) = 1833;
+  repeated uint32 explore_id_list = 1;
+  uint32 tribe_id = 2;
+}
+
+message TakeTribalReputationExploreRewardRsp {
+  option (open_shen.command) = 1834;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  repeated uint32 explore_id_list = 2;
+  int32 retcode = 3;
+  uint32 tribe_id = 4;
+}
+
+message TakeTribalReputationLevelRewardReq {
+  option (open_shen.command) = 1831;
+  uint32 tribe_id = 1;
+  uint32 level = 2;
+}
+
+message TakeTribalReputationLevelRewardRsp {
+  option (open_shen.command) = 1832;
+  uint32 tribe_id = 1;
+  uint32 level = 2;
+  int32 retcode = 3;
+}
+
+message TakeTribalReputationParentQuestReq {
+  option (open_shen.command) = 1835;
+  repeated uint32 parent_quest_list = 1;
+  uint32 tribe_id = 2;
+}
+
+message TakeTribalReputationParentQuestRsp {
+  option (open_shen.command) = 1836;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  repeated uint32 parent_quest_list = 2;
+  int32 retcode = 3;
+  uint32 tribe_id = 4;
+}
+
+message TakeWorldWatcherRewardBatchReq {
+  option (open_shen.command) = 1999;
+  repeated uint32 watcher_id_list = 1;
+}
+
+message TakeWorldWatcherRewardBatchRsp {
+  option (open_shen.command) = 2000;
+  repeated uint32 watcher_id_list = 1;
+  int32 retcode = 2;
+}
+
+message TakeWorldWatcherRewardReq {
+  option (open_shen.command) = 1997;
+  uint32 watcher_id = 1;
+}
+
+message TakeWorldWatcherRewardRsp {
+  option (open_shen.command) = 1998;
+  uint32 watcher_id = 1;
+  int32 retcode = 2;
+}
+
+message TeamHexenzirkelChangeNotify {
+  option (open_shen.command) = 1870;
+  .open_shen.proto.TeamHexenzirkelInfo info = 1;
+}
+
+message TeamHexenzirkelInfo {
+  uint32 hexenzirkel_level = 1;
+}
+
+message TeamMoonPhaseChangeNotify {
+  option (open_shen.command) = 1861;
+  uint32 moon_phase_type = 1;
+  uint32 moon_phase_level = 2;
+  bool is_activate_damselette_free_moon_phase = 3;
+}
+
+message TeyvatCommonReportInfo {
+  uint32 target_uid = 1;
+}
+
+message TowerDefenseEnterDungeonReq {
+  option (open_shen.command) = 2325;
+  bool is_restart = 1;
+  uint32 level_id = 2;
+  repeated uint32 skill_id_list = 3;
+}
+
+message TowerDefenseEnterDungeonRsp {
+  option (open_shen.command) = 2326;
+  bool is_restart = 1;
+  repeated uint32 skill_id_list = 2;
+  uint32 level_id = 3;
+  int32 retcode = 4;
+}
+
+message TowerDefenseOperationNotify {
+  option (open_shen.command) = 2327;
+  int32 retcode = 1;
+  oneof kind {
+    .open_shen.proto.BuildOpInfo build_op_info = 2;
+    .open_shen.proto.DestroyOpInfo destroy_op_info = 3;
+    .open_shen.proto.SkillOpInfo skill_op_info = 4;
+    .open_shen.proto.ArtifactOpInfo artifact_op_info = 5;
+    .open_shen.proto.UpgradeOpInfo upgrade_op_info = 6;
+  }
+}
+
+message TowerDefenseOperationReq {
+  option (open_shen.command) = 2328;
+  oneof op {
+    .open_shen.proto.BuildOp build_op = 1;
+    .open_shen.proto.DestroyOp destroy_op = 2;
+    .open_shen.proto.UpgradeOp upgrade_op = 3;
+    .open_shen.proto.RedrawOp redraw_op = 4;
+    .open_shen.proto.SkillOp skill_op = 5;
+    .open_shen.proto.ConfirmChallengeFinishOp confirm_challenge_finish_op = 6;
+    .open_shen.proto.ArtifactOp artifact_op = 7;
+  }
+}
+
+message TowerDefenseOperationRsp {
+  option (open_shen.command) = 2329;
+  int32 retcode = 1;
+  oneof op {
+    .open_shen.proto.UpgradeOp upgrade_op = 2;
+    .open_shen.proto.BuildOp build_op = 3;
+    .open_shen.proto.SkillOp skill_op = 4;
+    .open_shen.proto.ConfirmChallengeFinishOp confirm_challenge_finish_op = 5;
+    .open_shen.proto.ArtifactOp artifact_op = 6;
+    .open_shen.proto.DestroyOp destroy_op = 7;
+    .open_shen.proto.RedrawOp redraw_op = 8;
+  }
+}
+
+message TribalChapterDataNotify {
+  option (open_shen.command) = 1771;
+  repeated .open_shen.proto.TribalChapterInfo chapter_list = 1;
+}
+
+message TribalChapterInfo {
+  uint32 tribal_chapter_id = 1;
+  uint32 start_time = 2;
+  .open_shen.proto.TribalChapterState state = 3;
+}
+
+message TribalChapterUpdateNotify {
+  option (open_shen.command) = 1772;
+  .open_shen.proto.TribalChapterInfo chapter = 1;
+}
+
+message TribalReputationDataNotify {
+  option (open_shen.command) = 1829;
+  repeated .open_shen.proto.TribalReputationSimpleInfo brief_info_list = 1;
+}
+
+message TribalReputationExpNotify {
+  option (open_shen.command) = 1830;
+  uint32 level = 1;
+  uint32 exp = 2;
+  uint32 old_level = 3;
+  uint32 tribe_id = 4;
+}
+
+message TribalReputationExploreInfo {
+  repeated uint32 taken_explore_reward_list = 1;
+  uint32 explore_percent = 2;
+  bool is_open = 3;
+}
+
+message TribalReputationHuntInfo {
+  bool is_open = 1;
+}
+
+message TribalReputationInfo {
+  repeated uint32 taken_level_reward_list = 1;
+  .open_shen.proto.TribalReputationExploreInfo explore_info = 2;
+  .open_shen.proto.TribalReputationQuestInfo quest_info = 3;
+  .open_shen.proto.TribalReputationHuntInfo hunt_info = 4;
+  uint32 exp = 5;
+  uint32 next_refresh_time = 6;
+  uint32 level = 7;
+  uint32 tribe_id = 8;
+  uint32 max_level = 9;
+  uint32 total_accept_request_num = 10;
+}
+
+message TribalReputationQuestInfo {
+  repeated uint32 taken_parent_quest_reward_list = 1;
+  repeated uint32 finished_parent_quest_list = 2;
+  bool is_open = 3;
+}
+
+message UgcVoteReq {
+  option (open_shen.command) = 2331;
+  .open_shen.proto.UgcType ugc_type = 1;
+  .open_shen.proto.UgcVote ugc_vote = 2;
+  uint64 ugc_guid = 3;
+}
+
+message UgcVoteRsp {
+  option (open_shen.command) = 2332;
+  .open_shen.proto.UgcVote ugc_vote = 1;
+  uint64 ugc_guid = 2;
+  .open_shen.proto.UgcType ugc_type = 3;
+  int32 retcode = 4;
+}
+
+message UiSettingInputTypeNotify {
+  option (open_shen.command) = 2333;
+  .open_shen.proto.UiSettingInputType input_type = 1;
+}
+
+message UnionCmd {
+  bytes body = 1;
+  uint32 message_id = 2;
+}
+
+message UnionCmdNotify {
+  option (open_shen.command) = 1553;
+  repeated .open_shen.proto.UnionCmd cmd_list = 1;
+}
+
+message UnlockExternalSystemQuestReq {
+  option (open_shen.command) = 2334;
+  uint32 external_system_unlock_type = 1;
+  uint32 parent_quest_id = 2;
+}
+
+message UnlockExternalSystemQuestRsp {
+  option (open_shen.command) = 2335;
+  uint32 external_system_unlock_type = 1;
+  uint32 parent_quest_id = 2;
+  int32 retcode = 3;
+}
+
+message UnlockMapLayerGroupReq {
+  option (open_shen.command) = 1894;
+  uint32 map_layer_group_id = 1;
+}
+
+message UnlockMapLayerGroupRsp {
+  option (open_shen.command) = 1895;
+  int32 retcode = 1;
+}
+
+message UpdateRedPointNotify {
+  option (open_shen.command) = 1571;
+  repeated .open_shen.proto.RedPointData red_point_list = 1;
+}
+
+message UpdateWorldWatcherNotify {
+  option (open_shen.command) = 1995;
+  .open_shen.proto.WorldWatcherInfo watcher_info = 1;
+}
+
+message UpgradeOp {
+  repeated uint32 tower_mod_id_list = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  bool is_add_mod = 3;
+}
+
+message UpgradeOpInfo {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message VehiclePhlogistonNotify {
+  option (open_shen.command) = 2019;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  float cur_phlogiston = 2;
+}
+
+message VoiceChatReportInfo {
+  uint32 target_uid = 1;
+}
+
+message WeaponSkinInfo {
+  uint32 weapon_skin_id = 1;
+  repeated uint64 equipped_avatar_guid_list = 2;
+  uint64 expire_time = 3;
+}
+
+message WeekActiveDetailUpdateNotify {
+  option (open_shen.command) = 2338;
+  repeated uint32 completed_day_list = 1;
+  uint32 current_day = 2;
+  uint32 daily_spent_resin = 3;
+  repeated bool unknown_1 = 5000;
+}
+
+message WeekActiveGetRewardReq {
+  option (open_shen.command) = 2339;
+  uint32 progress = 1;
+  uint32 schedule_id = 2;
+}
+
+message WeekActiveGetRewardRsp {
+  option (open_shen.command) = 2340;
+  int32 retcode = 1;
+  uint32 schedule_id = 2;
+  uint32 progress = 3;
+}
+
+message WeekActiveInteractNotify {
+  option (open_shen.command) = 2341;
+  uint32 schedule_id = 1;
+}
+
+message WeekActiveSelectAvatarReq {
+  option (open_shen.command) = 2342;
+  uint32 avatar_id = 1;
+  uint32 schedule_id = 2;
+}
+
+message WeekActiveSelectAvatarRsp {
+  option (open_shen.command) = 2343;
+  uint32 schedule_id = 1;
+  int32 retcode = 2;
+  uint32 avatar_id = 3;
+}
+
+message WelfareDetailInfo {
+}
+
+message WispCageData {
+  .open_shen.proto.Vector rot = 1;
+  uint32 scene_id = 2;
+  uint32 gadget_entity_id = 3 [(open_shen.entity_id) = true];
+  .open_shen.proto.Vector pos = 4;
+  repeated .open_shen.proto.ItemParam last_used_material_list = 5;
+  .open_shen.proto.WispCageState state = 6;
+  uint32 collect_finish_time = 7;
+}
+
+message WispCageDataNotify {
+  option (open_shen.command) = 2344;
+  .open_shen.proto.WispCageData wisp_cage_data = 1;
+}
+
+message WispCageDeliverItemReq {
+  option (open_shen.command) = 2345;
+  repeated .open_shen.proto.ItemParam item_param_list = 1;
+}
+
+message WispCageDeliverItemRsp {
+  option (open_shen.command) = 2346;
+  int32 retcode = 1;
+}
+
+message WispCageTakeRewardReq {
+  option (open_shen.command) = 2347;
+}
+
+message WispCageTakeRewardRsp {
+  option (open_shen.command) = 2348;
+  int32 retcode = 1;
+}
+
+message WitchNicoleRoomInfo {
+  uint32 uid = 1;
+  uint32 next_refresh_time = 2;
+  bool is_room_open = 3;
+}
+
+message WitchNicoleRoomInfoNotify {
+  option (open_shen.command) = 2349;
+  .open_shen.proto.WitchNicoleRoomInfo info = 1;
+}
+
+message WorldPlayerRTTNotify {
+  option (open_shen.command) = 1655;
+  repeated .open_shen.proto.PlayerRTTInfo player_rtt_list = 1;
+}
+
+message WorldWatcherAllDataNotify {
+  option (open_shen.command) = 1994;
+  repeated .open_shen.proto.WorldWatcherInfo watcher_info_list = 1;
+}
+
+message WorldWatcherInfo {
+  uint32 watcher_id = 1;
+  uint32 cur_progress = 2;
+  uint32 total_progress = 3;
+  bool is_taken_reward = 4;
+  map<uint32, int32> gallery_state_map = 5;
+}
+
+message WorldWatcherInfoUpdateNotify {
+  option (open_shen.command) = 1996;
+  repeated .open_shen.proto.WorldWatcherInfo watcher_info_list = 1;
+}

@@ -1,0 +1,72 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_misc.proto";
+import "define.proto";
+import "open_shen/options.proto";
+
+message BlossomBriefInfo {
+  .open_shen.proto.Vector pos = 1;
+  uint32 city_id = 2;
+  uint32 reward_id = 3;
+  uint32 monster_level = 4;
+  uint32 state = 5;
+  uint32 refresh_id = 6;
+  uint32 circle_camp_id = 7;
+  uint32 scene_id = 8;
+  bool is_guide_opened = 9;
+  uint32 resin = 10;
+}
+
+message BlossomBriefInfoNotify {
+  option (open_shen.command) = 166;
+  repeated .open_shen.proto.BlossomBriefInfo brief_info_list = 1;
+}
+
+message BlossomChestCreateNotify {
+  option (open_shen.command) = 167;
+  uint32 circle_camp_id = 1;
+  uint32 refresh_id = 2;
+}
+
+message BlossomScheduleInfo {
+  uint32 progress = 1;
+  uint32 finish_progress = 2;
+  uint32 circle_camp_id = 3;
+  uint32 round = 4;
+  uint32 state = 5;
+  uint32 refresh_id = 6;
+}
+
+message GetBlossomBriefInfoListReq {
+  option (open_shen.command) = 685;
+  repeated uint32 city_id_list = 1;
+}
+
+message GetBlossomBriefInfoListRsp {
+  option (open_shen.command) = 686;
+  repeated .open_shen.proto.BlossomBriefInfo brief_info_list = 1;
+  int32 retcode = 2;
+}
+
+message OpenBlossomCircleCampGuideNotify {
+  option (open_shen.command) = 1034;
+  repeated uint32 circle_camp_id_list = 1;
+  uint32 refresh_id = 2;
+}
+
+message WorldOwnerBlossomBriefInfoNotify {
+  option (open_shen.command) = 1649;
+  repeated .open_shen.proto.BlossomBriefInfo brief_info_list = 1;
+}
+
+message WorldOwnerBlossomScheduleInfoNotify {
+  option (open_shen.command) = 1650;
+  .open_shen.proto.BlossomScheduleInfo schedule_info = 1;
+}
+
+message WorldOwnerPlayerDataNotify {
+  option (open_shen.command) = 2350;
+  .open_shen.proto.MiscRenameData misc_rename_data = 1;
+  map<uint32, .open_shen.proto.PropValue> prop_map = 2;
+}

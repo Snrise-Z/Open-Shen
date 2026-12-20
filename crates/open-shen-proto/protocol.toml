@@ -1,0 +1,22 @@
+format = 1
+crate_prefix = "open_shen_proto"
+
+[base]
+dir = "base/proto"
+shared = ["define.proto", "retcode.proto", "packet_head.proto"]
+
+[[version]]
+name = "v72"
+client = "7.2"
+first_packets = ["GetPlayerTokenReq"]
+entity_id_shift = 27
+entity_index_bits = 27
+client_entity_mark = 0x7E00000
+
+[[version]]
+name = "v73"
+client = "7.3"
+first_packets = ["GetPlayerTokenReq"]
+entity_id_shift = 27
+entity_index_bits = 27
+client_entity_mark = 0x7E00000

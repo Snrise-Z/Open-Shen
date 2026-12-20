@@ -1,0 +1,138 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message AvatarSkillChangeNotify {
+  option (open_shen.command) = 123;
+  uint64 avatar_guid = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 old_level = 3;
+  uint32 cur_level = 4;
+  uint32 skill_depot_id = 5;
+  uint32 avatar_skill_id = 6;
+}
+
+message AvatarSkillDepotChangeNotify {
+  option (open_shen.command) = 124;
+  repeated uint32 proud_skill_list = 1;
+  map<uint32, uint32> skill_level_map = 2;
+  map<uint32, uint32> proud_skill_extra_level_map = 3;
+  repeated uint32 talent_id_list = 4;
+  uint64 avatar_guid = 5;
+  uint32 entity_id = 6 [(open_shen.entity_id) = true];
+  uint32 skill_depot_id = 7;
+  uint32 core_proud_skill_level = 8;
+  repeated uint32 special_proud_skill_list = 5000;
+  repeated uint32 unlocked_skill_depot_id_list = 5001;
+}
+
+message AvatarSkillInfoNotify {
+  option (open_shen.command) = 125;
+  map<uint32, .open_shen.proto.AvatarSkillInfo> skill_map = 1;
+  uint64 guid = 2;
+}
+
+message AvatarSkillMaxChargeCountNotify {
+  option (open_shen.command) = 126;
+  uint64 avatar_guid = 1;
+  uint32 skill_id = 2;
+  uint32 max_charge_count = 3;
+}
+
+message AvatarSkillUpgradeReq {
+  option (open_shen.command) = 127;
+  uint32 old_level = 1;
+  uint32 avatar_skill_id = 2;
+  uint64 avatar_guid = 3;
+}
+
+message AvatarSkillUpgradeRsp {
+  option (open_shen.command) = 128;
+  uint64 avatar_guid = 1;
+  uint32 cur_level = 2;
+  uint32 old_level = 3;
+  int32 retcode = 4;
+  uint32 avatar_skill_id = 5;
+}
+
+message AvatarTeamResonanceInfo {
+  repeated uint32 del_team_resonance_id_list = 1;
+  repeated uint32 add_team_resonance_id_list = 2;
+  uint64 avatar_guid = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message AvatarUnlockTalentNotify {
+  option (open_shen.command) = 131;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint64 avatar_guid = 2;
+  uint32 skill_depot_id = 3;
+  uint32 talent_id = 4;
+}
+
+message BigTalentPointConvertReq {
+  option (open_shen.command) = 158;
+  repeated uint64 item_guid_list = 1;
+  uint64 avatar_guid = 2;
+}
+
+message BigTalentPointConvertRsp {
+  option (open_shen.command) = 2187;
+  uint64 avatar_guid = 1;
+  int32 retcode = 2;
+}
+
+message CanUseSkillNotify {
+  option (open_shen.command) = 188;
+  bool is_can_use_skill = 1;
+}
+
+message ProudSkillChangeNotify {
+  option (open_shen.command) = 1165;
+  repeated uint32 proud_skill_list = 1;
+  uint32 skill_depot_id = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  uint64 avatar_guid = 4;
+}
+
+message ProudSkillExtraLevelNotify {
+  option (open_shen.command) = 1166;
+  uint32 talent_type = 1;
+  uint32 extra_level = 2;
+  uint32 talent_index = 3;
+  uint64 avatar_guid = 4;
+}
+
+message ProudSkillUpgradeReq {
+  option (open_shen.command) = 1167;
+  uint64 avatar_guid = 1;
+  uint32 proud_skill_id = 2;
+  uint32 old_proud_skill_level = 3;
+}
+
+message ProudSkillUpgradeRsp {
+  option (open_shen.command) = 1168;
+  uint32 proud_skill_id = 1;
+  int32 retcode = 2;
+  uint64 avatar_guid = 3;
+}
+
+message TeamResonanceChangeNotify {
+  option (open_shen.command) = 1489;
+  repeated .open_shen.proto.AvatarTeamResonanceInfo info_list = 1;
+}
+
+message UnlockAvatarTalentReq {
+  option (open_shen.command) = 1554;
+  uint64 avatar_guid = 1;
+  uint32 talent_id = 2;
+}
+
+message UnlockAvatarTalentRsp {
+  option (open_shen.command) = 1555;
+  uint64 avatar_guid = 1;
+  uint32 talent_id = 2;
+  int32 retcode = 3;
+}

@@ -1,0 +1,788 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message AddNewUgcDungeonReq {
+  option (open_shen.command) = 2051;
+  .open_shen.proto.UgcDungeonSetting dungeon_setting = 1;
+  uint32 dungeon_id = 2;
+  uint32 room_config_id = 3;
+}
+
+message AddNewUgcDungeonRsp {
+  option (open_shen.command) = 2052;
+  int32 retcode = 1;
+  uint64 guid = 2;
+}
+
+message ChangePublishedUgcDungeonSettingReq {
+  option (open_shen.command) = 2088;
+  uint64 guid = 1;
+  bool is_allow_import = 2;
+}
+
+message ChangePublishedUgcDungeonSettingRsp {
+  option (open_shen.command) = 2089;
+  int32 retcode = 1;
+  bool is_allow_import = 2;
+  uint64 guid = 3;
+}
+
+message ChangeUgcDungeonEditRoomReq {
+  option (open_shen.command) = 2057;
+  uint64 guid = 1;
+  uint32 room_id = 2;
+}
+
+message ChangeUgcDungeonEditRoomRsp {
+  option (open_shen.command) = 2058;
+  uint64 guid = 1;
+  int32 retcode = 2;
+  uint32 room_id = 3;
+}
+
+message CheckUgcDungeonFeatureSwitchReq {
+  option (open_shen.command) = 1968;
+}
+
+message CheckUgcDungeonFeatureSwitchRsp {
+  option (open_shen.command) = 1969;
+  int32 retcode = 1;
+}
+
+message DelUgcDungeonReq {
+  option (open_shen.command) = 2055;
+  uint64 guid = 1;
+}
+
+message DelUgcDungeonRsp {
+  option (open_shen.command) = 2056;
+  uint64 guid = 1;
+  int32 retcode = 2;
+}
+
+message EditUgcDungeonBriefNotify {
+  option (open_shen.command) = 404;
+  .open_shen.proto.UgcDungeonBrief dungeon_brief = 1;
+}
+
+message EditUgcDungeonNotify {
+  option (open_shen.command) = 405;
+  .open_shen.proto.UgcDungeon ugc_dungeon = 1;
+  repeated uint32 new_room_list = 2;
+  uint32 cur_room_id = 3;
+}
+
+message EditUgcDungeonReq {
+  option (open_shen.command) = 2059;
+  uint64 guid = 1;
+}
+
+message EditUgcDungeonRsp {
+  option (open_shen.command) = 2060;
+  int32 retcode = 1;
+}
+
+message EditUgcDungeonSettingNotify {
+  option (open_shen.command) = 406;
+  .open_shen.proto.UgcDungeon ugc_dungeon = 1;
+  repeated uint32 new_room_list = 2;
+}
+
+message EnterUgcDungeonReq {
+  option (open_shen.command) = 2049;
+  repeated .open_shen.proto.UgcDungeonCandidateTeamAvatarInfo avatar_info_list = 1;
+  uint32 room_id = 2;
+  uint64 dungeon_guid = 3;
+  uint32 dungeon_id = 4;
+  .open_shen.proto.EnterUgcDungeonType enter_type = 5;
+}
+
+message EnterUgcDungeonRsp {
+  option (open_shen.command) = 2050;
+  int32 retcode = 1;
+  .open_shen.proto.EnterUgcDungeonType enter_type = 2;
+}
+
+message GetUgcDungeonBriefListReq {
+  option (open_shen.command) = 1966;
+  string share_code = 1;
+  .open_shen.proto.GetUgcDungeonBriefType get_brief_type = 2;
+}
+
+message GetUgcDungeonBriefListRsp {
+  option (open_shen.command) = 1967;
+  repeated .open_shen.proto.UgcDungeonBrief brief_list = 1;
+  repeated .open_shen.proto.UgcDungeonStarredRoomData starred_room_list = 2;
+  int32 retcode = 3;
+  .open_shen.proto.GetUgcDungeonBriefType get_brief_type = 4;
+}
+
+message LikeUgcDungeonReq {
+  option (open_shen.command) = 2090;
+  uint64 dungeon_guid = 1;
+  bool is_like = 2;
+}
+
+message LikeUgcDungeonRsp {
+  option (open_shen.command) = 2091;
+  int32 retcode = 1;
+}
+
+message PublishUgcDungeonReq {
+  option (open_shen.command) = 2086;
+  repeated uint32 tag_list = 1;
+  bool is_allow_import = 2;
+  uint64 guid = 3;
+}
+
+message PublishUgcDungeonResultNotify {
+  option (open_shen.command) = 2279;
+  bool is_pass_audit = 1;
+  uint32 result = 2;
+  uint64 guid = 3;
+}
+
+message PublishUgcDungeonRsp {
+  option (open_shen.command) = 2087;
+  int32 retcode = 1;
+  uint64 guid = 2;
+}
+
+message RestartUgcDungeonReq {
+  option (open_shen.command) = 2068;
+}
+
+message RestartUgcDungeonRsp {
+  option (open_shen.command) = 2069;
+  int32 retcode = 1;
+}
+
+message SaveUgcDungeonDataReq {
+  option (open_shen.command) = 2053;
+  .open_shen.proto.UgcDungeonSetting dungeon_setting = 1;
+  repeated .open_shen.proto.UgcDungeonRoom room_list = 2;
+  uint64 guid = 3;
+  bool is_update_setting = 4;
+  bool is_update_room = 5;
+}
+
+message SaveUgcDungeonDataRsp {
+  option (open_shen.command) = 2054;
+  int32 retcode = 1;
+  uint32 next_can_save_time = 2;
+}
+
+message SaveUgcDungeonDeploymentReq {
+  option (open_shen.command) = 1262;
+  .open_shen.proto.UgcDungeonRoom room_data = 1;
+  uint64 guid = 2;
+}
+
+message SaveUgcDungeonDeploymentRsp {
+  option (open_shen.command) = 2061;
+  int32 retcode = 1;
+}
+
+message UgcChestGadget {
+  repeated .open_shen.proto.UgcGadgetItemInfo chest_drop_item_info_list = 1;
+}
+
+message UgcDungeon {
+  .open_shen.proto.UgcDungeonSetting dungeon_setting = 1;
+  repeated .open_shen.proto.UgcDungeonRoom room_list = 2;
+  uint32 dungeon_id = 3;
+  uint64 dungeon_guid = 4;
+}
+
+message UgcDungeonAvatarTeamInfoNotify {
+  repeated uint64 avail_avatar_guid_list = 1;
+  uint32 allow_avatar_count = 2;
+}
+
+message UgcDungeonBackToEditReq {
+  option (open_shen.command) = 2070;
+}
+
+message UgcDungeonBackToEditRsp {
+  option (open_shen.command) = 2071;
+  int32 retcode = 1;
+}
+
+message UgcDungeonBrief {
+  .open_shen.proto.UgcDungeonSocialData social_data = 1;
+  string share_code = 2;
+  repeated .open_shen.proto.UgcDungeonRoomBrief room_brief_list = 3;
+  string creator_nickname = 4;
+  .open_shen.proto.UgcDungeonSetting dungeon_setting = 5;
+  repeated uint32 tag_list = 6;
+  uint32 creator_uid = 7;
+  uint32 dungeon_state = 8;
+  bool is_can_publish = 9;
+  bool is_allow_import = 10;
+  bool is_have_published = 11;
+  bool is_psn_platform = 12;
+  uint32 latest_save_time = 13;
+  uint64 dungeon_guid = 14;
+  uint32 first_publish_time = 15;
+  uint32 dungeon_id = 16;
+  uint32 publish_time = 17;
+  .open_shen.proto.EditUgcDungeonState edit_state = 18;
+}
+
+message UgcDungeonCandidateTeamAvatarInfo {
+  .open_shen.proto.UgcDungeonCandidateAvatarType avatar_type = 1;
+  uint32 ugc_avatar_id = 2;
+  uint32 costume_id = 3;
+}
+
+message UgcDungeonCandidateTeamCreateReq {
+  option (open_shen.command) = 1529;
+  uint32 dungeon_id = 1;
+  .open_shen.proto.EnterUgcDungeonType enter_type = 2;
+  uint64 dungeon_guid = 3;
+}
+
+message UgcDungeonCandidateTeamCreateRsp {
+  option (open_shen.command) = 1530;
+  .open_shen.proto.UgcDungeon ugc_dungeon = 1;
+  int32 retcode = 2;
+  .open_shen.proto.EnterUgcDungeonType enter_type = 3;
+}
+
+message UgcDungeonDataNotify {
+  option (open_shen.command) = 1531;
+  repeated .open_shen.proto.UgcDungeonBrief my_ugc_brief_list = 1;
+}
+
+message UgcDungeonExitStuckReq {
+  option (open_shen.command) = 2062;
+}
+
+message UgcDungeonExitStuckRsp {
+  option (open_shen.command) = 2063;
+  int32 retcode = 1;
+}
+
+message UgcDungeonFeatureSwitchNotify {
+  bool MAELBHOLLJL = 1;
+  bool OCKAFKEMPHD = 2;
+}
+
+message UgcDungeonImportReq {
+  option (open_shen.command) = 2074;
+  .open_shen.proto.UgcDungeonImportOpType op_type = 1;
+  .open_shen.proto.UgcDungeonImportSourceType source_type = 2;
+  uint32 room_id = 3;
+  uint64 dungeon_guid = 4;
+}
+
+message UgcDungeonImportRsp {
+  option (open_shen.command) = 2075;
+  int32 retcode = 1;
+}
+
+message UgcDungeonLeftDeathCountNotify {
+  option (open_shen.command) = 1532;
+  uint32 left_death_count = 1;
+}
+
+message UgcDungeonMonsterWaveNextWaveNotify {
+  uint32 next_wave_interval = 1;
+}
+
+message UgcDungeonOfficialUploadNotify {
+  option (open_shen.command) = 1533;
+  string file_name = 1;
+  string json_str = 2;
+  uint64 official_guid = 3;
+}
+
+message UgcDungeonOpStarredDungeonReq {
+  option (open_shen.command) = 1534;
+  bool is_add = 1;
+  uint64 dungeon_guid = 2;
+}
+
+message UgcDungeonOpStarredDungeonRsp {
+  option (open_shen.command) = 1535;
+  bool is_add = 1;
+  int32 retcode = 2;
+  uint64 dungeon_guid = 3;
+}
+
+message UgcDungeonOpStarredRoomReq {
+  option (open_shen.command) = 1536;
+  bool is_add = 1;
+  uint32 room_id = 2;
+  uint64 dungeon_guid = 3;
+}
+
+message UgcDungeonOpStarredRoomRsp {
+  option (open_shen.command) = 1537;
+  uint64 dungeon_guid = 1;
+  bool is_add = 2;
+  int32 retcode = 3;
+  uint32 room_id = 4;
+}
+
+message UgcDungeonPlayAllDataNotify {
+  option (open_shen.command) = 1538;
+  .open_shen.proto.UgcDungeon ugc_dungeon = 1;
+  .open_shen.proto.UgcDungeonBrief ugc_brief_data = 2;
+  uint32 cur_score = 3;
+  uint32 enter_type = 4;
+  uint32 left_death_count = 5;
+  uint32 cur_room_id = 6;
+}
+
+message UgcDungeonPlayRecord {
+  uint64 dungeon_guid = 1;
+  uint32 score = 2;
+  .open_shen.proto.UgcDungeonSettleType settle_type = 3;
+  uint32 used_time = 4;
+  uint32 version = 5;
+}
+
+message UgcDungeonPlayRecordNotify {
+  option (open_shen.command) = 1539;
+  repeated .open_shen.proto.UgcDungeonPlayRecord play_record_list = 1;
+}
+
+message UgcDungeonPlayerPersonalScore {
+  .open_shen.proto.ProfilePicture profile_picture = 1;
+  uint32 chest_score = 2;
+  uint32 uid = 3;
+  uint32 coin_score = 4;
+  uint32 monster_score = 5;
+}
+
+message UgcDungeonRoom {
+  .open_shen.proto.UgcDungeonRoomDisplayData display_data = 1;
+  .open_shen.proto.UgcDungeonRoomSetting room_setting = 2;
+  .open_shen.proto.UgcDungeonRoomDeployment room_deployment = 3;
+  uint32 room_config_id = 4;
+  bool is_add = 5;
+  uint32 room_slot_index = 6;
+  uint32 total_cost = 7;
+  uint32 room_id = 8;
+}
+
+message UgcDungeonRoomBrief {
+  .open_shen.proto.UgcDungeonRoomSetting room_setting = 1;
+  .open_shen.proto.UgcDungeonRoomDisplayData display_data = 2;
+  uint32 room_id = 3;
+  uint32 room_config_id = 4;
+}
+
+message UgcDungeonRoomDeployment {
+  repeated .open_shen.proto.UgcSuite suite_list = 1;
+  repeated .open_shen.proto.UgcTrigger trigger_list = 2;
+  repeated .open_shen.proto.UgcGadget gadget_list = 3;
+  repeated .open_shen.proto.UgcMonsterWave monster_wave_list = 4;
+  repeated .open_shen.proto.UgcMonster monster_list = 5;
+  repeated .open_shen.proto.UgcMonsterGroup monster_group_list = 6;
+}
+
+message UgcDungeonRoomDisplayData {
+  repeated uint32 elite_monster_id_list = 1;
+  repeated .open_shen.proto.Vector end_pos_list = 2;
+  repeated .open_shen.proto.UgcDungeonRoomEntryInfoData entry_info_list = 3;
+  bool is_has_monster = 4;
+  bool is_has_avatar_shop = 5;
+  bool is_has_buff_shop = 6;
+}
+
+message UgcDungeonRoomEntryInfoData {
+  .open_shen.proto.Vector pos = 1;
+  bool is_host = 2;
+}
+
+message UgcDungeonRoomSetting {
+  uint32 target_kill_monster_num = 1;
+  uint32 target_coin_num = 2;
+  bool is_apply_coin_num = 3;
+  bool is_apply_room_settle = 4;
+  bool is_apply_kill_monster = 5;
+}
+
+message UgcDungeonScoreNotify {
+  option (open_shen.command) = 1540;
+  uint32 cur_score = 1;
+}
+
+message UgcDungeonSetting {
+  repeated uint32 score_condition_list = 1;
+  repeated uint32 allow_ugc_avatar_id_list = 2;
+  uint32 max_player_num = 3;
+  uint32 MDPMJADANLD = 4;
+  uint32 max_allow_death_count = 5;
+  uint32 total_seconds = 6;
+  uint32 target_score = 7;
+  uint32 preset_type = 8;
+  bool is_ban_skill = 9;
+  .open_shen.proto.UgcDungeonSettleType settle_type = 10;
+}
+
+message UgcDungeonSettleNotify {
+  option (open_shen.command) = 1541;
+  repeated .open_shen.proto.UgcDungeonPlayerPersonalScore personal_score_list = 1;
+  bool is_starred = 2;
+  bool is_can_publish = 3;
+  bool is_final_succ = 4;
+  bool is_my_ugc_dungeon = 5;
+  bool is_liked = 6;
+  bool is_own_player = 7;
+  uint32 enter_type = 8;
+  uint32 room_settle_score = 9;
+  uint32 used_time = 10;
+  uint32 start_player_count = 11;
+  uint32 total_score = 12;
+  uint32 gallery_reason = 13;
+}
+
+message UgcDungeonSocialData {
+  uint32 starred_count = 1;
+  uint32 play_count = 2;
+  uint32 like_count = 3;
+  uint32 win_count = 4;
+}
+
+message UgcDungeonStarredDungeonAndRoomNotify {
+  option (open_shen.command) = 1542;
+  repeated uint64 starred_dungeon_list = 1;
+  repeated .open_shen.proto.UgcDungeonStarredRoomData starred_room_list = 2;
+}
+
+message UgcDungeonSwitchRoomInviteInfo {
+  repeated .open_shen.proto.UgcDungeonSwitchRoomPlayerInfo player_info_list = 1;
+  uint32 expire_timestamp = 2;
+  uint32 invite_uid = 3;
+}
+
+message UgcDungeonSwitchRoomInviteInfoNotify {
+  .open_shen.proto.UgcDungeonSwitchRoomInviteInfo invite_info = 1;
+}
+
+message UgcDungeonSwitchRoomInviteReplyNotify {
+  option (open_shen.command) = 1543;
+  bool is_accept = 1;
+  uint32 uid = 2;
+}
+
+message UgcDungeonSwitchRoomInviteReplyReq {
+  option (open_shen.command) = 2066;
+  bool is_accept = 1;
+}
+
+message UgcDungeonSwitchRoomInviteReplyRsp {
+  option (open_shen.command) = 2067;
+  int32 retcode = 1;
+}
+
+message UgcDungeonSwitchRoomInviteResultNotify {
+  option (open_shen.command) = 1544;
+  bool is_succ = 1;
+}
+
+message UgcDungeonSwitchRoomPlayerInfo {
+  .open_shen.proto.UgcDungeonSwitchRoomInviteState state = 1;
+  uint32 uid = 2;
+}
+
+message UgcDungeonSwitchRoomReq {
+  option (open_shen.command) = 2064;
+}
+
+message UgcDungeonSwitchRoomRsp {
+  option (open_shen.command) = 2065;
+  int32 retcode = 1;
+}
+
+message UgcGadget {
+  .open_shen.proto._UgcEntityBasicInfo basic_info = 1;
+  bool is_default_hide = 2;
+  uint32 default_gadget_state_id = 3;
+  oneof param {
+    .open_shen.proto.UgcChestGadget chest_info = 4;
+    .open_shen.proto.UgcShopGadget shop_info = 5;
+  }
+}
+
+message UgcGadgetItemInfo {
+  uint32 item_num = 1;
+  uint32 item_id = 2;
+}
+
+message UgcGetShopGadgetInfoReq {
+  option (open_shen.command) = 1545;
+  uint32 group_id = 1;
+  uint32 shop_guid = 2;
+}
+
+message UgcGetShopGadgetInfoRsp {
+  option (open_shen.command) = 2076;
+  .open_shen.proto.UgcRuntimePackInfo shop_pack_info = 1;
+  repeated .open_shen.proto.UgcItemInfo shop_edit_item_info_list = 2;
+  uint32 shop_guid = 3;
+  int32 retcode = 4;
+  uint32 group_id = 5;
+}
+
+message UgcItemInfo {
+  uint32 item_num = 1;
+  uint32 item_id = 2;
+}
+
+message UgcMonster {
+  .open_shen.proto._UgcEntityBasicInfo basic_info = 1;
+}
+
+message UgcMonsterGroup {
+  repeated uint32 monster_guid_list = 1;
+  .open_shen.proto._UgcEntityBasicInfo basic_info = 2;
+  uint32 monster_level_id = 3;
+  bool is_default_hide = 4;
+  bool is_drop_coin = 5;
+  bool is_drop_exp = 6;
+}
+
+message UgcMonsterWave {
+  .open_shen.proto._UgcEntityBasicInfo basic_info = 1;
+  repeated uint32 monster_group_guid_list = 2;
+  bool is_drop_exp = 3;
+  bool is_default_hide = 4;
+  bool is_drop_coin = 5;
+  uint32 wave_count = 6;
+  uint32 wave_interval = 7;
+}
+
+message UgcPlayerAddItemOverStackNotify {
+  option (open_shen.command) = 1547;
+  repeated .open_shen.proto.UgcItemInfo over_stack_item_info_list = 1;
+  int32 error_code = 2;
+}
+
+message UgcPlayerAssembleBuffReq {
+  option (open_shen.command) = 2079;
+  repeated uint32 buff_id_list = 1;
+}
+
+message UgcPlayerAssembleBuffRsp {
+  option (open_shen.command) = 1548;
+  repeated uint32 buff_id_list = 1;
+  int32 retcode = 2;
+}
+
+message UgcPlayerBuffNotify {
+  repeated uint32 buff_id_list = 1;
+}
+
+message UgcPlayerBuyItemInShopReq {
+  option (open_shen.command) = 1549;
+  repeated .open_shen.proto.UgcItemInfo buy_item_info_list = 1;
+  uint32 shop_guid = 2;
+  uint32 group_id = 3;
+}
+
+message UgcPlayerBuyItemInShopRsp {
+  option (open_shen.command) = 1550;
+  repeated .open_shen.proto.UgcItemInfo buy_item_info_list = 1;
+  uint32 group_id = 2;
+  int32 retcode = 3;
+  uint32 shop_guid = 4;
+}
+
+message UgcPlayerBuyTowerReq {
+  option (open_shen.command) = 2077;
+  uint32 target_tower_id = 1;
+  uint32 target_tower_state = 2;
+  uint32 group_id = 3;
+  uint32 tower_guid = 4;
+}
+
+message UgcPlayerBuyTowerRsp {
+  option (open_shen.command) = 2078;
+  uint32 group_id = 1;
+  uint32 tower_guid = 2;
+  uint32 target_tower_state = 3;
+  int32 retcode = 4;
+  uint32 target_tower_id = 5;
+}
+
+message UgcPlayerItemAddNotify {
+  repeated .open_shen.proto.UgcItemInfo item_info_list = 1;
+}
+
+message UgcPlayerOpenChestReq {
+  option (open_shen.command) = 2080;
+  uint32 chest_guid = 1;
+  uint32 group_id = 2;
+}
+
+message UgcPlayerOpenChestRsp {
+  option (open_shen.command) = 2081;
+  uint32 group_id = 1;
+  int32 retcode = 2;
+  uint32 chest_guid = 3;
+}
+
+message UgcPlayerRuntimePackInfoNotify {
+  .open_shen.proto.UgcRuntimePackInfo player_pack_info = 1;
+}
+
+message UgcPlayerTeamLevelNotify {
+  uint32 pre_team_level = 1;
+  uint32 cur_level_need_exp = 2;
+  uint32 cur_level_exp = 3;
+  uint32 team_level = 4;
+}
+
+message UgcPlayerTowerLevelUpReq {
+  option (open_shen.command) = 2082;
+  uint32 target_level_config_id = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message UgcPlayerTowerLevelUpRsp {
+  option (open_shen.command) = 2083;
+  uint32 target_level_config_id = 1;
+  int32 retcode = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message UgcPlayerTowerRemoveNotify {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message UgcPlayerTowerRemoveReq {
+  option (open_shen.command) = 2084;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message UgcPlayerTowerRemoveRsp {
+  option (open_shen.command) = 2085;
+  int32 retcode = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message UgcRuntimePackInfo {
+  repeated .open_shen.proto.UgcItemInfo item_info_list = 1;
+}
+
+message UgcSetUpAvatarTeamReq {
+  option (open_shen.command) = 2072;
+  repeated uint64 team_guid_list = 1;
+  uint64 cur_avatar_guid = 2;
+}
+
+message UgcSetUpAvatarTeamRsp {
+  option (open_shen.command) = 2073;
+  int32 retcode = 1;
+}
+
+message UgcShopGadget {
+  repeated .open_shen.proto.UgcGadgetItemInfo shop_item_info_list = 1;
+  uint32 random_item_num = 2;
+}
+
+message UgcShopGadgetInfoNotify {
+  .open_shen.proto.UgcRuntimePackInfo shop_pack_info = 1;
+  uint32 shop_guid = 2;
+  uint32 group_id = 3;
+}
+
+message UgcSuite {
+  repeated uint32 trigger_guid_list = 1;
+  repeated uint32 monster_wave_guid_list = 2;
+  .open_shen.proto._UgcEntityBasicInfo basic_info = 3;
+  repeated uint32 gadget_guid_list = 4;
+  repeated uint32 monster_group_guid_list = 5;
+}
+
+message UgcTowerBoughtSuccNotify {
+  uint32 group_id = 1;
+  uint32 bought_tower_id = 2;
+  uint32 tower_guid = 3;
+}
+
+message UgcTowerLevelUpNotify {
+  option (open_shen.command) = 1551;
+  uint32 level = 1;
+  uint32 entity = 2;
+}
+
+message UgcTrigger {
+  repeated .open_shen.proto.UgcTriggerCondition condition_list = 1;
+  repeated .open_shen.proto.UgcTriggerAction action_list = 2;
+  uint32 guid = 3;
+}
+
+message UgcTriggerAction {
+  uint32 config_id = 1;
+  oneof param {
+    .open_shen.proto.UgcTriggerActionChangeGadgetState change_gadget_state = 2;
+    .open_shen.proto.UgcTriggerActionActiveGadget active_gadget = 3;
+    .open_shen.proto.UgcTriggerActionDeactiveGadget deactive_gadget = 4;
+    .open_shen.proto.UgcTriggerActionActiveMonsterGroup active_monster_group = 5;
+    .open_shen.proto.UgcTriggerActionActiveMonsterWave active_monster_wave = 6;
+    .open_shen.proto.UgcTriggerActionDeactiveMonsterWaveCurrentGroup deactive_monster_wave_current_group = 7;
+  }
+}
+
+message UgcTriggerActionActiveGadget {
+  uint32 gadget_guid = 1;
+}
+
+message UgcTriggerActionActiveMonsterGroup {
+  uint32 monster_group_guid = 1;
+}
+
+message UgcTriggerActionActiveMonsterWave {
+  uint32 monster_wave_guid = 1;
+}
+
+message UgcTriggerActionChangeGadgetState {
+  uint32 gadget_state = 1;
+  uint32 gadget_guid = 2;
+}
+
+message UgcTriggerActionDeactiveGadget {
+  uint32 gadget_guid = 1;
+}
+
+message UgcTriggerActionDeactiveMonsterWaveCurrentGroup {
+  uint32 monster_wave_guid = 1;
+}
+
+message UgcTriggerCondition {
+  uint32 config_id = 1;
+  oneof param {
+    .open_shen.proto.UgcTriggerConditionGadgetStateChange gadget_state_change = 2;
+    .open_shen.proto.UgcTriggerConditionMonsterGroupDeactive monster_group_deactive = 3;
+    .open_shen.proto.UgcTriggerConditionMonsterWaveDeactive monster_wave_deactive = 4;
+    .open_shen.proto.UgcTriggerConditionGadgetDeactive gadget_deactive = 5;
+  }
+}
+
+message UgcTriggerConditionGadgetDeactive {
+  uint32 gadget_guid = 1;
+}
+
+message UgcTriggerConditionGadgetStateChange {
+  uint32 gadget_guid = 1;
+  uint32 gadget_state = 2;
+}
+
+message UgcTriggerConditionMonsterGroupDeactive {
+  uint32 monster_group_guid = 1;
+}
+
+message UgcTriggerConditionMonsterWaveDeactive {
+  uint32 monster_wave_guid = 1;
+}
+
+message _UgcEntityBasicInfo {
+}

@@ -1,0 +1,87 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message BonusActivityInfo {
+  uint32 bonus_activity_id = 1;
+  uint32 state = 2;
+}
+
+message BonusActivityInfoReq {
+  option (open_shen.command) = 169;
+}
+
+message BonusActivityInfoRsp {
+  option (open_shen.command) = 170;
+  repeated .open_shen.proto.BonusActivityInfo bonus_activity_info_list = 1;
+  int32 retcode = 2;
+}
+
+message BonusActivityUpdateNotify {
+  option (open_shen.command) = 171;
+  repeated .open_shen.proto.BonusActivityInfo bonus_activity_info_list = 1;
+}
+
+message GetBonusActivityRewardReq {
+  option (open_shen.command) = 687;
+  uint32 bonus_activity_id = 1;
+}
+
+message GetBonusActivityRewardRsp {
+  option (open_shen.command) = 688;
+  .open_shen.proto.BonusActivityInfo bonus_activity_info_list = 1;
+  int32 retcode = 2;
+}
+
+message GetSignInRewardReq {
+  option (open_shen.command) = 769;
+  uint32 reward_day = 1;
+  uint32 schedule_id = 2;
+}
+
+message GetSignInRewardRsp {
+  option (open_shen.command) = 770;
+  .open_shen.proto.SignInInfo sign_in_info = 1;
+  int32 retcode = 2;
+}
+
+message OpActivityStateNotify {
+  option (open_shen.command) = 1032;
+  repeated .open_shen.proto.OpActivityTagBriefInfo opened_op_activity_info_list = 1;
+  repeated uint32 finished_bonus_activity_id_list = 2;
+}
+
+message OpActivityTagBriefInfo {
+  uint32 config_id = 1;
+  uint32 op_activity_type = 2;
+  bool has_reward = 3;
+}
+
+message SignInData {
+  repeated .open_shen.proto.ItemParam reward_item_list = 1;
+  uint32 day_count = 2;
+}
+
+message SignInInfo {
+  repeated .open_shen.proto.SignInData signin_data_list = 1;
+  repeated uint32 reward_day_list = 2;
+  uint32 begin_time = 3;
+  uint32 schedule_id = 4;
+  bool is_cond_satisfied = 5;
+  uint32 sign_in_count = 6;
+  uint32 end_time = 7;
+  uint32 last_sign_in_time = 8;
+  uint32 config_id = 9;
+}
+
+message SignInInfoReq {
+  option (open_shen.command) = 1773;
+}
+
+message SignInInfoRsp {
+  option (open_shen.command) = 1398;
+  repeated .open_shen.proto.SignInInfo sign_in_info_list = 1;
+  int32 retcode = 2;
+}

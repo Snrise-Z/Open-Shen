@@ -1,0 +1,11 @@
+syntax = "proto3";
+package open_shen.proto;
+
+message PacketHead {
+  uint32 client_sequence_id = 3;
+  uint64 sent_ms = 6;
+  uint32 flags = 7;
+  uint32 decompressed_len = 8;
+  uint32 chunk_id = 9;
+  uint32 total_chunks_count = 10;
+}

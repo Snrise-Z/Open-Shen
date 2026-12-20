@@ -1,0 +1,48 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "open_shen/options.proto";
+
+message PlayerRoutineDataNotify {
+  option (open_shen.command) = 1140;
+  repeated .open_shen.proto.PlayerRoutineInfo routine_info_list = 1;
+}
+
+message PlayerRoutineInfo {
+  uint32 finished_num = 1;
+  uint32 routine_type = 2;
+}
+
+message WorldAllRoutineTypeNotify {
+  option (open_shen.command) = 1646;
+  repeated .open_shen.proto.WorldRoutineTypeInfo world_routine_type_list = 1;
+}
+
+message WorldRoutineChangeNotify {
+  option (open_shen.command) = 1658;
+  .open_shen.proto.WorldRoutineInfo routine_info = 1;
+  uint32 routine_type = 2;
+}
+
+message WorldRoutineInfo {
+  uint32 finish_progress = 1;
+  bool is_finished = 2;
+  uint32 routine_id = 3;
+  uint32 progress = 4;
+}
+
+message WorldRoutineTypeCloseNotify {
+  option (open_shen.command) = 1659;
+  uint32 routine_type = 1;
+}
+
+message WorldRoutineTypeInfo {
+  repeated .open_shen.proto.WorldRoutineInfo world_routine_info_list = 1;
+  uint32 routine_type = 2;
+  uint32 next_refresh_time = 3;
+}
+
+message WorldRoutineTypeRefreshNotify {
+  option (open_shen.command) = 1660;
+  .open_shen.proto.WorldRoutineTypeInfo world_routine_type = 1;
+}

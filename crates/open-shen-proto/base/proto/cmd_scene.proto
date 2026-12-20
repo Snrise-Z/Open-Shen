@@ -1,0 +1,1372 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_widget.proto";
+import "define.proto";
+import "define_base.proto";
+import "open_shen/options.proto";
+
+message AddSeenMonsterNotify {
+  option (open_shen.command) = 47;
+  repeated uint32 monster_id_list = 1;
+}
+
+message AllMarkPointNotify {
+  option (open_shen.command) = 57;
+  repeated .open_shen.proto.MapMarkPoint mark_list = 1;
+}
+
+message AllSeenMonsterNotify {
+  option (open_shen.command) = 58;
+  repeated uint32 monster_id_list = 1;
+}
+
+message AreaPlayInfoNotify {
+  option (open_shen.command) = 68;
+  uint32 detail_play_type = 1;
+  .open_shen.proto.AreaPlayType area_play_type = 2;
+}
+
+message AvatarEnterSceneInfo {
+  repeated .open_shen.proto.ServerBuff server_buff_list = 1;
+  repeated uint32 buff_id_list = 2;
+  .open_shen.proto.AbilitySyncStateInfo avatar_ability_info = 3;
+  .open_shen.proto.AbilitySyncStateInfo weapon_ability_info = 4;
+  uint64 avatar_guid = 5;
+  uint32 avatar_entity_id = 6 [(open_shen.entity_id) = true];
+  uint32 weapon_entity_id = 7 [(open_shen.entity_id) = true];
+  uint64 weapon_guid = 8;
+}
+
+message AvatarFollowRouteNotify {
+  option (open_shen.command) = 111;
+  .open_shen.proto.Route route = 1;
+  string client_params = 2;
+  uint32 start_scene_time_ms = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+  uint32 template_id = 5;
+}
+
+message BackMyWorldReq {
+  option (open_shen.command) = 136;
+}
+
+message BackMyWorldRsp {
+  option (open_shen.command) = 137;
+  int32 retcode = 1;
+}
+
+message BeginCameraSceneLookNotify {
+  option (open_shen.command) = 156;
+  enum KeepRotType {
+    KEEP_ROT_TYPE_X = 0;
+    KEEP_ROT_TYPE_XY = 1;
+  }
+  .open_shen.proto.Vector follow_pos = 1;
+  .open_shen.proto.Vector look_pos = 2;
+  repeated string other_params = 3;
+  uint32 blend_type = 4;
+  bool is_allow_input = 5;
+  bool is_set_screen_xy = 6;
+  bool is_abs_follow_pos = 7;
+  bool is_set_follow_pos = 8;
+  .open_shen.proto.BeginCameraSceneLookNotify.KeepRotType keep_rot_type = 9;
+  float screen_y = 10;
+  float custom_radius = 11;
+  uint32 disable_protect = 12;
+  float screen_x = 13;
+  uint32 entity_id = 14 [(open_shen.entity_id) = true];
+  bool is_force = 15;
+  bool is_change_play_mode = 16;
+  bool is_recover_keep_current = 17;
+  bool is_force_walk = 18;
+  float duration = 19;
+  float blend_duration = 20;
+}
+
+message BeginCameraSceneLookWithTemplateNotify {
+  option (open_shen.command) = 157;
+  enum FollowType {
+    FOLLOW_TYPE_INIT_FOLLOW_POS = 0;
+    FOLLOW_TYPE_SET_FOLLOW_POS = 1;
+    FOLLOW_TYPE_SET_ABS_FOLLOW_POS = 2;
+  }
+  .open_shen.proto.Vector look_pos = 1;
+  .open_shen.proto.Vector follow_pos = 2;
+  repeated string other_params = 3;
+  uint32 template_id = 4;
+  .open_shen.proto.BeginCameraSceneLookWithTemplateNotify.FollowType follow_type = 5;
+  uint32 entity_id = 6 [(open_shen.entity_id) = true];
+  .open_shen.proto.WidgetQuickHitTreeRsp unknown_2 = 5000;
+  .open_shen.proto.WidgetQuickHitTreeRsp unknown_4 = 5001;
+  bool unknown_5 = 5002;
+  bool unknown_6 = 5003;
+  bool unknown_7 = 5004;
+  float duration = 5005;
+  float blend_duration = 5006;
+  float exit_duration = 5007;
+}
+
+message ChangeWorldToSingleModeNotify {
+}
+
+message ChangeWorldToSingleModeReq {
+  option (open_shen.command) = 210;
+}
+
+message ChangeWorldToSingleModeRsp {
+  option (open_shen.command) = 211;
+  int32 retcode = 1;
+  uint32 quit_mp_valid_time = 2;
+}
+
+message ChatHistoryNotify {
+  option (open_shen.command) = 242;
+  repeated .open_shen.proto.ChatInfo chat_info = 1;
+  uint32 channel_id = 2;
+}
+
+message ChatInfo {
+  message SystemHint {
+    uint32 type = 1;
+  }
+  uint32 uid = 1;
+  uint32 time = 2;
+  bool is_read = 3;
+  uint32 sequence = 4;
+  uint32 to_uid = 5;
+  oneof content {
+    string text = 6;
+    uint32 icon = 7;
+    .open_shen.proto.ChatInfo.SystemHint system_hint = 8;
+  }
+}
+
+message CheckGroupReplacedReq {
+  option (open_shen.command) = 244;
+  repeated uint32 group_id_list = 1;
+}
+
+message CheckGroupReplacedRsp {
+  option (open_shen.command) = 245;
+  repeated uint32 replaced_group_id_list = 1;
+  int32 retcode = 2;
+}
+
+message CityInfo {
+  uint32 crystal_num = 1;
+  uint32 level = 2;
+  uint32 city_id = 3;
+}
+
+message ClientHashDebugNotify {
+  option (open_shen.command) = 264;
+  uint32 job_id = 1;
+}
+
+message ClientLoadingCostumeVerificationNotify {
+  option (open_shen.command) = 265;
+  uint64 guid = 1;
+  uint32 costume_id = 2;
+  uint64 prefab_hash = 3;
+}
+
+message ClientPauseNotify {
+  option (open_shen.command) = 267;
+  bool is_open = 1;
+}
+
+message ClientScriptEventNotify {
+  option (open_shen.command) = 271;
+  repeated int32 param_list = 1;
+  uint32 event_type = 2;
+  uint32 target_entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 source_entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message ClientTransmitReq {
+  option (open_shen.command) = 274;
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+  .open_shen.proto.TransmitReason reason = 3;
+  uint32 scene_id = 4;
+}
+
+message ClientTransmitRsp {
+  option (open_shen.command) = 275;
+  .open_shen.proto.TransmitReason reason = 1;
+  int32 retcode = 2;
+}
+
+message CloseCommonTipsNotify {
+  option (open_shen.command) = 1665;
+}
+
+message CutSceneBeginNotify {
+  option (open_shen.command) = 309;
+  repeated .open_shen.proto.CutSceneExtraParam extra_param_list = 1;
+  bool is_wait_others = 2;
+  uint32 cutscene_id = 3;
+}
+
+message CutSceneEndNotify {
+  option (open_shen.command) = 310;
+  uint32 cutscene_id = 1;
+  int32 retcode = 2;
+}
+
+message CutSceneExtraParam {
+  repeated double detail_param_list = 1;
+}
+
+message CutSceneFinishNotify {
+  option (open_shen.command) = 311;
+  uint32 cutscene_id = 1;
+}
+
+message CylinderRegionSize {
+  float radius = 1;
+  float height = 2;
+}
+
+message DeathZoneObserveNotify {
+  option (open_shen.command) = 321;
+  uint32 source_entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 target_entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message DelScenePlayTeamEntityNotify {
+  option (open_shen.command) = 326;
+  repeated uint32 del_entity_id_list = 1 [(open_shen.entity_id) = true];
+  uint32 scene_id = 2;
+}
+
+message DisplayGroupRegionNotify {
+  .open_shen.proto.Vector pos = 1;
+  uint32 shape = 2;
+  uint32 group_id = 3;
+  uint32 config_id = 4;
+  oneof region_size {
+    float sphere_radius = 5;
+    .open_shen.proto.Vector cubic_size = 6;
+    .open_shen.proto.CylinderRegionSize cylinder_size = 7;
+    .open_shen.proto.PolygonRegionSize polygon_size = 8;
+  }
+}
+
+message DungeonEntryCond {
+  uint32 param1 = 1;
+  .open_shen.proto.DungeonEntryBlockReason cond_reason = 2;
+}
+
+message DungeonEntryToBeExploreNotify {
+  option (open_shen.command) = 378;
+  uint32 dungeon_entry_config_id = 1;
+  uint32 scene_id = 2;
+  uint32 dungeon_entry_scene_point_id = 3;
+}
+
+message EndCameraSceneLookNotify {
+  option (open_shen.command) = 1677;
+}
+
+message EnterSceneDoneReq {
+  option (open_shen.command) = 428;
+  uint32 enter_scene_token = 1;
+}
+
+message EnterSceneDoneRsp {
+  option (open_shen.command) = 429;
+  uint32 enter_scene_token = 1;
+  int32 retcode = 2;
+}
+
+message EnterScenePeerNotify {
+  option (open_shen.command) = 430;
+  uint32 dest_scene_id = 1;
+  uint32 enter_scene_token = 2;
+  uint32 peer_id = 3;
+  uint32 host_peer_id = 4;
+}
+
+message EnterSceneReadyReq {
+  option (open_shen.command) = 431;
+  uint32 enter_scene_token = 1;
+}
+
+message EnterSceneReadyRsp {
+  option (open_shen.command) = 432;
+  uint32 enter_scene_token = 1;
+  int32 retcode = 2;
+}
+
+message EnterSceneWeatherAreaNotify {
+  uint32 weather_gadget_id = 1;
+}
+
+message EnterTransPointRegionNotify {
+  option (open_shen.command) = 433;
+  uint32 point_id = 1;
+  uint32 scene_id = 2;
+}
+
+message EnterWorldAreaReq {
+  option (open_shen.command) = 436;
+  uint32 area_type = 1;
+  uint32 area_id = 2;
+}
+
+message EnterWorldAreaRsp {
+  option (open_shen.command) = 437;
+  int32 retcode = 1;
+  uint32 area_type = 2;
+  uint32 area_id = 3;
+}
+
+message EntityConfigHashEntry {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  int32 hash_value = 2;
+  uint32 job_id = 3;
+}
+
+message EntityConfigHashNotify {
+  option (open_shen.command) = 440;
+  repeated .open_shen.proto.EntityConfigHashEntry combat_entry_list = 1;
+  repeated .open_shen.proto.EntityConfigHashEntry ability_entry_list = 2;
+  repeated .open_shen.proto.EntityConfigHashEntry avatar_entry_list = 3;
+}
+
+message EntityForceSyncReq {
+  option (open_shen.command) = 444;
+  .open_shen.proto.MotionInfo motion_info = 1;
+  uint32 scene_time = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 room_id = 4;
+}
+
+message EntityForceSyncRsp {
+  option (open_shen.command) = 445;
+  .open_shen.proto.MotionInfo fail_motion = 1;
+  int32 retcode = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 scene_time = 4;
+}
+
+message EntityJumpNotify {
+  option (open_shen.command) = 446;
+  enum Type {
+    TYPE_NULL = 0;
+    TYPE_ACTIVE = 1;
+    TYPE_PASSIVE = 2;
+  }
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  .open_shen.proto.EntityJumpNotify.Type jump_type = 4;
+}
+
+message EntityMoveFailInfo {
+  .open_shen.proto.MotionInfo fail_motion = 1;
+  int32 retcode = 2;
+  uint32 reliable_seq = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+  uint32 scene_time = 5;
+}
+
+message EntityMoveRoomNotify {
+  option (open_shen.command) = 447;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+  uint32 dest_room_id = 2;
+}
+
+message EntityTagChangeNotify {
+  option (open_shen.command) = 449;
+  string tag = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  bool is_add = 3;
+}
+
+message ExecuteGadgetLuaReq {
+  option (open_shen.command) = 481;
+  int32 param3 = 1;
+  int32 param2 = 2;
+  uint32 source_entity_id = 3 [(open_shen.entity_id) = true];
+  int32 param1 = 4;
+}
+
+message ExecuteGadgetLuaRsp {
+  option (open_shen.command) = 1679;
+  int32 retcode = 1;
+}
+
+message ExecuteGroupTriggerReq {
+  option (open_shen.command) = 482;
+  string source_name = 1;
+  uint32 source_entity_id = 2 [(open_shen.entity_id) = true];
+  int32 param1 = 3;
+  int32 param2 = 4;
+  uint32 target_entity_id = 5 [(open_shen.entity_id) = true];
+  int32 param3 = 6;
+}
+
+message ExecuteGroupTriggerRsp {
+  option (open_shen.command) = 1724;
+  int32 retcode = 1;
+}
+
+message ExitSceneWeatherAreaNotify {
+  uint32 weather_gadget_id = 1;
+}
+
+message ExitTransPointRegionNotify {
+  option (open_shen.command) = 485;
+  uint32 scene_id = 1;
+  uint32 point_id = 2;
+}
+
+message ForceDragAvatarNotify {
+  option (open_shen.command) = 1680;
+  .open_shen.proto.MotionInfo motion_info = 1;
+  uint64 delta_time_ms = 2;
+  bool is_first_valid = 3;
+  uint64 last_move_time_ms = 4;
+  uint32 scene_time = 5;
+  uint32 entity_id = 6 [(open_shen.entity_id) = true];
+  string unknown_1 = 5000;
+  .open_shen.proto.Vector unknown_2 = 5001;
+  bool unknown_3 = 5002;
+  double unknown_4 = 5003;
+  int32 unknown_5 = 5004;
+  float unknown_6 = 5005;
+}
+
+message ForceDragBackTransferNotify {
+  option (open_shen.command) = 1846;
+  .open_shen.proto.MotionInfo motion_info = 1;
+  uint64 delta_time_ms = 2;
+  bool is_first_valid = 3;
+  uint64 last_move_time_ms = 4;
+  uint32 scene_time = 5;
+  uint32 entity_id = 6 [(open_shen.entity_id) = true];
+  string transaction = 5000;
+  .open_shen.proto.Vector pos = 5001;
+  bool unknown_3 = 5002;
+  double velocity = 5003;
+  int32 scene_time_ms = 5004;
+  float speed = 5005;
+}
+
+message GetAreaExplorePointReq {
+  option (open_shen.command) = 677;
+  repeated uint32 area_id_list = 1;
+}
+
+message GetAreaExplorePointRsp {
+  option (open_shen.command) = 678;
+  repeated uint32 area_id_list = 1;
+  repeated uint32 explore_point_list = 2;
+  int32 retcode = 3;
+}
+
+message GetDungeonEntryExploreConditionReq {
+  option (open_shen.command) = 701;
+  uint32 scene_id = 1;
+  uint32 dungeon_entry_config_id = 2;
+  uint32 dungeon_entry_scene_point_id = 3;
+}
+
+message GetDungeonEntryExploreConditionRsp {
+  option (open_shen.command) = 702;
+  .open_shen.proto.DungeonEntryCond dungeon_entry_cond = 1;
+  int32 retcode = 2;
+}
+
+message GetDungeonEntryFirstPassRewardStatusReq {
+  option (open_shen.command) = 2216;
+}
+
+message GetDungeonEntryFirstPassRewardStatusRsp {
+  option (open_shen.command) = 2217;
+  repeated uint32 taken_dungeon_entry_id_list = 1;
+  int32 retcode = 2;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message GetMapAreaReq {
+  option (open_shen.command) = 721;
+}
+
+message GetMapAreaRsp {
+  option (open_shen.command) = 722;
+  repeated .open_shen.proto.MapAreaInfo map_area_info_list = 1;
+  int32 retcode = 2;
+}
+
+message GetMapMarkTipsReq {
+  option (open_shen.command) = 723;
+}
+
+message GetMapMarkTipsRsp {
+  option (open_shen.command) = 724;
+  repeated .open_shen.proto.MapMarkTipsInfo mark_tips_list = 1;
+  int32 retcode = 2;
+}
+
+message GetSceneAreaReq {
+  option (open_shen.command) = 758;
+  uint32 scene_id = 1;
+  uint32 belong_uid = 2;
+}
+
+message GetSceneAreaRsp {
+  option (open_shen.command) = 759;
+  repeated .open_shen.proto.CityInfo city_info_list = 1;
+  repeated uint32 area_id_list = 2;
+  uint32 scene_id = 3;
+  int32 retcode = 4;
+}
+
+message GetScenePerformanceReq {
+}
+
+message GetScenePerformanceRsp {
+  option (open_shen.command) = 762;
+  .open_shen.proto.Vector pos = 1;
+  uint32 gather_num = 2;
+  uint32 group_num = 3;
+  uint32 entity_num = 4;
+  uint32 monster_num = 5;
+  uint32 gather_num_insight = 6;
+  int32 retcode = 7;
+  uint32 gadget_num = 8;
+  uint32 dynamic_group_num = 9;
+}
+
+message GetScenePointReq {
+  option (open_shen.command) = 763;
+  bool is_relogin = 1;
+  uint32 belong_uid = 2;
+  uint32 scene_id = 3;
+}
+
+message GetScenePointRsp {
+  option (open_shen.command) = 764;
+  repeated uint32 not_explored_dungeon_entry_list = 1;
+  repeated uint32 to_be_explore_dungeon_entry_list = 2;
+  repeated uint32 hide_point_list = 3;
+  repeated uint32 not_interact_dungeon_entry_list = 4;
+  repeated uint32 group_unlimit_point_list = 5;
+  repeated uint32 unhide_point_list = 6;
+  repeated uint32 unlock_area_list = 7;
+  repeated uint32 locked_point_list = 8;
+  repeated uint32 unlocked_point_list = 9;
+  int32 retcode = 10;
+  uint32 belong_uid = 11;
+  uint32 scene_id = 12;
+  bool is_relogin = 13;
+}
+
+message GetWorldMpInfoReq {
+  option (open_shen.command) = 778;
+}
+
+message GetWorldMpInfoRsp {
+  option (open_shen.command) = 779;
+  bool is_in_mp_mode = 1;
+  int32 retcode = 2;
+  uint32 quit_mp_valid_time = 3;
+}
+
+message GroupSuiteNotify {
+  option (open_shen.command) = 793;
+  map<uint32, uint32> group_map = 1;
+}
+
+message GroupUnloadNotify {
+  option (open_shen.command) = 794;
+  repeated uint32 group_list = 1;
+}
+
+message GuestBeginEnterSceneNotify {
+  option (open_shen.command) = 795;
+  uint32 scene_id = 1;
+  uint32 uid = 2;
+}
+
+message GuestPostEnterSceneNotify {
+  option (open_shen.command) = 796;
+  uint32 scene_id = 1;
+  uint32 uid = 2;
+}
+
+message HitClientTrivialNotify {
+  option (open_shen.command) = 799;
+  .open_shen.proto.Vector position = 1;
+  uint32 owner_entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message HitTreeInfo {
+  .open_shen.proto.Vector tree_pos = 1;
+  uint32 tree_type = 2;
+}
+
+message HitTreeNotify {
+  option (open_shen.command) = 800;
+  .open_shen.proto.Vector tree_pos = 1;
+  .open_shen.proto.Vector drop_pos = 2;
+  uint32 tree_type = 3;
+}
+
+message JoinPlayerFailNotify {
+  option (open_shen.command) = 1692;
+  int32 retcode = 1;
+}
+
+message JoinPlayerSceneReq {
+  option (open_shen.command) = 939;
+  uint32 target_uid = 1;
+}
+
+message JoinPlayerSceneRsp {
+  option (open_shen.command) = 940;
+  int32 retcode = 1;
+}
+
+message LeaveSceneReq {
+}
+
+message LeaveSceneRsp {
+  option (open_shen.command) = 1694;
+  int32 retcode = 1;
+}
+
+message LeaveWorldNotify {
+  option (open_shen.command) = 951;
+}
+
+message LevelTagDataNotify {
+  option (open_shen.command) = 952;
+  repeated uint32 level_tag_id_list = 1;
+}
+
+message LevelupCityReq {
+  option (open_shen.command) = 953;
+  uint32 area_id = 1;
+  uint32 item_num = 2;
+  uint32 scene_id = 3;
+}
+
+message LevelupCityRsp {
+  option (open_shen.command) = 954;
+  .open_shen.proto.CityInfo city_info = 1;
+  uint32 area_id = 2;
+  int32 retcode = 3;
+  uint32 scene_id = 4;
+}
+
+message LuaEnvironmentEffectNotify {
+  option (open_shen.command) = 956;
+  string effect_alias = 1;
+  repeated float float_param_list = 2;
+  repeated int32 int_param_list = 3;
+  uint32 type = 4;
+}
+
+message MPLevelEntityInfo {
+  .open_shen.proto.AbilitySyncStateInfo ability_info = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 authority_peer_id = 3;
+}
+
+message MapAreaChangeNotify {
+  option (open_shen.command) = 965;
+  repeated .open_shen.proto.MapAreaInfo map_area_info_list = 1;
+}
+
+message MapLayerInfo {
+  repeated uint32 unlock_map_layer_group_list = 1 [(open_shen.alts) = "unlocked_layer_group_list"];
+  repeated uint32 unlock_map_layer_list = 2;
+}
+
+message MarkEntityInMinMapNotify {
+  option (open_shen.command) = 966;
+  .open_shen.proto.Vector position = 1;
+  uint32 monster_id = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message MarkMapReq {
+  option (open_shen.command) = 967;
+  enum Operation {
+    OPERATION_ADD = 0;
+    OPERATION_MOD = 1;
+    OPERATION_DEL = 2;
+    OPERATION_GET = 3;
+  }
+  .open_shen.proto.MapMarkPoint mark = 1;
+  .open_shen.proto.MapMarkPoint old = 2;
+  .open_shen.proto.MarkMapReq.Operation op = 3;
+}
+
+message MarkMapRsp {
+  option (open_shen.command) = 968;
+  repeated .open_shen.proto.MapMarkPoint mark_list = 1;
+  int32 retcode = 2;
+}
+
+message MonsterAIConfigHashNotify {
+  option (open_shen.command) = 997;
+  uint32 job_id = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  int32 hash_value = 3;
+}
+
+message MonsterPointArrayRouteUpdateNotify {
+  option (open_shen.command) = 1000;
+  .open_shen.proto.MonsterRoute monster_route = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message PersonalSceneJumpReq {
+  option (open_shen.command) = 1050;
+  uint32 point_id = 1;
+}
+
+message PersonalSceneJumpRsp {
+  option (open_shen.command) = 1051;
+  .open_shen.proto.Vector dest_pos = 1;
+  uint32 dest_scene_id = 2;
+  int32 retcode = 3;
+}
+
+message PlatformChangeRouteNotify {
+  option (open_shen.command) = 1059;
+  .open_shen.proto.PlatformInfo platform = 1;
+  uint32 scene_time = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message PlatformStartRouteNotify {
+  option (open_shen.command) = 1060;
+  .open_shen.proto.PlatformInfo platform = 1;
+  uint32 scene_time = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message PlatformStopRouteNotify {
+  option (open_shen.command) = 1061;
+  .open_shen.proto.PlatformInfo platform = 1;
+  uint32 scene_time = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message PlayerChatCDNotify {
+  option (open_shen.command) = 1702;
+  uint32 over_time = 1;
+  bool unknown_1 = 5000;
+}
+
+message PlayerChatNotify {
+  option (open_shen.command) = 1076;
+  .open_shen.proto.ChatInfo chat_info = 1;
+  uint32 channel_id = 2;
+}
+
+message PlayerChatReq {
+  option (open_shen.command) = 1077;
+  .open_shen.proto.ChatInfo chat_info = 1;
+  uint32 channel_id = 2;
+}
+
+message PlayerChatRsp {
+  option (open_shen.command) = 1078;
+  int32 retcode = 1;
+  uint32 chat_forbidden_endtime = 2;
+}
+
+message PlayerEnterSceneInfoNotify {
+  option (open_shen.command) = 1093;
+  .open_shen.proto.TeamEnterSceneInfo team_enter_info = 1;
+  .open_shen.proto.MPLevelEntityInfo mp_level_entity_info = 2;
+  repeated .open_shen.proto.AvatarEnterSceneInfo avatar_enter_info = 3;
+  uint32 cur_avatar_entity_id = 4 [(open_shen.entity_id) = true];
+  uint32 enter_scene_token = 5;
+}
+
+message PlayerEnterSceneNotify {
+  option (open_shen.command) = 1094;
+  reserved 5003 to 5006;
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector prev_pos = 2;
+  string scene_transaction = 3;
+  repeated uint32 scene_tag_id_list = 4;
+  uint32 scene_id = 5;
+  uint32 world_type = 6;
+  uint32 enter_reason = 7;
+  uint32 target_uid = 8;
+  uint32 prev_scene_id = 9;
+  uint32 dungeon_id = 10;
+  uint32 world_level = 11;
+  bool is_first_login_enter_scene = 12;
+  bool is_skip_ui = 13;
+  uint32 enter_scene_token = 14;
+  .open_shen.proto.EnterType type = 15;
+  uint64 scene_begin_time = 16;
+  uint32 create_player_uid = 17;
+  uint32 template_loading_id = 18;
+  uint32 dungeon_difficulty_type = 19;
+  uint32 extra_pos_scene_id = 20;
+  .open_shen.proto.Vector unknown_2 = 5001;
+}
+
+message PlayerEyePointStateData {
+  oneof region_size {
+    .open_shen.proto.PolygonRegionSize polygon_size = 1;
+    .open_shen.proto.CylinderRegionSize cylinder_size = 2;
+    float sphere_radius = 3;
+    .open_shen.proto.Vector cubic_size = 4;
+  }
+  .open_shen.proto.Vector pos = 5;
+  uint32 group_id = 6;
+  uint32 config_id = 7;
+  uint32 region_entity_id = 8 [(open_shen.entity_id) = true];
+}
+
+message PlayerEyePointStateNotify {
+  option (open_shen.command) = 1095;
+  .open_shen.proto.Vector eye_point_pos = 1;
+  uint32 region_config_id = 2;
+  uint32 region_shape = 3;
+  bool is_use_eye_point = 4;
+  bool is_filter_stream_pos = 5;
+  uint32 region_entity_id = 6 [(open_shen.entity_id) = true];
+  uint32 region_group_id = 7;
+  int32 fix_lod_level = 8;
+  oneof region_size {
+    float sphere_radius = 9;
+    .open_shen.proto.Vector cubic_size = 10;
+    .open_shen.proto.CylinderRegionSize cylinder_size = 11;
+    .open_shen.proto.PolygonRegionSize polygon_size = 12;
+  }
+}
+
+message PlayerLocationInfo {
+  .open_shen.proto.Vector pos = 1;
+  .open_shen.proto.Vector rot = 2;
+  uint32 uid = 3;
+}
+
+message PlayerWorldLocationInfo {
+  .open_shen.proto.PlayerLocationInfo player_loc = 1;
+  uint32 scene_id = 2;
+}
+
+message PlayerWorldSceneInfo {
+  repeated uint32 scene_tag_id_list = 1;
+  bool is_locked = 2;
+  uint32 scene_id = 3;
+  .open_shen.proto.MapLayerInfo map_layer_info = 4;
+}
+
+message PlayerWorldSceneInfoListNotify {
+  option (open_shen.command) = 1153;
+  repeated .open_shen.proto.PlayerWorldSceneInfo info_list = 1;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message PolygonRegionSize {
+  repeated .open_shen.proto.VectorPlane point_list = 1;
+  float height = 2;
+}
+
+message PostEnterSceneReq {
+  option (open_shen.command) = 1154;
+  uint32 enter_scene_token = 1;
+  double total_tick_time = 2;
+}
+
+message PostEnterSceneRsp {
+  option (open_shen.command) = 1155;
+  uint32 enter_scene_token = 1;
+  int32 retcode = 2;
+}
+
+message RefreshEntityAuthNotify {
+  option (open_shen.command) = 1213;
+  repeated uint32 entity_id_list = 1 [(open_shen.entity_id) = true];
+}
+
+message RoutePointChangeInfo {
+  float wait_time = 1;
+  uint32 point_index = 2;
+  float target_velocity = 3;
+}
+
+message SceneAreaUnlockNotify {
+  option (open_shen.command) = 1265;
+  repeated uint32 area_list = 1;
+  uint32 scene_id = 2;
+}
+
+message SceneAreaWeatherNotify {
+  option (open_shen.command) = 1266;
+  map<uint32, string> weather_value_map = 1;
+  float trans_duration = 2;
+  uint32 weather_gadget_id = 3;
+  uint32 weather_area_id = 4;
+  uint32 climate_type = 5;
+}
+
+message SceneAudioNotify {
+  option (open_shen.command) = 1267;
+  repeated float param2 = 1;
+  repeated uint32 param1 = 2;
+  repeated string param3 = 3;
+  uint32 source_uid = 4;
+  int32 type = 5;
+}
+
+message SceneAvatarStaminaStepReq {
+  option (open_shen.command) = 1268;
+  .open_shen.proto.Vector rot = 1;
+  bool use_client_rot = 2;
+}
+
+message SceneAvatarStaminaStepRsp {
+  option (open_shen.command) = 1269;
+  .open_shen.proto.Vector rot = 1;
+  bool use_client_rot = 2;
+  int32 retcode = 3;
+}
+
+message SceneCreateEntityReq {
+  option (open_shen.command) = 1270;
+  .open_shen.proto.CreateEntityInfo entity = 1;
+  bool is_destroy_when_disconnect = 2;
+  .open_shen.proto.CreateReason reason = 3;
+}
+
+message SceneCreateEntityRsp {
+  option (open_shen.command) = 1271;
+  .open_shen.proto.CreateEntityInfo entity = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+  int32 retcode = 3;
+}
+
+message SceneDataNotify {
+  option (open_shen.command) = 1272;
+  repeated uint32 scene_tag_id_list = 1;
+  repeated string level_config_name_list = 2;
+  .open_shen.proto.MapLayerInfo map_layer_info = 3;
+  .open_shen.proto.ChatHistoryNotify unknown_1 = 5000;
+  .open_shen.proto.ChatHistoryNotify unknown_2 = 5001;
+}
+
+message SceneDestroyEntityReq {
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message SceneDestroyEntityRsp {
+  option (open_shen.command) = 1711;
+  int32 retcode = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message SceneEntitiesMoveCombineNotify {
+  option (open_shen.command) = 1273;
+  repeated .open_shen.proto.EntityMoveInfo entity_move_info_list = 1;
+  uint32 unknown_1 = 5000;
+}
+
+message SceneEntitiesMovesReq {
+  option (open_shen.command) = 1274;
+  repeated .open_shen.proto.EntityMoveInfo entity_move_info_list = 1;
+}
+
+message SceneEntitiesMovesRsp {
+  option (open_shen.command) = 1275;
+  repeated .open_shen.proto.EntityMoveFailInfo entity_move_fail_info_list = 1;
+}
+
+message SceneEntityAppearNotify {
+  option (open_shen.command) = 1276;
+  repeated .open_shen.proto.SceneEntityInfo entity_list = 1;
+  .open_shen.proto.VisionType appear_type = 2;
+  uint32 param = 3;
+}
+
+message SceneEntityDisappearNotify {
+  option (open_shen.command) = 1277;
+  repeated uint32 entity_list = 1 [(open_shen.entity_id) = true];
+  .open_shen.proto.VisionType disappear_type = 2;
+  uint32 param = 3;
+}
+
+message SceneEntityDrownReq {
+  option (open_shen.command) = 1278;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message SceneEntityDrownRsp {
+  option (open_shen.command) = 1279;
+  int32 retcode = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message SceneEntityMoveNotify {
+  option (open_shen.command) = 1280;
+  .open_shen.proto.MotionInfo motion_info = 1;
+  uint32 scene_time = 2;
+  uint32 reliable_seq = 3;
+  uint32 entity_id = 4 [(open_shen.entity_id) = true];
+}
+
+message SceneEntityMoveReq {
+  option (open_shen.command) = 1281;
+  .open_shen.proto.MotionInfo motion_info = 1;
+  uint32 reliable_seq = 2;
+  uint32 entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 scene_time = 4;
+}
+
+message SceneEntityMoveRsp {
+  option (open_shen.command) = 1282;
+  .open_shen.proto.MotionInfo fail_motion = 1;
+  uint32 reliable_seq = 2;
+  int32 retcode = 3;
+  uint32 scene_time = 4;
+  uint32 entity_id = 5 [(open_shen.entity_id) = true];
+}
+
+message SceneEntityUpdateNotify {
+  option (open_shen.command) = 1283;
+  repeated .open_shen.proto.SceneEntityInfo entity_list = 1;
+  .open_shen.proto.VisionType appear_type = 2;
+  uint32 param = 3;
+}
+
+message SceneForceLockNotify {
+  option (open_shen.command) = 1284;
+  repeated uint32 force_id_list = 1;
+}
+
+message SceneForceUnlockNotify {
+  option (open_shen.command) = 1285;
+  repeated uint32 force_id_list = 1;
+  bool is_add = 2;
+}
+
+message SceneInitFinishReq {
+  option (open_shen.command) = 1288;
+  uint32 enter_scene_token = 1;
+}
+
+message SceneInitFinishRsp {
+  option (open_shen.command) = 1289;
+  uint32 enter_scene_token = 1;
+  int32 retcode = 2;
+}
+
+message SceneKickPlayerNotify {
+  option (open_shen.command) = 1290;
+  uint32 kicker_uid = 1;
+  uint32 target_uid = 2;
+}
+
+message SceneKickPlayerReq {
+  option (open_shen.command) = 1291;
+  uint32 target_uid = 1;
+}
+
+message SceneKickPlayerRsp {
+  option (open_shen.command) = 1292;
+  int32 retcode = 1;
+  uint32 target_uid = 2;
+}
+
+message ScenePlayerBackgroundAvatarRefreshNotify {
+  option (open_shen.command) = 1308;
+  repeated .open_shen.proto.SceneEntityInfo entity_list = 1;
+  uint32 param = 2;
+  .open_shen.proto.VisionType appear_type = 3;
+}
+
+message ScenePlayerInfo {
+  string name = 1;
+  .open_shen.proto.OnlinePlayerInfo online_player_info = 2;
+  uint32 scene_id = 3;
+  uint32 peer_id = 4;
+  bool is_connected = 5;
+  uint32 uid = 6;
+}
+
+message ScenePlayerInfoNotify {
+  option (open_shen.command) = 1309;
+  repeated .open_shen.proto.ScenePlayerInfo player_info_list = 1;
+}
+
+message ScenePlayerLocationNotify {
+  option (open_shen.command) = 1310;
+  repeated .open_shen.proto.PlayerLocationInfo player_loc_list = 1;
+  repeated .open_shen.proto.VehicleLocationInfo vehicle_loc_list = 2;
+  uint32 scene_id = 3;
+}
+
+message ScenePlayerSoundNotify {
+  option (open_shen.command) = 1311;
+  enum PlaySoundType {
+    PLAY_SOUND_TYPE_NONE = 0;
+    PLAY_SOUND_TYPE_START = 1;
+    PLAY_SOUND_TYPE_STOP = 2;
+  }
+  string sound_name = 1;
+  .open_shen.proto.Vector play_pos = 2;
+  .open_shen.proto.ScenePlayerSoundNotify.PlaySoundType play_type = 3;
+}
+
+message ScenePointUnlockNotify {
+  option (open_shen.command) = 1312;
+  repeated uint32 unhide_point_list = 1;
+  repeated uint32 locked_point_list = 2;
+  repeated uint32 point_list = 3;
+  repeated uint32 hide_point_list = 4;
+  uint32 scene_id = 5;
+}
+
+message SceneRouteChangeInfo {
+  repeated .open_shen.proto.RoutePointChangeInfo point_list = 1;
+  uint32 route_id = 2;
+  bool is_forward = 3;
+  uint32 type = 4;
+}
+
+message SceneRouteChangeNotify {
+  option (open_shen.command) = 1313;
+  repeated .open_shen.proto.SceneRouteChangeInfo route_list = 1;
+  uint32 scene_time = 2;
+  uint32 scene_id = 3;
+}
+
+message SceneTimeNotify {
+  option (open_shen.command) = 1315;
+  bool is_paused = 1;
+  uint32 scene_id = 2;
+  uint64 scene_time = 3;
+}
+
+message SceneTransToPointReq {
+  option (open_shen.command) = 1316;
+  uint32 point_id = 1;
+  uint32 scene_id = 2;
+}
+
+message SceneTransToPointRsp {
+  option (open_shen.command) = 1317;
+  uint32 scene_id = 1;
+  int32 retcode = 2;
+  uint32 point_id = 3;
+}
+
+message SceneWeatherForcastReq {
+  option (open_shen.command) = 1318;
+  uint32 weather_area_id = 1;
+}
+
+message SceneWeatherForcastRsp {
+  option (open_shen.command) = 1319;
+  repeated uint32 forcast_climate_list = 1;
+  uint64 next_climate_time = 2;
+  int32 retcode = 3;
+}
+
+message SceneWeatherForecastReq {
+  uint32 weather_area_id = 1;
+}
+
+message SceneWeatherForecastRsp {
+  repeated uint32 forecast_climate_list = 1;
+  int32 retcode = 2;
+  uint64 next_climate_time = 3;
+}
+
+message SealBattleBeginNotify {
+  option (open_shen.command) = 1327;
+  .open_shen.proto.SealBattleType battle_type = 1;
+  uint32 seal_entity_id = 2 [(open_shen.entity_id) = true];
+  uint32 seal_max_progress = 3;
+  uint32 seal_radius = 4;
+}
+
+message SealBattleEndNotify {
+  option (open_shen.command) = 1328;
+  bool is_win = 1;
+  uint32 seal_entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message SealBattleProgressNotify {
+  option (open_shen.command) = 1329;
+  uint32 end_time = 1;
+  uint32 progress = 2;
+  uint32 seal_entity_id = 3 [(open_shen.entity_id) = true];
+  uint32 max_progress = 4;
+  uint32 seal_radius = 5;
+}
+
+message SeeMonsterReq {
+  option (open_shen.command) = 1330;
+  uint32 monster_id = 1;
+}
+
+message SeeMonsterRsp {
+  option (open_shen.command) = 1331;
+  int32 retcode = 1;
+}
+
+message SetEntityClientDataNotify {
+  option (open_shen.command) = 1357;
+  .open_shen.proto.EntityClientData entity_client_data = 1;
+  uint32 entity_id = 2 [(open_shen.entity_id) = true];
+}
+
+message SetSceneWeatherAreaReq {
+  option (open_shen.command) = 1384;
+  map<uint32, string> weather_value_map = 1;
+  uint32 weather_gadget_id = 2;
+}
+
+message SetSceneWeatherAreaRsp {
+  option (open_shen.command) = 1714;
+  int32 retcode = 1;
+}
+
+message ShowClientGuideNotify {
+  option (open_shen.command) = 1393;
+  string guide_name = 1;
+}
+
+message ShowClientTutorialNotify {
+  option (open_shen.command) = 1394;
+  uint32 tutorial_id = 1;
+}
+
+message ShowCommonTipsNotify {
+  option (open_shen.command) = 1395;
+  string title = 1;
+  string content = 2;
+  uint32 close_time = 3;
+}
+
+message ShowTemplateReminderNotify {
+  option (open_shen.command) = 1397;
+  repeated int32 param_list = 1;
+  repeated uint32 param_uid_list = 2;
+  bool is_revoke = 3;
+  bool is_need_cache = 4;
+  uint32 template_reminder_id = 5;
+}
+
+message StopReminderNotify {
+  option (open_shen.command) = 1764;
+  uint32 reminder_id = 1;
+}
+
+message SyncScenePlayTeamEntityNotify {
+  option (open_shen.command) = 1434;
+  repeated .open_shen.proto.PlayTeamEntityInfo entity_info_list = 1;
+  uint32 scene_id = 2;
+}
+
+message TeamEnterSceneInfo {
+  .open_shen.proto.AbilitySyncStateInfo team_ability_info = 1;
+  .open_shen.proto.AbilityControlBlock ability_control_block = 2;
+  uint32 team_entity_id = 3 [(open_shen.entity_id) = true];
+}
+
+message UnfreezeGroupLimitNotify {
+  option (open_shen.command) = 1552;
+  uint32 scene_id = 1;
+  uint32 point_id = 2;
+}
+
+message UnlockTransPointReq {
+  option (open_shen.command) = 1561;
+  uint32 scene_id = 1;
+  uint32 point_id = 2;
+}
+
+message UnlockTransPointRsp {
+  option (open_shen.command) = 1562;
+  int32 retcode = 1;
+}
+
+message UnmarkEntityInMinMapNotify {
+  option (open_shen.command) = 1719;
+  uint32 entity_id = 1 [(open_shen.entity_id) = true];
+}
+
+message VehicleLocationInfo {
+  repeated uint32 uid_list = 1;
+  .open_shen.proto.Vector pos = 2;
+  .open_shen.proto.Vector rot = 3;
+  float cur_hp = 4;
+  uint32 entity_id = 5 [(open_shen.entity_id) = true];
+  float max_hp = 6;
+  uint32 owner_uid = 7;
+  uint32 gadget_id = 8;
+}
+
+message WidgetQuickHitTreeReq {
+  option (open_shen.command) = 1623;
+  repeated .open_shen.proto.HitTreeInfo hit_tree_info_list = 1;
+}
+
+message WidgetQuickHitTreeRsp {
+  option (open_shen.command) = 1624;
+  int32 retcode = 1;
+}
+
+message WorldChestOpenNotify {
+  option (open_shen.command) = 1647;
+  uint32 config_id = 1;
+  uint32 scene_id = 2;
+  uint32 group_id = 3;
+}
+
+message WorldDataNotify {
+  option (open_shen.command) = 1648;
+  map<uint32, .open_shen.proto.PropValue> world_prop_map = 1;
+}
+
+message WorldPlayerDieNotify {
+  option (open_shen.command) = 1652;
+  .open_shen.proto.PlayerDieType die_type = 1;
+  uint32 murderer_entity_id = 2 [(open_shen.entity_id) = true];
+  oneof entity {
+    uint32 monster_id = 3;
+    uint32 gadget_id = 4;
+  }
+  .open_shen.proto.EnterSceneDoneRsp unknown_1 = 5000;
+  uint32 unknown_2 = 5001;
+}
+
+message WorldPlayerInfoNotify {
+  option (open_shen.command) = 1653;
+  repeated uint32 player_uid_list = 1;
+  repeated .open_shen.proto.PlayerWidgetInfo player_widget_info_list = 2;
+  repeated .open_shen.proto.OnlinePlayerInfo player_info_list = 3;
+}
+
+message WorldPlayerLocationNotify {
+  option (open_shen.command) = 1654;
+  repeated .open_shen.proto.PlayerLocationInfo player_loc_list = 1;
+  repeated .open_shen.proto.PlayerWorldLocationInfo player_world_loc_list = 2;
+}
+
+message WorldPlayerReviveReq {
+  option (open_shen.command) = 1656;
+}
+
+message WorldPlayerReviveRsp {
+  option (open_shen.command) = 1657;
+  int32 retcode = 1;
+}

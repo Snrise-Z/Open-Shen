@@ -1,0 +1,210 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message AcceptCityReputationRequestReq {
+  option (open_shen.command) = 5;
+  uint32 city_id = 1;
+  uint32 request_id = 2;
+}
+
+message AcceptCityReputationRequestRsp {
+  option (open_shen.command) = 6;
+  uint32 request_id = 1;
+  int32 retcode = 2;
+  uint32 city_id = 3;
+}
+
+message CancelCityReputationRequestReq {
+  option (open_shen.command) = 189;
+  uint32 request_id = 1;
+  uint32 city_id = 2;
+}
+
+message CancelCityReputationRequestRsp {
+  option (open_shen.command) = 190;
+  int32 retcode = 1;
+  uint32 request_id = 2;
+  uint32 city_id = 3;
+}
+
+message CityReputationDataNotify {
+  option (open_shen.command) = 256;
+  repeated .open_shen.proto.CityReputationSimpleInfo simple_info_list = 1;
+}
+
+message CityReputationDonateReq {
+  option (open_shen.command) = 1989;
+  uint32 donation_id = 1;
+  uint32 city_id = 2;
+  uint32 tribe_id = 3;
+}
+
+message CityReputationDonateRsp {
+  option (open_shen.command) = 1990;
+  int32 retcode = 1;
+  uint32 city_id = 2;
+  uint32 donation_id = 3;
+  uint32 tribe_id = 4;
+}
+
+message CityReputationDonationInfo {
+  uint32 donation_id = 1;
+  uint32 tribe_id = 2;
+  bool is_finished = 3;
+}
+
+message CityReputationExploreInfo {
+  repeated uint32 taken_explore_reward_list = 1;
+  bool is_open = 2;
+  uint32 explore_percent = 3;
+}
+
+message CityReputationHuntInfo {
+  uint32 cur_week_finish_num = 1;
+  bool has_reward = 2;
+  bool is_open = 3;
+}
+
+message CityReputationInfo {
+  .open_shen.proto.CityReputationExploreInfo explore_info = 1;
+  repeated uint32 taken_level_reward_list = 2;
+  .open_shen.proto.CityReputationHuntInfo hunt_info = 3;
+  .open_shen.proto.CityReputationQuestInfo quest_info = 4;
+  .open_shen.proto.CityReputationRequestInfo request_info = 5;
+  uint32 level = 6;
+  uint32 next_refresh_time = 7;
+  uint32 total_accept_request_num = 8;
+  uint32 exp = 9;
+}
+
+message CityReputationLevelupNotify {
+  option (open_shen.command) = 257;
+  uint32 city_id = 1;
+  uint32 level = 2;
+}
+
+message CityReputationQuestInfo {
+  repeated uint32 taken_parent_quest_reward_list = 1;
+  repeated uint32 finished_parent_quest_list = 2;
+  bool is_open = 3;
+}
+
+message CityReputationRequestInfo {
+  message RequestInfo {
+    bool is_taken_reward = 1;
+    uint32 quest_id = 2;
+    uint32 request_id = 3;
+  }
+  repeated .open_shen.proto.CityReputationRequestInfo.RequestInfo request_info_list = 1;
+  bool is_open = 2;
+}
+
+message CityReputationRewardInfo {
+  .open_shen.proto.CityReputationRewardType type = 1;
+  repeated uint32 reward_city_list = 2;
+  repeated uint32 reward_tribe_list = 3;
+}
+
+message CityReputationSimpleInfo {
+  uint32 level = 1;
+  uint32 city_id = 2;
+}
+
+message GetCityReputationDonationInfoReq {
+  option (open_shen.command) = 1987;
+  uint32 city_id = 1;
+}
+
+message GetCityReputationDonationInfoRsp {
+  option (open_shen.command) = 1988;
+  repeated .open_shen.proto.CityReputationDonationInfo donation_list = 1;
+  uint32 city_id = 2;
+  int32 retcode = 3;
+  uint32 total_accept_request_num = 4;
+  uint32 next_refresh_time = 5;
+}
+
+message GetCityReputationInfoReq {
+  option (open_shen.command) = 693;
+  uint32 city_id = 1;
+}
+
+message GetCityReputationInfoRsp {
+  option (open_shen.command) = 694;
+  .open_shen.proto.CityReputationInfo city_reputation_info = 1;
+  int32 retcode = 2;
+  uint32 city_id = 3;
+}
+
+message GetCityReputationMapInfoReq {
+  option (open_shen.command) = 695;
+}
+
+message GetCityReputationMapInfoRsp {
+  option (open_shen.command) = 696;
+  repeated uint32 unlock_hunting_city_list = 1;
+  repeated uint32 reward_city_list = 2;
+  int32 retcode = 3;
+  bool is_new_request = 4;
+  bool is_new_hunting = 5;
+  repeated .open_shen.proto.CityReputationRewardInfo reward_info_list = 6;
+  bool unknown_1 = 5001;
+}
+
+message TakeCityReputationExploreRewardReq {
+  option (open_shen.command) = 1446;
+  repeated uint32 explore_id_list = 1;
+  uint32 city_id = 2;
+}
+
+message TakeCityReputationExploreRewardRsp {
+  option (open_shen.command) = 1447;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  repeated uint32 explore_id_list = 2;
+  uint32 city_id = 3;
+  int32 retcode = 4;
+}
+
+message TakeCityReputationLevelRewardReq {
+  option (open_shen.command) = 1448;
+  uint32 city_id = 1;
+  uint32 level = 2;
+}
+
+message TakeCityReputationLevelRewardRsp {
+  option (open_shen.command) = 1449;
+  repeated .open_shen.proto.ItemParam item_list = 1;
+  int32 retcode = 2;
+  uint32 city_id = 3;
+  uint32 level = 4;
+}
+
+message TakeCityReputationParentQuestReq {
+  option (open_shen.command) = 1450;
+  repeated uint32 parent_quest_list = 1;
+  uint32 city_id = 2;
+}
+
+message TakeCityReputationParentQuestRsp {
+  option (open_shen.command) = 1451;
+  repeated uint32 parent_quest_list = 1;
+  repeated .open_shen.proto.ItemParam item_list = 2;
+  int32 retcode = 3;
+  uint32 city_id = 4;
+}
+
+message TakeCityReputationTotalRewardReq {
+  option (open_shen.command) = 1905;
+  uint32 city_id = 1;
+  uint32 config_id = 2;
+}
+
+message TakeCityReputationTotalRewardRsp {
+  option (open_shen.command) = 1906;
+  uint32 city_id = 1;
+  uint32 config_id = 2;
+  int32 retcode = 3;
+}

@@ -1,0 +1,288 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "cmd_social.proto";
+import "define.proto";
+import "open_shen/options.proto";
+
+message BackPlayCustomDungeonOfficialReq {
+  option (open_shen.command) = 1960;
+  uint32 room_id = 1;
+}
+
+message BackPlayCustomDungeonOfficialRsp {
+  option (open_shen.command) = 1961;
+  int32 retcode = 1;
+}
+
+message ChangeCustomDungeonRoomReq {
+  option (open_shen.command) = 1939;
+  uint32 room_id = 1;
+}
+
+message ChangeCustomDungeonRoomRsp {
+  option (open_shen.command) = 1940;
+  uint32 room_id = 1;
+  int32 retcode = 2;
+}
+
+message CustomDungeon {
+  repeated .open_shen.proto.CustomDungeonRoom room_list = 1;
+  .open_shen.proto.CustomDungeonSetting setting = 2;
+  uint64 dungeon_guid = 3;
+  uint32 dungeon_id = 4;
+}
+
+message CustomDungeonAbstract {
+  map<uint32, uint32> brick_statistics_map = 1;
+  uint32 total_coin_num = 2;
+  uint32 first_publish_time = 3;
+  uint32 last_publish_time = 4;
+  uint32 finish_room_id = 5;
+}
+
+message CustomDungeonBanInfo {
+  uint64 dungeon_guid = 1;
+  uint32 expire_time = 2;
+  .open_shen.proto.CustomDungeonBanType ban_type = 3;
+}
+
+message CustomDungeonBattleRecordNotify {
+  uint64 dungeon_guid = 1;
+  uint32 min_cost_time = 2;
+}
+
+message CustomDungeonBlock {
+  .open_shen.proto.Vector rot = 1;
+  .open_shen.proto.Vector pos = 2;
+  uint32 block_id = 3;
+  uint32 guid = 4;
+}
+
+message CustomDungeonBrief {
+  repeated uint32 tag_list = 1;
+  .open_shen.proto.CustomDungeonSetting setting = 2;
+  .open_shen.proto.CustomDungeonAbstract abstract = 3;
+  .open_shen.proto.CustomDungeonSocial social = 4;
+  uint32 dungeon_id = 5;
+  .open_shen.proto.CustomDungeonState state = 6;
+  bool is_psn_platform = 7;
+  uint32 battle_min_cost_time = 8;
+  uint32 last_save_time = 9;
+  uint64 dungeon_guid = 10;
+}
+
+message CustomDungeonOfficialNotify {
+  repeated uint32 official_black_coin_list = 1;
+  .open_shen.proto.TryCustomDungeonType try_type = 2;
+  .open_shen.proto.EnterCustomDungeonType enter_type = 3;
+}
+
+message CustomDungeonRecoverNotify {
+  .open_shen.proto.CustomDungeon custom_dungeon = 1;
+  repeated uint32 official_black_coin_list = 2;
+  .open_shen.proto.EnterCustomDungeonType enter_type = 3;
+  .open_shen.proto.TryCustomDungeonType try_type = 4;
+}
+
+message CustomDungeonRoom {
+  repeated .open_shen.proto.CustomDungeonBlock block_list = 1;
+  uint32 room_id = 2;
+}
+
+message CustomDungeonSetting {
+  repeated uint32 open_room_list = 1;
+  uint32 start_room_id = 2;
+  uint32 life_num = 3;
+  uint32 coin_limit = 4;
+  bool is_forbid_skill = 5;
+  bool is_arrive_finish = 6;
+  uint32 time_limit = 7;
+}
+
+message CustomDungeonSocial {
+  uint32 like_num = 1;
+  uint32 win_num = 2;
+  uint32 store_num = 3;
+  uint32 play_num = 4;
+}
+
+message CustomDungeonUpdateNotify {
+  .open_shen.proto.CustomDungeonBrief dungeon_brief = 1;
+}
+
+message CustomDungeonVerify {
+  uint64 dungeon_guid = 1;
+  uint32 uid = 2;
+  uint32 timestamp = 3;
+  string region = 4;
+  uint32 lang = 5;
+}
+
+message EnterCustomDungeonReq {
+  option (open_shen.command) = 1935;
+  uint64 dungeon_guid = 1;
+  uint32 dungeon_id = 2;
+  .open_shen.proto.EnterCustomDungeonType enter_type = 3;
+}
+
+message EnterCustomDungeonRsp {
+  option (open_shen.command) = 1936;
+  .open_shen.proto.CustomDungeon custom_dungeon = 1;
+  map<uint32, uint32> room_cost_map = 2;
+  .open_shen.proto.EnterCustomDungeonType enter_type = 3;
+  int32 retcode = 4;
+}
+
+message ExitCustomDungeonTryReq {
+  option (open_shen.command) = 1946;
+}
+
+message ExitCustomDungeonTryRsp {
+  option (open_shen.command) = 1947;
+  int32 retcode = 1;
+}
+
+message GetCustomDungeonReq {
+  option (open_shen.command) = 1958;
+}
+
+message GetCustomDungeonRsp {
+  option (open_shen.command) = 1959;
+  .open_shen.proto.CustomDungeonBanInfo ban_info = 1;
+  repeated .open_shen.proto.CustomDungeonBrief brief_list = 2;
+  int32 retcode = 3;
+}
+
+message GetRecommendCustomDungeonReq {
+  option (open_shen.command) = 1948;
+  bool is_refresh = 1;
+}
+
+message GetRecommendCustomDungeonRsp {
+  option (open_shen.command) = 1949;
+  repeated .open_shen.proto.OtherCustomDungeonBrief custom_dungeon_list = 1;
+  int32 retcode = 2;
+}
+
+message GetStoreCustomDungeonReq {
+  option (open_shen.command) = 1950;
+}
+
+message GetStoreCustomDungeonRsp {
+  option (open_shen.command) = 1951;
+  repeated .open_shen.proto.OtherCustomDungeonBrief custom_dungeon_list = 1;
+  int32 retcode = 2;
+}
+
+message LikeCustomDungeonReq {
+  option (open_shen.command) = 1956;
+  bool is_cancel_like = 1;
+  uint64 dungeon_guid = 2;
+}
+
+message LikeCustomDungeonRsp {
+  option (open_shen.command) = 1957;
+  int32 retcode = 1;
+}
+
+message OtherCustomDungeonBrief {
+  .open_shen.proto.CustomDungeonSetting setting = 1;
+  .open_shen.proto.SocialDetail creator_detail = 2;
+  .open_shen.proto.CustomDungeonAbstract abstract = 3;
+  repeated uint32 tag_list = 4;
+  .open_shen.proto.CustomDungeonSocial social = 5;
+  uint32 dungeon_id = 6;
+  bool is_psn_platform = 7;
+  bool is_stored = 8;
+  bool is_adventure_dungeon = 9;
+  uint64 dungeon_guid = 10;
+  uint32 battle_min_cost_time = 11;
+}
+
+message OutStuckCustomDungeonReq {
+  option (open_shen.command) = 1964;
+}
+
+message OutStuckCustomDungeonRsp {
+  option (open_shen.command) = 1965;
+  int32 retcode = 1;
+}
+
+message PublishCustomDungeonReq {
+  option (open_shen.command) = 1944;
+  repeated uint32 tag_list = 1;
+  uint64 dungeon_guid = 2;
+}
+
+message PublishCustomDungeonRsp {
+  option (open_shen.command) = 1945;
+  int32 retcode = 1;
+}
+
+message RemoveCustomDungeonReq {
+  option (open_shen.command) = 1941;
+  uint64 dungeon_guid = 1;
+}
+
+message RemoveCustomDungeonRsp {
+  option (open_shen.command) = 1227;
+  uint64 dungeon_guid = 1;
+  int32 retcode = 2;
+}
+
+message ReplayCustomDungeonReq {
+  option (open_shen.command) = 1962;
+}
+
+message ReplayCustomDungeonRsp {
+  option (open_shen.command) = 1963;
+  int32 retcode = 1;
+}
+
+message SaveCustomDungeonRoomReq {
+  option (open_shen.command) = 1937;
+  .open_shen.proto.CustomDungeonSetting setting = 1;
+  .open_shen.proto.CustomDungeonRoom custom_dungeon_room = 2;
+  bool is_update_setting = 3;
+}
+
+message SaveCustomDungeonRoomRsp {
+  option (open_shen.command) = 1938;
+  repeated .open_shen.proto.CustomDungeonBlock error_block_list = 1;
+  uint32 room_id = 2;
+  int32 retcode = 3;
+}
+
+message SearchCustomDungeonReq {
+  option (open_shen.command) = 1952;
+  string dungeon_code = 1;
+}
+
+message SearchCustomDungeonRsp {
+  option (open_shen.command) = 1953;
+  .open_shen.proto.OtherCustomDungeonBrief custom_dungeon_brief = 1;
+  int32 retcode = 2;
+}
+
+message StoreCustomDungeonReq {
+  option (open_shen.command) = 1954;
+  bool is_cancel_store = 1;
+  uint64 dungeon_guid = 2;
+}
+
+message StoreCustomDungeonRsp {
+  option (open_shen.command) = 1955;
+  int32 retcode = 1;
+}
+
+message TryCustomDungeonReq {
+  option (open_shen.command) = 1942;
+  uint32 room_id = 1;
+}
+
+message TryCustomDungeonRsp {
+  option (open_shen.command) = 1943;
+  uint32 room_id = 1;
+  int32 retcode = 2;
+}

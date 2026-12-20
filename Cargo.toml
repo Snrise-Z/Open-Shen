@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*", "crates/open-shen-proto/base", "crates/open-shen-proto/v*", "src/*"]
+exclude = ["src/open-shen-client"]
 
 [workspace.package]
 edition = "2024"

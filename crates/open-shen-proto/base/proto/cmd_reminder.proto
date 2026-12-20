@@ -1,0 +1,17 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "open_shen/options.proto";
+
+message NormalUidOpNotify {
+  option (open_shen.command) = 1020;
+  repeated uint32 param_uid_list = 1;
+  repeated uint32 param_list = 2;
+  uint32 duration = 3;
+  uint32 param_index = 4;
+}
+
+message ServerMessageNotify {
+  option (open_shen.command) = 1346;
+  uint32 index = 1;
+}

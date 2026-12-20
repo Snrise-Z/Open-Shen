@@ -75,8 +75,8 @@ in `src/`.
   capabilities, locked-down WASI, instances, the fault breaker and the host imports.
 - `open-shen-plugin-proto/`: The base-schema messages for guest plugins, re-exported from the
   generated `open-shen-proto-base`; builds for `wasm32-wasip2`.
-- `open-shen-proto/`: The client protocol submodule: facade, base crate and one crate per client
-  version.
+- `open-shen-proto/`: The client protocol, indexed in its own `INDEX.md`: facade, base crate and
+  one crate per client version.
 - `open-shen-protobuf-compiler/`: Build-script code generator over protox: base, version, facade
   and internal crates; runtime schema loading behind its `runtime` feature.
 - `open-shen-protobuf-fixtures/`: Test-only crates that run the compiler over synthetic schemas.

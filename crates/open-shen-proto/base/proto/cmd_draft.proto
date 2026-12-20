@@ -1,0 +1,88 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message DraftGuestReplyInviteNotify {
+  option (open_shen.command) = 1667;
+  uint32 guest_uid = 1;
+  bool is_agree = 2;
+  uint32 draft_id = 3;
+}
+
+message DraftGuestReplyInviteReq {
+  option (open_shen.command) = 1783;
+  bool is_agree = 1;
+  uint32 draft_id = 2;
+}
+
+message DraftGuestReplyInviteRsp {
+  option (open_shen.command) = 1668;
+  bool is_agree = 1;
+  int32 retcode = 2;
+  uint32 draft_id = 3;
+}
+
+message DraftGuestReplyTwiceConfirmNotify {
+  option (open_shen.command) = 1669;
+  uint32 guest_uid = 1;
+  uint32 draft_id = 2;
+  bool is_agree = 3;
+}
+
+message DraftGuestReplyTwiceConfirmReq {
+  option (open_shen.command) = 1784;
+  bool is_agree = 1;
+  uint32 draft_id = 2;
+}
+
+message DraftGuestReplyTwiceConfirmRsp {
+  option (open_shen.command) = 1670;
+  int32 retcode = 1;
+  bool is_agree = 2;
+  uint32 draft_id = 3;
+}
+
+message DraftInviteFailInfo {
+  uint32 uid = 1;
+  .open_shen.proto.DraftInviteFailReason reason = 2;
+}
+
+message DraftInviteResultNotify {
+  option (open_shen.command) = 1671;
+  bool is_all_agree = 1;
+  uint32 draft_id = 2;
+  repeated uint32 unknown_1 = 5000;
+}
+
+message DraftOwnerInviteNotify {
+  option (open_shen.command) = 1672;
+  uint32 invite_deadline_time = 1;
+  uint32 draft_id = 2;
+}
+
+message DraftOwnerStartInviteReq {
+  option (open_shen.command) = 339;
+  uint32 draft_id = 1;
+}
+
+message DraftOwnerStartInviteRsp {
+  option (open_shen.command) = 340;
+  repeated .open_shen.proto.DraftInviteFailInfo invite_fail_info_list = 1;
+  uint32 draft_id = 2;
+  int32 retcode = 3;
+  uint32 wrong_uid = 4;
+}
+
+message DraftOwnerTwiceConfirmNotify {
+  option (open_shen.command) = 1673;
+  uint32 twice_confirm_deadline_time = 1;
+  uint32 draft_id = 2;
+}
+
+message DraftTwiceConfirmResultNotify {
+  option (open_shen.command) = 1674;
+  uint32 draft_id = 1;
+  bool is_all_agree = 2;
+}

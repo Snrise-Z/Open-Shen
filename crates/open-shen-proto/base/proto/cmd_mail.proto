@@ -1,0 +1,98 @@
+syntax = "proto3";
+package open_shen.proto;
+
+import "define.proto";
+import "open_shen/options.proto";
+
+message ChangeMailStarNotify {
+  option (open_shen.command) = 203;
+  repeated uint32 mail_id_list = 1;
+  bool is_star = 2;
+}
+
+message ClientNewMailNotify {
+  option (open_shen.command) = 1664;
+  uint32 not_got_attachment_num = 1;
+  uint32 not_read_num = 2;
+  bool AABECKMMEAC = 3;
+  bool unknown_01 = 5000;
+}
+
+message DelMailReq {
+  option (open_shen.command) = 324;
+  repeated uint32 mail_id_list = 1;
+}
+
+message DelMailRsp {
+  option (open_shen.command) = 325;
+  repeated uint32 mail_id_list = 1;
+  int32 retcode = 2;
+}
+
+message GetAllMailNotify {
+  option (open_shen.command) = 669;
+  bool is_collected = 1;
+}
+
+message GetAllMailReq {
+  option (open_shen.command) = 670;
+  bool is_collected = 1;
+}
+
+message GetAllMailResultNotify {
+  option (open_shen.command) = 671;
+  repeated .open_shen.proto.MailData mail_list = 1;
+  string transaction = 2;
+  uint32 total_page_count = 3;
+  bool is_collected = 4;
+  int32 retcode = 5;
+  uint32 page_index = 6;
+}
+
+message GetAllMailRsp {
+  option (open_shen.command) = 672;
+  repeated .open_shen.proto.MailData mail_list = 1;
+  bool is_truncated = 2;
+  bool is_collected = 3;
+  int32 retcode = 4;
+}
+
+message GetAuthkeyReq {
+  option (open_shen.command) = 679;
+  string auth_appid = 1;
+  uint32 authkey_ver = 2;
+  uint32 sign_type = 3;
+}
+
+message GetAuthkeyRsp {
+  option (open_shen.command) = 680;
+  string authkey = 1;
+  string game_biz = 2;
+  string auth_appid = 3;
+  int32 retcode = 4;
+  uint32 sign_type = 5;
+  uint32 authkey_ver = 6;
+}
+
+message GetMailItemReq {
+  option (open_shen.command) = 719;
+  repeated uint32 mail_id_list = 1;
+}
+
+message GetMailItemRsp {
+  option (open_shen.command) = 720;
+  repeated uint32 mail_id_list = 1;
+  repeated .open_shen.proto.EquipParam item_list = 2;
+  int32 retcode = 3;
+}
+
+message MailChangeNotify {
+  option (open_shen.command) = 962;
+  repeated .open_shen.proto.MailData mail_list = 1;
+  repeated uint32 del_mail_id_list = 2;
+}
+
+message ReadMailNotify {
+  option (open_shen.command) = 1201;
+  repeated uint32 mail_id_list = 1;
+}
