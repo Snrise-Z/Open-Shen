@@ -10252,7 +10252,14 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
 
 - [x] **QST-85** The startability gate holds a main quest with no live parent while any type it uses has no handler, needs a plugin this build lacks, or a step lacks accept data; a GM accept of such a main is refused unless forced, and once a parent is live each step answers to its own accept conds.
   - unit-tested: player-quest `a_main_quest_without_sub_quests_is_blocked`, `a_main_quest_with_a_sub_quest_lacking_accept_data_is_blocked`, `an_unknown_type_name_blocks_and_is_named_in_the_reason`, `a_main_quest_whose_types_all_have_handlers_is_startable`, `a_leaf_cond_blocks_only_when_its_plugin_is_absent`, `a_post_3_4_type_with_a_recovered_handler_does_not_block`, `a_type_without_a_handler_blocks_once_however_often_it_is_used`, `a_blocked_main_refuses_unless_the_gate_is_skipped`
-  - [x] **In-game:** start a quest that `quest-report` lists as blocked with a GM command; the command answers refused and the quest log is unchanged.
+  - [ ] **In-game:** start a quest that `quest-report` lists as blocked with a GM command; the command answers refused and the quest log is unchanged.
+- [x] **QST-316** Reviewed inactive trailing records do not start or block their parent. The pack retains their data and the real terminal still controls the reward and handoff.
+  - plan: 102
+  - unit-tested: resources `an_inactive_tail_requires_a_reviewed_link_after_the_actual_end`, `a_tail_required_by_another_step_stays_in_the_quest_chain`; player-quest `reviewed_tails_open_four_mains_but_not_the_linked_empty_steps`, `yoimiyas_last_talk_opens_the_next_main_without_finishing_the_tail`
+  - [ ] **In-game:** play 18000 through Dainsleif's last talk, relog and check the NPCs; 1800027 finishes once and 800001 opens when its other requirements hold.
+  - [ ] **In-game:** play 12012 from the end of 12011; the trigger and talks advance to 1201310, which is still active after a restart.
+  - [ ] **In-game:** play 11009 to 1100903; the next objective is 1101301, not the discarded storyteller step, also after a relog.
+  - [ ] **In-game:** play 5022 to 502208; 502301 starts without an extra objective or a repeated reward after relogging.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).

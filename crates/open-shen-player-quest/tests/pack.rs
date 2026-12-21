@@ -20,8 +20,9 @@ use open_shen_player_quest::story::personal_line::unlock;
 use open_shen_player_quest::talk::on_talk;
 use open_shen_player_quest::vars::{VarOp, VarWrite, write_quest_vars};
 use open_shen_player_quest::{
-    BlockReason, Gate, HandlerKind, PLUGIN, QUEST_BOOK, QuestTrigger, Startability, WorldReads,
-    force_accept, force_finish, set_global_var, startability, state, trigger,
+    AcceptSource, BlockReason, Gate, HandlerKind, PLUGIN, QUEST_BOOK, QuestTrigger, Startability,
+    WorldReads, accept, force_accept, force_finish, lua_notify, set_global_var, startability,
+    state, trigger,
 };
 use open_shen_proto::game::ActionReasonType;
 use open_shen_protobuf::Message;
@@ -40,6 +41,131 @@ const NPC: EntityId = EntityId::from_raw(0x1000_0002);
 
 /// The opening cutscene step of main 351, the one quest with no accept conds in the chain.
 const OPENING: QuestId = QuestId(35104);
+
+fn reviewed_story_pack() -> Option<Arc<ResourcePack>> {
+    let path = std::env::var_os("OPEN_SHEN_TEST_PACK")?;
+    if !Path::new(&path)
+        .join("Server/QuestInactiveTail.json")
+        .is_file()
+    {
+        return None;
+    }
+
+    real_pack()
+}
+
+#[test]
+fn reviewed_tails_open_four_mains_but_not_the_linked_empty_steps() {
+    let Some(data) = reviewed_story_pack() else {
+        return;
+    };
+
+    for (main, tail) in [
+        (5022, 502202),
+        (11009, 1100904),
+        (12012, 1201207),
+        (18000, 1800029),
+    ] {
+        let main = MainQuestId(main);
+        let tail = QuestId(tail);
+        assert_eq!(startability(&data, main, &[]), Startability::Startable);
+        let quests = data.quest();
+        assert!(quests.subs_of(main).contains(&tail));
+        assert!(quests.is_inactive_tail(tail));
+        assert!(!quests.entrances_of(main).contains(&tail));
+        assert!(!quests.post_quests(QuestId(99902)).contains(&tail));
+        assert!(!quests.post_quests(QuestId(502208)).contains(&tail));
+    }
+
+    for (main, step) in [(1019, 101907), (8012, 801218), (19061, 1906104)] {
+        let verdict = startability(&data, MainQuestId(main), &["feature-activity"]);
+        let Startability::Blocked(reasons) = verdict else {
+            panic!("main {main} still needs a real objective");
+        };
+        assert!(reasons.contains(&BlockReason::NoFinishData(QuestId(step))));
+    }
+}
+
+fn story_save(completed: &[(u32, u32)]) -> SaveEnvelope {
+    let parents = completed.iter().map(|&(main_id, step)| ParentQuestBin {
+        main_id,
+        state: ParentQuestState::Finished.code(),
+        children: [(step, QuestState::Finished.code())].into(),
+        total_finish_count: 1,
+        ..ParentQuestBin::default()
+    });
+    let bin = QuestCompBin {
+        parents: parents.collect(),
+        ..QuestCompBin::default()
+    };
+    let blob = StoredBlob {
+        schema: QUEST_BOOK.schema,
+        data: bin.encode_to_vec().into(),
+    };
+
+    SaveEnvelope {
+        components: [(QUEST_BOOK.tag.to_owned(), blob)].into(),
+    }
+}
+
+#[test]
+fn yoimiyas_last_talk_opens_the_next_main_without_finishing_the_tail() {
+    let Some(data) = reviewed_story_pack() else {
+        return;
+    };
+
+    let (registry, mut world, mut react) = server(data.clone());
+    let save = story_save(&[(999, 99902), (12011, 1201106)]);
+    let player = registry
+        .restore_player(&mut world, UID, &save, WorldRole::Owner)
+        .unwrap();
+    set_prop(
+        &mut world,
+        player,
+        PlayerProp::PlayerLevel,
+        INAZUMA_CHAPTER_LEVEL,
+    );
+
+    let (tail, next) = (QuestId(1201207), QuestId(1201310));
+    accept(&mut world, player, QuestId(1201201), AcceptSource::Cond).unwrap();
+    settled(&mut world, &registry, &mut react);
+    assert!(accept(&mut world, player, tail, AcceptSource::Cond).is_err());
+    assert_eq!(
+        state(&world, player, QuestId(1201209)),
+        QuestState::Unfinished
+    );
+    lua_notify(&mut world, player, "1201208");
+    on_talk(&mut world, player, NPC, TalkId(1201201)).unwrap();
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(
+        state(&world, player, QuestId(1201202)),
+        QuestState::Unfinished
+    );
+    assert_eq!(state(&world, player, QuestId(1201204)), QuestState::None);
+
+    lua_notify(&mut world, player, "133220126");
+    settled(&mut world, &registry, &mut react);
+    for step in [1201204, 1201205, 1201206] {
+        assert_eq!(state(&world, player, QuestId(step)), QuestState::Unfinished);
+        assert_eq!(state(&world, player, next), QuestState::None);
+        on_talk(&mut world, player, NPC, TalkId(step)).unwrap();
+        settled(&mut world, &registry, &mut react);
+    }
+
+    assert_eq!(state(&world, player, next), QuestState::Unfinished);
+    let saved = registry.extract_player(&mut world, UID).unwrap();
+    let (registry, mut later, _) = server(data);
+    let player = registry
+        .restore_player(&mut later, UID, &saved, WorldRole::Owner)
+        .unwrap();
+    let book = later.get::<QuestBook>(player).unwrap();
+    let parent = book.parent(MainQuestId(12012)).unwrap();
+    assert_eq!(parent.state, ParentQuestState::Finished);
+    assert_eq!(parent.total_finish_count, 1);
+    assert_eq!(parent.children[&QuestId(1201206)], QuestState::Finished);
+    assert!(!parent.children.contains_key(&tail));
+    assert_eq!(state(&later, player, next), QuestState::Unfinished);
+}
 
 fn real_pack() -> Option<Arc<ResourcePack>> {
     real_pack_with(&[])

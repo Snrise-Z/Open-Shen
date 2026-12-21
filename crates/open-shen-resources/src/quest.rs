@@ -43,6 +43,7 @@ use crate::server::quest::coop_point::{
 };
 use crate::server::quest::coop_point_end::{POINT_END_OVERLAY, apply_point_ends};
 use crate::server::quest::group_var_writer::{GroupVarWriterRow, group_var_writers};
+use crate::server::quest::inactive_tail;
 use crate::server::quest::video_key::attach_video_keys;
 use crate::table::{MultiTable, Row, Table};
 
@@ -130,6 +131,7 @@ pub struct QuestTables {
     pub check_bonuses: Table<QuestCheckBonusRow>,
     /// Optional, keyed by the quest the launch accepts.
     pub quick_launches: Table<QuickLaunchRow>,
+    inactive_tails: BTreeSet<QuestId>,
     by_main: BTreeMap<MainQuestId, Vec<QuestId>>,
     by_accept_cond: BTreeMap<(QuestCondType, i64), Vec<QuestId>>,
     post_quests: BTreeMap<QuestId, Vec<QuestId>>,
@@ -195,6 +197,31 @@ impl QuestTables {
     /// Empty for an unknown main.
     pub fn subs_of(&self, main: MainQuestId) -> &[QuestId] {
         self.by_main.get(&main).map_or(&[], Vec::as_slice)
+    }
+
+    pub fn is_inactive_tail(&self, id: QuestId) -> bool {
+        self.inactive_tails.contains(&id)
+    }
+
+    fn read_inactive_tails(&mut self, pack: &PackDir) -> Result<(), PackError> {
+        let rows = read_rows(pack, inactive_tail::PATH, Presence::Optional)?;
+        if rows.is_empty() {
+            return Ok(());
+        }
+
+        let tails = inactive_tail::validate(self, rows)?;
+        // Keep subs_of intact: parent cleanup still visits children from older saves.
+        for ids in self
+            .entrances
+            .values_mut()
+            .chain(self.post_quests.values_mut())
+            .chain(self.by_accept_cond.values_mut())
+        {
+            ids.retain(|id| !tails.contains(id));
+        }
+        self.inactive_tails = tails;
+
+        Ok(())
     }
 
     /// Sub quests with an accept cond of `kind` on `param`.
@@ -585,7 +612,7 @@ impl QuestTables {
         keep_whole_hangouts(&mut coop.quest_points, &subs, &hangouts);
 
         if errors.is_empty() {
-            Ok(Self {
+            let mut tables = Self {
                 inference,
                 talk,
                 giving,
@@ -613,7 +640,10 @@ impl QuestTables {
                 check_bonuses,
                 quick_launches,
                 ..Self::new(mains, subs, chapters, global_vars)
-            })
+            };
+            tables.read_inactive_tails(pack).map_err(|e| vec![e])?;
+
+            Ok(tables)
         } else {
             Err(errors)
         }
@@ -973,6 +1003,82 @@ mod tests {
             Table::from_rows("chapters", chapters).unwrap(),
             Table::default(),
         )
+    }
+
+    fn tail_case(change: impl FnOnce(&mut SubQuestRow, &mut SubQuestRow)) -> QuestTables {
+        let mut end = sub(101, 1, 1, vec![]);
+        end.finish_parent = true;
+        end.finish_cond.push(QuestContent {
+            kind: TypeName::Known(QuestContentType::CompleteTalk),
+            params: vec![101],
+            ..QuestContent::default()
+        });
+        let mut tail = sub(102, 1, 2, vec![cond(QuestCondType::StateEqual, &[101, 3])]);
+        change(&mut end, &mut tail);
+
+        let main = MainQuestRow { id: MainQuestId(1), ..MainQuestRow::default() };
+        let mut quests = tables(vec![end, tail], vec![]);
+        quests.mains = Table::from_rows("mains", vec![main]).unwrap();
+
+        quests
+    }
+
+    const TAIL: &str = r#"{"subId":102,"finishId":101,"acceptAfter":101}"#;
+
+    fn classify(quests: &QuestTables) -> Result<BTreeSet<QuestId>, PackError> {
+        let rows = serde_json::from_str(&format!("[{TAIL}]")).unwrap();
+        crate::server::quest::inactive_tail::validate(quests, rows)
+    }
+
+    #[test]
+    fn an_inactive_tail_requires_a_reviewed_link_after_the_actual_end() {
+        let quests = tail_case(|_, _| {});
+        assert_eq!(classify(&quests).unwrap(), BTreeSet::from([QuestId(102)]));
+        assert!(classify(&tail_case(|end, _| end.finish_parent = false)).is_err());
+        assert!(classify(&tail_case(|_, tail| tail.order = 1)).is_err());
+        assert!(classify(&tail_case(|_, tail| tail.main = MainQuestId(2))).is_err());
+        assert!(classify(&tail_case(|_, tail| tail.accept = None)).is_err());
+        assert!(
+            classify(&tail_case(|_, tail| {
+                tail.accept.as_mut().unwrap().conds[0].params[0] = 103;
+            }))
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn a_quest_objective_or_reward_cannot_be_retired_as_an_empty_tail() {
+        let objective = tail_case(|end, tail| tail.finish_cond.clone_from(&end.finish_cond));
+        let reward = tail_case(|_, tail| {
+            tail.gain_items
+                .push(ItemCount { item: ItemId(1), count: 1 })
+        });
+        let effect = tail_case(|_, tail| tail.finish_exec.push(QuestExec::default()));
+        assert!(classify(&objective).is_err());
+        assert!(classify(&reward).is_err());
+        assert!(classify(&effect).is_err());
+    }
+
+    #[test]
+    fn a_tail_required_by_another_step_stays_in_the_quest_chain() {
+        let quests = tail_case(|end, _| {
+            let accept = end.accept.as_mut().unwrap();
+            accept
+                .conds
+                .push(cond(QuestCondType::StateEqual, &[102, 3]));
+        });
+        assert!(classify(&quests).is_err());
+    }
+
+    #[test]
+    fn two_reviews_of_the_same_quest_tail_are_rejected() {
+        let rows = serde_json::from_str(&format!("[{TAIL},{TAIL}]")).unwrap();
+        let quests = tail_case(|_, _| {});
+        let result = crate::server::quest::inactive_tail::validate(&quests, rows);
+        assert!(matches!(
+            result,
+            Err(PackError::DuplicateKey { row: 1, .. })
+        ));
     }
 
     #[test]

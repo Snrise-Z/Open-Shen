@@ -113,6 +113,10 @@ pub(crate) fn check_accept(
     }
 
     let data = tables(world);
+    if data.quest().is_inactive_tail(quest) {
+        return Err(QuestError::CondsNotMet(quest));
+    }
+
     let row = random::sub_row(world, player, data.quest(), quest)
         .ok_or(QuestError::UnknownQuest(quest))?;
     let main = random::main_row(world, player, data.quest(), row.main)
