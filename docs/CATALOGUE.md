@@ -3520,6 +3520,9 @@ Crates: world-group (all but `challenge/`), lua, script, script-world-gadget. Pl
 
 ### 3.1 Group loading and unloading
 Crates: world-group (`load.rs`, `scripts/mod.rs`, `group/dynamic.rs`, `api.rs`). Plans: 046. Milestones: M2, M5.
+- [x] **WLD-435** The reviewed 7.3 single-block rooms and dungeons index their own existing groups.
+  - plan: 103
+  - [ ] **In-game:** enter room 1087 and dungeon 20291, leave and return; their gadgets appear once and neither scene spawns groups from another scene.
 - [x] **WLD-106** Groups load around each player's load anchor on the official static load mesh as
   the avatar approaches, and unload out of range after the delay, a capped number per pass; no group
   loads twice.
@@ -10260,6 +10263,23 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** play 12012 from the end of 12011; the trigger and talks advance to 1201310, which is still active after a restart.
   - [ ] **In-game:** play 11009 to 1100903; the next objective is 1101301, not the discarded storyteller step, also after a relog.
   - [ ] **In-game:** play 5022 to 502208; 502301 starts without an extra objective or a repeated reward after relogging.
+- [x] **QST-317** The 7.3 overlay admits reviewed empty chains only after the real ending and keeps same-numbered talks and global variables live.
+  - plan: 103
+  - unit-tested: resources `a_chain_after_the_terminal_must_be_reviewed_in_full`
+  - [ ] **In-game:** unlock Nilou's story with a key and play 13006 through 13008, including both time windows; after relogging all three remain finished with no extra objective or second reward.
+  - [ ] **In-game:** play 74034 through 74036 across both mornings; talk 7403601 still plays, achievement 84570 unlocks on the last conversation and 74127 remains available after relogging.
+- [x] **QST-318** A hidden one-step reward with a matching not-received check starts on the qualifying conversation, including either alternate talk.
+  - [ ] **In-game:** on separate eligible saves complete 7490001 and 7490002, then repeat the conversation; each save receives the reward for 74900 only once.
+- [x] **QST-319** The Kaveh, Kaeya and Lynette hangouts start at their chapter's opening point. Alternative terminal save points can finish the same choice.
+  - [ ] **In-game:** unlock and start each hangout, then replay its opening with the other choice; each choice advances to its own next point without requiring both outcomes.
+- [x] **QST-320** Mutually exclusive success and failure talks can each settle the objective while the daily start requirement still applies.
+  - [ ] **In-game:** take both outcomes of 2401902 in separate runs of the commission; only the matching talk (2401903 or 2401908) is needed to finish 2401903.
+- [x] **QST-321** A reviewed 7.3 combat group sends its own quest key when the last enemy falls during the matching objective.
+  - [ ] **In-game:** at 501610 and 1301908 leave one enemy alive, then defeat it; only the final defeat advances the objective, without skipping the next scene.
+  - [ ] **In-game:** after plot 7412706 fight the three mechanisms; the last defeat opens talk 7412702 and the following hand-in still requires the requested items.
+- [x] **QST-322** Both interview orders of 74034 lead to the final talk after speaking to both NPCs.
+  - partial: the inherited prerequisite 7306405 is in a parent blocked by 7306401. Use a save with that prerequisite already met.
+  - [ ] **In-game:** try both opening choices and interview the two officials in either order; only after both interviews should the final conversation open and lead to 7403502.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).
