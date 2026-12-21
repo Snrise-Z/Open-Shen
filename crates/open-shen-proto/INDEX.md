@@ -17,8 +17,8 @@ the v0.1.6 release binary by `tools/proto-restore/` (plan 100).
   `GetPlayerTokenReq` as the first packet.
 - `src/detect.rs`: `detect`, `TicketReading`, `DetectError`: the session's version from the
   decodes of its first packet and their tickets.
-- `tests/versions.rs`: Manifest against the enabled versions, first packet cmd ids, empty-body
-  decodes, client version strings, entity id shifts, `QueryCurrRegionHttpRsp` per version.
+- `tests/versions.rs`: Manifest, first packets, version strings, entity id shifts, region replies
+  and 7.3 golden bytes for quest history, hangouts, story keys, pause and city request actions.
 - `v72/`: `open-shen-proto-v72`, the 7.2 client: `proto/cmd.proto` (numbers, cmd ids, masks) and
   `client_codes.toml`.
 - `v73/`: `open-shen-proto-v73`, the 7.3 client, laid out as `v72/`.

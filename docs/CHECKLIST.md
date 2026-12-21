@@ -624,8 +624,8 @@ Setup batches first, then the rest by sub-area.
 - [ ] **PRO 15.3** Scene entry and transfer (1 test): PRO-26
 - [ ] **PRO 15.4** Entities, AI and movement (2 tests): PRO-36, PRO-37
 - [ ] **PRO 15.7** Party and avatars (1 test): PRO-56
-- [ ] **PRO 15.12** Quests, talks, watchers and the codex (7 tests): PRO-87, PRO-89, PRO-92, PRO-164, PRO-324, PRO-330, PRO-331
-- [ ] **PRO 15.13** Map, exploration, reputation and commissions (2 tests): PRO-168, PRO-167
+- [ ] **PRO 15.12** Quests, talks, watchers and the codex (11 tests): PRO-87, PRO-89, PRO-92, PRO-164, PRO-324, PRO-330, PRO-331, PRO-337
+- [ ] **PRO 15.13** Map, exploration, reputation and commissions (3 tests): PRO-168, PRO-167, PRO-338
 - [ ] **PRO 15.14** Gadget wheel and portable waypoints (2 tests): PRO-104
 - [ ] **PRO 15.15** Dungeons, tower and matching (5 tests): PRO-113
 - [ ] **PRO 15.17** Shops, wishes, battle pass and top-up (1 test): PRO-122

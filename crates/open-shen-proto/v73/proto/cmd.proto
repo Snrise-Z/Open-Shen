@@ -276,6 +276,12 @@ message AbilitySyncStateInfo {
   repeated .open_shen.proto.v73.AbilityScalarValueEntry sgv_dynamic_value_map = 6;
 }
 
+message AcceptCityReputationRequestReq {
+  option (open_shen.cmd_id) = 29677;
+  uint32 city_id = 14;
+  uint32 request_id = 8;
+}
+
 message AcceptCityReputationRequestRsp {
   option (open_shen.cmd_id) = 3827;
   uint32 request_id = 4;
@@ -734,6 +740,11 @@ message AddNoGachaAvatarCardTransferItem {
 message AddQuestContentProgressBatchReq {
   option (open_shen.cmd_id) = 27561;
   repeated .open_shen.proto.v73.QuestProgressInfo progress_info_list = 10;
+}
+
+message AddQuestContentProgressBatchRsp {
+  option (open_shen.cmd_id) = 21836;
+  int32 retcode = 5;
 }
 
 message AddQuestContentProgressReq {
@@ -2714,6 +2725,12 @@ message CalcWeaponUpgradeReturnItemsRsp {
   int32 retcode = 14;
 }
 
+message CancelCityReputationRequestReq {
+  option (open_shen.cmd_id) = 27210;
+  uint32 request_id = 12;
+  uint32 city_id = 15;
+}
+
 message CancelCityReputationRequestRsp {
   option (open_shen.cmd_id) = 1607;
   int32 retcode = 8;
@@ -2721,10 +2738,20 @@ message CancelCityReputationRequestRsp {
   uint32 city_id = 5;
 }
 
+message CancelCoopTaskReq {
+  option (open_shen.cmd_id) = 5210;
+  uint32 chapter_id = 6;
+}
+
 message CancelCoopTaskRsp {
   option (open_shen.cmd_id) = 3489;
   int32 retcode = 6;
   uint32 chapter_id = 1;
+}
+
+message CancelFinishParentQuestNotify {
+  option (open_shen.cmd_id) = 28322;
+  uint32 parent_quest_id = 5;
 }
 
 message CardProductRewardNotify {
@@ -3588,8 +3615,11 @@ message CoopChapter {
   repeated .open_shen.proto.v73.CoopReward coop_reward_list = 7;
   repeated .open_shen.proto.v73.CoopPoint coop_point_list = 4;
   map<uint32, uint32> seen_ending_map = 13;
+  repeated uint32 lock_reason_list = 12;
   uint32 id = 15;
   .open_shen.proto.v73.CoopChapter.State state = 6;
+  uint32 total_end_count = 3;
+  uint32 finished_end_count = 11;
 }
 
 message CoopChapterUpdateNotify {
@@ -5479,6 +5509,16 @@ message FinishMainCoopRsp {
   uint32 id = 3;
   int32 retcode = 12;
   uint32 ending_save_point_id = 10;
+}
+
+message FinishedParentQuestNotify {
+  option (open_shen.cmd_id) = 26811;
+  repeated .open_shen.proto.v73.ParentQuest parent_quest_list = 13;
+}
+
+message FinishedParentQuestUpdateNotify {
+  option (open_shen.cmd_id) = 27103;
+  repeated .open_shen.proto.v73.ParentQuest parent_quest_list = 9;
 }
 
 message FinishedTalkIdListNotify {
@@ -11798,10 +11838,12 @@ message ParentQuest {
   map<uint32, uint32> time_var_map = 15;
   repeated .open_shen.proto.v73.InferencePageInfo inference_page_list = 5;
   .open_shen.proto.v73.ParentQuestRandomInfo random_info = 13;
+  uint32 parent_quest_state = 14;
   uint32 parent_quest_id = 10;
   bool is_random = 7;
   bool is_finished = 11;
   uint32 accept_time = 2;
+  uint32 quest_var_seq = 4;
   repeated .open_shen.proto.v73.QuestCheckRecord check_record_list = 8;
   bool is_focus_mode = 6;
 }
@@ -11862,7 +11904,9 @@ message PersonalLineAllDataReq {
 message PersonalLineAllDataRsp {
   option (open_shen.cmd_id) = 1881;
   repeated .open_shen.proto.v73.LockedPersonallineData locked_personal_line_list = 10;
+  uint32 legendary_key_count = 11;
   int32 retcode = 13;
+  uint32 cur_finished_daily_task_count = 7;
 }
 
 message PersonalSceneJumpReq {
@@ -12613,6 +12657,11 @@ message PlayerSetPauseReq {
   bool is_paused = 9;
 }
 
+message PlayerSetPauseRsp {
+  option (open_shen.cmd_id) = 5596;
+  int32 retcode = 1;
+}
+
 message PlayerSetStrangerChatSettingReq {
   option (open_shen.cmd_id) = 4689;
   .open_shen.proto.v73.StrangerChatSetting stranger_chat_setting = 11;
@@ -13193,6 +13242,11 @@ message QuestQuickLaunchRsp {
   int32 unknown_1 = 12;
 }
 
+message QuestQuickLaunchUpdateNotify {
+  option (open_shen.cmd_id) = 3794;
+  repeated uint32 quest_id_list = 5;
+}
+
 message QuestRenameAvatarReq {
   option (open_shen.cmd_id) = 9253;
   string avatar_name = 4;
@@ -13357,6 +13411,12 @@ message RechargeRsp {
 
 message RedeemLegendaryKeyReq {
   option (open_shen.cmd_id) = 1384;
+}
+
+message RedeemLegendaryKeyRsp {
+  option (open_shen.cmd_id) = 25553;
+  uint32 legendary_key_count = 5;
+  int32 retcode = 6;
 }
 
 message RedrawOp {
@@ -15104,6 +15164,8 @@ message ServerCombatEndNotify {
 
 message ServerCondMeetQuestListUpdateNotify {
   option (open_shen.cmd_id) = 2732;
+  repeated uint32 del_quest_id_list = 1;
+  repeated uint32 add_quest_id_list = 5;
 }
 
 message ServerDisconnectClientNotify {
@@ -15175,6 +15237,11 @@ message SetCodexPushtipsReadRsp {
   int32 retcode = 6;
   uint32 type_id = 12;
   uint32 codex_id = 10;
+}
+
+message SetCoopChapterViewedReq {
+  option (open_shen.cmd_id) = 24733;
+  uint32 chapter_id = 4;
 }
 
 message SetCoopChapterViewedRsp {
@@ -17449,6 +17516,11 @@ message UnlockAvatarTalentRsp {
   uint64 avatar_guid = 10;
   uint32 talent_id = 11;
   int32 retcode = 14;
+}
+
+message UnlockCoopChapterReq {
+  option (open_shen.cmd_id) = 24378;
+  uint32 chapter_id = 1;
 }
 
 message UnlockCoopChapterRsp {

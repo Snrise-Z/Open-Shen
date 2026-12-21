@@ -19136,6 +19136,14 @@ Crates: proto, game (co-op), multi, feature-match. Plans: 009, 033, 037. Milesto
 ### 15.12 Quests, talks, watchers and the codex
 Crates: proto, player-quest, player-watcher, feature-achievement, game (quest seam). Plans: 009, 058-061, 067. Milestones: M5, M8.
 
+- [x] **PRO-337** The 7.3 codec carries parent history and updates, offer changes, quick launch, hangout chapter actions, story key counts, progress batch replies and pause replies.
+  - plan: 103
+  - unit-tested: proto `parent_history_carries_the_id_and_state`, `offers_distinguish_removals_from_additions`, `hangout_actions_keep_their_distinct_chapter_tags`, `redeeming_a_story_key_returns_the_new_count`
+  - [ ] **In-game:** on 7.3 finish a parent and rejoin; the update on 27103 and history on 26811 agree with the log, and a consumed talk offer disappears.
+  - [ ] **In-game:** redeem a story key, unlock and view a hangout, then cancel it; the key count, lock state and ending counts agree after reopening the page.
+  - [ ] **In-game:** quick launch a quest and advance a plot with a progress batch; the available list updates on 3794 and the reply on 21836 does not stall the plot.
+  - [ ] **In-game:** pause and resume during a solo quest; the gate sends the pause reply on 5596 and play resumes.
+
 - [x] **PRO-82** The watcher messages decode: `WatcherChangeNotify` (682, new list 4, removed 12), the client's `WatcherEventNotify` (29994) and `WatcherEventTypeNotify` (27620, trigger type 10), with the client-mode trigger types in `client_codes.toml`.
   - [x] **In-game:** make progress on an achievement the client counts, such as a climb; the gate trace shows `WatcherEventTypeNotify` on 27620 with the trigger type at 10.
   - [ ] **In-game:** finish quest 35725 (it enables global watcher row 1026, `ENTER_AIRFLOW`) and ride an airflow without relogging; the gate trace shows `WatcherChangeNotify` on 682 with 1026 at 4, then the client's `WatcherEventNotify` on 29994 for 1026.
@@ -19225,6 +19233,10 @@ Crates: proto, player-quest, player-watcher, feature-achievement, game (quest se
 
 ### 15.13 Map, exploration, reputation and commissions
 Crates: proto, feature-exploration, script-feature-exploration, player-core, player-quest, world-play, game. Plans: 009, 060, 069, 051. Milestones: M5, M8.
+
+- [x] **PRO-338** 7.3 request-board actions distinguish the city and request on accept (29677) and cancel (27210).
+  - unit-tested: proto `each_request_board_action_keeps_the_city_and_request_distinct`
+  - [ ] **In-game:** accept and cancel an available Fontaine request on 7.3; both actions name the same city and request and affect only the selected slot.
 
 - [x] **PRO-93** The map messages decode: `GetMapAreaReq` (29480, empty) with `Rsp` (25820), `GetMapMarkTipsReq` (20856), `GetAreaExplorePointReq` (8137, areas 4) and `GetDailyDungeonEntryInfoReq` (6912, scene 6), with `DailyDungeonEntryInfo` carrying its dungeon list at 1 and `is_explorable` at 13.
   - [x] **In-game:** open the map; the gate trace shows `GetMapAreaReq` on 29480 answered by `GetMapAreaRsp` on 25820, and the map's fog matches the areas it lists.
