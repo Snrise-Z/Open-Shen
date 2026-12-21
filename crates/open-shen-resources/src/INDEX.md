@@ -559,7 +559,7 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   `exists`, `read_scripts`, `read_scene_meta_scripts` (only `Scene/<id>/scene<id>.lua`, as
   `SceneMetaScript`; both read a missing folder as none), file reads and listings that refuse
   paths leaving the pack root and read the plugin overlays under `Server/`.
-- `quest.rs`: `QuestTables` and its loader: `subs_of`, `is_inactive_tail`, `accept_candidates`,
+- `quest.rs`: `QuestTables`, `subs_of`, `is_inactive_step`, `is_companion`, `accept_candidates`,
   `accept_candidates_of`, `post_quests` (official `findPostQuestSet`), `entrances_of` (official
   `findParentQuestEntrance`), `chapter_begun_by`, `chapter_ended_by`, `locks_point` (a step's
   `LOCK_POINT` exec), `enters_dungeon` (a step's `ENTER_DUNGEON` goal), `lasting_open_states` (each
@@ -775,6 +775,8 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
 - `server/quest/inactive_tail.rs`: `Server/QuestInactiveTail.json` checks for unused steps and
   closed chains after the parent ends, retained in `subs` but excluded from acceptance.
 - `server/quest/mod.rs`: Quest overlay module list.
+- `server/quest/support.rs`: `QuestSupport.json` anchors disabled branches to the unreachable
+  prologue failure and validates hidden companions that run until a different step ends the parent.
 - `server/quest/video_key.rs`: The optional `Server/QuestVideoKey.json` overlay (`parentQuestId`,
   the `videoKey` u64 as a decimal string, an optional `aesKey` string), written onto
   `MainQuestRow::video_key` and `aes_key`; a main the excel lacks, or one keyed twice, fails

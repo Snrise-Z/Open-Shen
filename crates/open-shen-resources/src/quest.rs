@@ -43,8 +43,8 @@ use crate::server::quest::coop_point::{
 };
 use crate::server::quest::coop_point_end::{POINT_END_OVERLAY, apply_point_ends};
 use crate::server::quest::group_var_writer::{GroupVarWriterRow, group_var_writers};
-use crate::server::quest::inactive_tail;
 use crate::server::quest::video_key::attach_video_keys;
+use crate::server::quest::{inactive_tail, support};
 use crate::table::{MultiTable, Row, Table};
 
 const MAIN_QUEST_EXCEL: &str = "ExcelBinOutput/MainQuestExcelConfigData.json";
@@ -132,6 +132,7 @@ pub struct QuestTables {
     /// Optional, keyed by the quest the launch accepts.
     pub quick_launches: Table<QuickLaunchRow>,
     inactive_tails: BTreeSet<QuestId>,
+    support: support::Support,
     by_main: BTreeMap<MainQuestId, Vec<QuestId>>,
     by_accept_cond: BTreeMap<(QuestCondType, i64), Vec<QuestId>>,
     post_quests: BTreeMap<QuestId, Vec<QuestId>>,
@@ -203,13 +204,23 @@ impl QuestTables {
         self.inactive_tails.contains(&id)
     }
 
-    fn read_inactive_tails(&mut self, pack: &PackDir) -> Result<(), PackError> {
-        let rows = read_rows(pack, inactive_tail::PATH, Presence::Optional)?;
-        if rows.is_empty() {
+    pub fn is_inactive_step(&self, id: QuestId) -> bool {
+        self.is_inactive_tail(id) || self.support.dormant.contains(&id)
+    }
+
+    pub fn is_companion(&self, id: QuestId) -> bool {
+        self.support.companions.contains(&id)
+    }
+
+    fn read_reviewed_steps(&mut self, pack: &PackDir) -> Result<(), PackError> {
+        let tails = read_rows(pack, inactive_tail::PATH, Presence::Optional)?;
+        let reviews = read_rows(pack, support::PATH, Presence::Optional)?;
+        self.inactive_tails = inactive_tail::validate(self, tails)?;
+        self.support = support::validate(self, reviews)?;
+        if self.inactive_tails.is_empty() && self.support.dormant.is_empty() {
             return Ok(());
         }
 
-        let tails = inactive_tail::validate(self, rows)?;
         // Keep subs_of intact: parent cleanup still visits children from older saves.
         for ids in self
             .entrances
@@ -217,10 +228,10 @@ impl QuestTables {
             .chain(self.post_quests.values_mut())
             .chain(self.by_accept_cond.values_mut())
         {
-            ids.retain(|id| !tails.contains(id));
+            ids.retain(|id| {
+                !self.inactive_tails.contains(id) && !self.support.dormant.contains(id)
+            });
         }
-        self.inactive_tails = tails;
-
         Ok(())
     }
 
@@ -641,7 +652,7 @@ impl QuestTables {
                 quick_launches,
                 ..Self::new(mains, subs, chapters, global_vars)
             };
-            tables.read_inactive_tails(pack).map_err(|e| vec![e])?;
+            tables.read_reviewed_steps(pack).map_err(|e| vec![e])?;
 
             Ok(tables)
         } else {
@@ -1088,6 +1099,91 @@ mod tests {
             inactive_tail::validate(&quests, both).unwrap(),
             BTreeSet::from([QuestId(102), QuestId(103)])
         );
+    }
+
+    fn support_case(change: impl FnOnce(&mut SubQuestRow)) -> QuestTables {
+        let mut quests = tail_case(|_, step| {
+            step.show_type = crate::QuestShowType::Hidden;
+            step.accept.as_mut().unwrap().conds = vec![cond(QuestCondType::StateEqual, &[100, 3])];
+            change(step);
+        });
+        let mut start = sub(100, 1, 0, vec![]);
+        start.finish_cond.push(QuestContent {
+            kind: TypeName::Known(QuestContentType::CompleteTalk),
+            ..Default::default()
+        });
+        let mut rows = quests.subs.iter().cloned().collect::<Vec<_>>();
+        rows.push(start);
+        quests = QuestTables::new(
+            quests.mains,
+            Table::from_rows("subs", rows).unwrap(),
+            Table::default(),
+            Table::default(),
+        );
+        quests
+    }
+
+    fn support_review(quests: &QuestTables) -> Result<support::Support, PackError> {
+        let rows =
+            serde_json::from_str(r#"[{"subId":102,"finishId":101,"acceptAfter":100}]"#).unwrap();
+        support::validate(quests, rows)
+    }
+
+    #[test]
+    fn a_companion_keeps_its_accept_trigger_without_settling_the_parent() {
+        let quests = support_case(|_| {});
+        let reviews = support_review(&quests).unwrap();
+        assert!(reviews.dormant.is_empty());
+        assert!(reviews.companions.contains(&QuestId(102)));
+        assert_eq!(quests.post_quests(QuestId(100)), [QuestId(102)]);
+    }
+
+    #[test]
+    fn a_companion_cannot_hide_a_real_objective_or_a_reward() {
+        let objective = support_case(|s| s.finish_cond.push(QuestContent::default()));
+        let award = support_case(|s| s.finish_parent = true);
+        let stale = support_case(|s| s.accept.as_mut().unwrap().conds[0].params[1] = 2);
+        assert!(support_review(&objective).is_err());
+        assert!(support_review(&award).is_err());
+        assert!(support_review(&stale).is_err());
+    }
+
+    #[test]
+    fn an_alternative_trigger_invalidates_a_disabled_step_review() {
+        let mut root = sub(35724, 357, 5, vec![]);
+        root.finish_parent = true;
+        let first = sub(
+            99901,
+            999,
+            1,
+            vec![cond(QuestCondType::StateEqual, &[35724, 4])],
+        );
+        let last = sub(
+            99902,
+            999,
+            2,
+            vec![cond(QuestCondType::StateEqual, &[99901, 3])],
+        );
+        let base = tail_case(|_, step| {
+            step.accept.as_mut().unwrap().conds =
+                vec![cond(QuestCondType::StateEqual, &[99902, 3])];
+        });
+        let mut rows = base.subs.iter().cloned().collect::<Vec<_>>();
+        rows.extend([first, last, root]);
+        let check = |rows| {
+            let reviews =
+                serde_json::from_str(r#"[{"subId":102,"finishId":101,"acceptAfter":99902}]"#)
+                    .unwrap();
+            support::validate(&tables(rows, vec![]), reviews)
+        };
+        assert!(check(rows.clone()).unwrap().dormant.contains(&QuestId(102)));
+        let step = rows.iter_mut().find(|s| s.id == QuestId(102)).unwrap();
+        let accept = step.accept.as_mut().unwrap();
+        accept.cond_comb = crate::LogicType::Or;
+        accept
+            .conds
+            .push(cond(QuestCondType::StateEqual, &[101, 3]));
+        assert!(check(rows).is_err());
     }
 
     #[test]
