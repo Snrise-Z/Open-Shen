@@ -10280,6 +10280,29 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
 - [x] **QST-322** Both interview orders of 74034 lead to the final talk after speaking to both NPCs.
   - partial: the inherited prerequisite 7306405 is in a parent blocked by 7306401. Use a save with that prerequisite already met.
   - [ ] **In-game:** try both opening choices and interview the two officials in either order; only after both interviews should the final conversation open and lead to 7403502.
+- [x] **QST-323** In the reviewed 7.3 pack, disabled branches stay out of acceptance. Hidden companions apply their start effects but cannot settle from empty progress.
+  - plan: 104
+  - unit-tested: resources `an_alternative_trigger_invalidates_a_disabled_step_review`, `a_companion_cannot_hide_a_real_objective_or_a_reward`; player-quest `the_vanarana_companion_survives_reload_but_cannot_replace_a_rescue`
+  - [ ] **In-game:** finish Ganyu's 11031 through 1103114 and relog; 11032 opens and the discarded 1103115 never appears or grants an extra reward.
+  - [ ] **In-game:** in 73025 finish the arch trial, help two Aranara and relog; the third rescue is still needed before 7302510, and the ending opens the follow-up quests once.
+- [x] **QST-324** The Dragonspine rollback marker follows the summit objective, and the Konda ward marker requires the ward itself.
+  - [ ] **In-game:** climb to the summit during 7014103; the second thaw appears, and only thawing all the shards advances to 7014122.
+  - [ ] **In-game:** play 72106 with and without the ward already collected; the statue or actual inventory supplies the ward, never a blank step.
+- [x] **QST-325** The 7.3 Archon routes listen during the corresponding performances and accept the appropriate exit or dialogue outcome.
+  - [ ] **In-game:** in 3022 try a decoy, then option 64 on the correct worktop; only the correct connection opens the dialogue and both Traveler choices reach 302211.
+  - [ ] **In-game:** complete the search and leave Irminsul after 302919; 302912 opens without a rollback or a second exit.
+  - [ ] **In-game:** try both Xavier introductions on separate saves in 3030; the matching follow-up ends the quest once.
+  - [ ] **In-game:** in 4004 collect two of the five pickups for 400419 and then a third; the group is present and only the third unlocks 400411.
+- [x] **QST-326** Story quests use the live world state and the actual story line, including Alhaitham's investigation.
+  - [ ] **In-game:** play 1104002 before and after 7066501 on separate saves; either eligible shop conversation opens 1104003.
+  - [ ] **In-game:** after 302617 unlock line 26 with a key; 1302001 starts and the first talk opens 1302002.
+  - [ ] **In-game:** in 13021 try waiting and interviewing the three readers on separate runs; either path leads to 1302110 without requiring both replies from one reader.
+- [x] **QST-327** Desert quests use the existing escape and worktop signals, with both Tanit entry routes behind the time gate.
+  - [ ] **In-game:** escape the ruins at 7305544; success advances the escape step and failure still retries it.
+  - [ ] **In-game:** finish 7305508 and wait for the next day; try the two approaches to the camp on separate saves and follow the corresponding conversations through 7328707.
+  - [ ] **In-game:** use option 7 on the 7321912 mechanism; the actual interaction opens 7321913 without a second gadget.
+- [x] **QST-328** Alternative commission conversations share a terminal without requiring each other's results.
+  - [ ] **In-game:** play commission 44140 with different counter outcomes; only the available conversation is needed and the commission pays once.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).

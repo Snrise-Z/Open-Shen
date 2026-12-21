@@ -121,3 +121,4 @@ A plan's "Open questions" are for the human. Do not answer them by guessing; ask
 | `101_MOBILE_SDK.md` | `open-shen-sdk`, `open-shen-data`, `open-shen-proto` | CN mobile SDK login, one-use grants and 7.3 resource versions |
 | `102_STORY_PROGRESSION.md` | `open-shen-resources`, `open-shen-player-quest`, the resource pack | Natural quest progression, reviewed inactive tails and offline regression checks |
 | `103_STORY_EVIDENCE.md` | `open-shen-proto`, `open-shen-resources`, the resource pack | Story wire mappings, checked scene indexes, quest entrances and closed tail chains |
+| `104_QUEST_PARITY.md` | `open-shen-resources`, `open-shen-player-quest`, the resource pack | Unassisted route comparison, disabled records and companion objectives |
