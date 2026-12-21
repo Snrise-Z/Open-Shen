@@ -1071,6 +1071,26 @@ mod tests {
     }
 
     #[test]
+    fn a_chain_after_the_terminal_must_be_reviewed_in_full() {
+        let mut quests = tail_case(|_, _| {});
+        let mut rows = quests.subs.iter().cloned().collect::<Vec<_>>();
+        let trigger = cond(QuestCondType::StateEqual, &[102, 3]);
+        rows.push(sub(103, 1, 3, vec![trigger]));
+        let subs = Table::from_rows("subs", rows).unwrap();
+        quests = QuestTables::new(quests.mains, subs, Table::default(), Table::default());
+        let last = r#"{"subId":103,"finishId":101,"acceptAfter":102}"#;
+        let both = serde_json::from_str(&format!("[{last},{TAIL}]")).unwrap();
+        let suffix = serde_json::from_str(&format!("[{last}]")).unwrap();
+
+        assert!(classify(&quests).is_err());
+        assert!(inactive_tail::validate(&quests, suffix).is_err());
+        assert_eq!(
+            inactive_tail::validate(&quests, both).unwrap(),
+            BTreeSet::from([QuestId(102), QuestId(103)])
+        );
+    }
+
+    #[test]
     fn two_reviews_of_the_same_quest_tail_are_rejected() {
         let rows = serde_json::from_str(&format!("[{TAIL},{TAIL}]")).unwrap();
         let quests = tail_case(|_, _| {});

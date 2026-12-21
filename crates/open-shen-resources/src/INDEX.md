@@ -772,8 +772,8 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
 - `server/quest/group_var_writer.rs`: `GroupVarWriterRow`, `GroupVarEvent` and `GroupVarOp`, the
   optional `Server/GroupQuestVarWriter.json` (a server resource holding group var writes) read as
   `QuestTables::group_var_writers` by group; a stray `param` or `configId` fails the load.
-- `server/quest/inactive_tail.rs`: `Server/QuestInactiveTail.json` checks for reviewed, unused
-  steps after the parent ends, retained in `subs` but excluded from acceptance.
+- `server/quest/inactive_tail.rs`: `Server/QuestInactiveTail.json` checks for unused steps and
+  closed chains after the parent ends, retained in `subs` but excluded from acceptance.
 - `server/quest/mod.rs`: Quest overlay module list.
 - `server/quest/video_key.rs`: The optional `Server/QuestVideoKey.json` overlay (`parentQuestId`,
   the `videoKey` u64 as a decimal string, an optional `aesKey` string), written onto

@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use open_shen_types::QuestId;
 use serde::Deserialize;
@@ -21,17 +21,19 @@ pub(crate) fn validate(
     tables: &QuestTables,
     rows: Vec<InactiveTail>,
 ) -> Result<BTreeSet<QuestId>, PackError> {
-    let mut tails = BTreeSet::new();
-    for (row, review) in rows.into_iter().enumerate() {
-        if !tails.insert(review.sub_id) {
+    let mut tails = BTreeMap::new();
+    for (row, review) in rows.iter().enumerate() {
+        if tails.insert(review.sub_id, review).is_some() {
             return Err(PackError::DuplicateKey {
                 path: PATH.to_owned(),
                 row,
                 key: review.sub_id.to_string(),
             });
         }
+    }
 
-        if let Err(reason) = review.check(tables) {
+    for (row, review) in rows.iter().enumerate() {
+        if let Err(reason) = review.check(tables, &tails) {
             return Err(PackError::Invalid {
                 path: PATH.to_owned(),
                 row,
@@ -40,11 +42,15 @@ pub(crate) fn validate(
         }
     }
 
-    Ok(tails)
+    Ok(tails.into_keys().collect())
 }
 
 impl InactiveTail {
-    fn check(&self, tables: &QuestTables) -> Result<(), &'static str> {
+    fn check(
+        &self,
+        tables: &QuestTables,
+        tails: &BTreeMap<QuestId, &Self>,
+    ) -> Result<(), &'static str> {
         let step = tables.subs.get(self.sub_id).ok_or("missing step")?;
         let end = tables.subs.get(self.finish_id).ok_or("missing terminal")?;
         let main = tables.mains.get(step.main).ok_or("missing parent")?;
@@ -66,14 +72,44 @@ impl InactiveTail {
         {
             return Err("not after every terminal");
         }
-        if !tables.subs.contains(self.accept_after) || !self.matches_trigger(step) {
+        if !self.matches_trigger(step) {
             return Err("accept trigger changed");
         }
+        self.check_links(tables, tails, step)?;
         if !empty_step(step) {
             return Err("step has objectives, effects, rewards or occupancy");
         }
         if referenced(tables, step.id) {
             return Err("a quest, chapter or talk depends on this step");
+        }
+
+        Ok(())
+    }
+
+    fn check_links(
+        &self,
+        tables: &QuestTables,
+        tails: &BTreeMap<QuestId, &Self>,
+        step: &SubQuestRow,
+    ) -> Result<(), &'static str> {
+        let previous = tables
+            .subs
+            .get(self.accept_after)
+            .ok_or("missing trigger")?;
+        let readers = tables.post_quests(step.id);
+        if readers.iter().any(|id| !tails.contains_key(id)) {
+            return Err("an active step depends on this tail");
+        }
+
+        // Decreasing order on every predecessor edge proves that the chain reaches its terminal.
+        if let Some(parent) = tails.get(&previous.id) {
+            if previous.order >= step.order || parent.finish_id != self.finish_id {
+                return Err("tail chain cycles or crosses terminals");
+            }
+        } else if previous.id != self.finish_id
+            && (previous.main == step.main || !readers.is_empty())
+        {
+            return Err("tail chain must start at the parent terminal");
         }
 
         Ok(())
@@ -116,10 +152,9 @@ fn referenced(tables: &QuestTables, id: QuestId) -> bool {
         QuestContentType::QuestStateEqual,
         QuestContentType::QuestStateNotEqual,
     ];
-    if !tables.post_quests(id).is_empty()
-        || content
-            .iter()
-            .any(|&kind| !tables.content_candidates(kind, key).is_empty())
+    if content
+        .iter()
+        .any(|&kind| !tables.content_candidates(kind, key).is_empty())
         || tables
             .chapters
             .iter()
