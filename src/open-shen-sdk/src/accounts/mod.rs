@@ -48,7 +48,8 @@ static THROTTLED: AtomicU32 = AtomicU32::new(0);
 /// What an unknown account's password is checked against, so it takes as long as a known one.
 static DECOY_HASH: OnceCell<String> = OnceCell::const_new();
 
-const REVOKED_ON_DELETE: [TokenKind; 9] = [
+const REVOKED_ON_DELETE: [TokenKind; 10] = [
+    TokenKind::MobileGrant,
     TokenKind::Session,
     TokenKind::Combo,
     TokenKind::Authkey,
@@ -884,6 +885,7 @@ impl Accounts {
             | TokenKind::EmailVerify
             | TokenKind::EmailChange
             | TokenKind::GameLogin
+            | TokenKind::MobileGrant
             | TokenKind::Operator => check_not_deleted(&row),
         };
 

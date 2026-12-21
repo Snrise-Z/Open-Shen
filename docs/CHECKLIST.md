@@ -600,8 +600,8 @@ Setup batches first, then the rest by sub-area.
 - [ ] **MP 13.7** Region services in multi (6 tests): MP-43, MP-45, MP-46, MP-47, MP-48, MP-49, MP-50, MP-51, MP-52, MP-53, MP-54, MP-55, MP-56, MP-57, MP-68, MP-69
 - [ ] **PLT 14.1** The client patch (48 tests): PLT-1, PLT-238, PLT-3, PLT-4, PLT-5, PLT-6, PLT-7, PLT-8, PLT-9, PLT-10, PLT-11, PLT-320, PLT-322, PLT-325
 - [ ] **PLT 14.2** Keys and crypto (2 tests): PLT-14, PLT-18
-- [ ] **PLT 14.3** Accounts and the account login (10 tests): PLT-239, PLT-240, PLT-22, PLT-24, PLT-26, PLT-27, PLT-28, PLT-241, PLT-30, PLT-31, PLT-34, PLT-38, PLT-323, PLT-324, PLT-331
-- [ ] **PLT 14.4** SDK web endpoints (7 tests): PLT-40, PLT-247, PLT-248, PLT-249, PLT-45, PLT-46, PLT-47, PLT-316, PLT-361
+- [ ] **PLT 14.3** Accounts and the account login (15 tests): PLT-20, PLT-239, PLT-240, PLT-22, PLT-24, PLT-26, PLT-27, PLT-28, PLT-241, PLT-30, PLT-31, PLT-34, PLT-38, PLT-323, PLT-324, PLT-331, PLT-372, PLT-373
+- [ ] **PLT 14.4** SDK web endpoints (11 tests): PLT-40, PLT-41, PLT-247, PLT-248, PLT-249, PLT-45, PLT-46, PLT-47, PLT-316, PLT-361
 - [ ] **PLT 14.6** KCP (6 tests): PLT-62, PLT-64, PLT-65, PLT-66, PLT-251, PLT-254
 - [ ] **PLT 14.7** Gate sessions: frames, keys, version and limits (3 tests): PLT-73, PLT-75, PLT-83, PLT-84, PLT-313
 - [ ] **PLT 14.8** Gate login, routing and kicks (4 tests): PLT-87, PLT-255, PLT-256, PLT-257, PLT-258, PLT-90, PLT-95, PLT-97

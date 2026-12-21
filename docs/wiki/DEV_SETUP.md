@@ -77,6 +77,27 @@ The release profile uses link-time optimisation and one codegen unit, so a `--re
 slow. For a quicker local release build, prefix the command with
 `CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_PROFILE_RELEASE_STRIP=false`.
 
+## Testing a CN mobile client
+
+Use a local test account, a private test network and keys owned by your deployment. Never enter
+credentials from another service. The example keys are public, not suitable for a public login
+endpoint. For remote tests use HTTPS. A compatible app must already be configured for this
+server and its SDK public key. A server-side change cannot update a key embedded in an app.
+
+- In the all-in-one build, SDK and dispatch share `[sdk.http] listen`. Set `[dispatch] public_url`
+  to the origin devices use, and `[sdk] gate_address` and `[gate] advertise_host` or
+  `advertise_domain` to a reachable UDP endpoint. A phone cannot use the host's loopback address.
+- Use a matching 7.3 pack and set `accept_versions = ["7.3"]` on the test region. Supply separate
+  `[[dispatch.hotfix]]` rows for `CNRELAndroid7.3.0` and `CNRELiOS7.3.0` with `game_biz = "hk4e_cn"`.
+  Use the correct URLs, resource version and data digests for each platform. Dispatch and game
+  must read the same rows. Keep private deployment values outside Git.
+- Android uses `/hk4e_cn/mdk/shield/api/` and the CN combo granter. The iOS passport uses
+  `/account/ma-cn-passport/app/loginByPassword` and `/account/ma-cn-session/app/verify` and
+  `/exchange`. A type 4 grant is valid once for two minutes. Only this grant permits an empty
+  `uid` at the CN granter. Old server sessions do not transfer.
+- Use `cargo test -p open-shen-sdk --test http mobile::` for isolated SDK checks. World entry
+  and reconnect need real devices; record them against PLT-372 and PLT-373.
+
 ## Connecting the 7.2 client
 
 The separate PC client is described in [CLIENT.md](CLIENT.md). This server workspace does not

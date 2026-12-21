@@ -16,6 +16,11 @@ use crate::http::headers::DeviceId;
 use crate::http::{SdkState, bounded, mask};
 
 const TICKET_REFUSED: &str = "This sign-in has expired or was already used. Please try again.";
+pub(crate) const CN_LOGIN: &str = "/account/ma-cn-passport/app/loginByPassword";
+pub(crate) const CN_VERIFY: &str = "/account/ma-cn-session/app/verify";
+pub(crate) const CN_EXCHANGE: &str = "/account/ma-cn-session/app/exchange";
+const SESSION: u8 = 1;
+const GAME_GRANT: u8 = 4;
 
 /// Both fields are RSA-encrypted under the password key whenever sdk holds one.
 #[derive(Deserialize)]
@@ -52,10 +57,31 @@ struct LoginData {
     bind_email_action_ticket: &'static str,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 struct Token {
     token_type: u8,
     token: String,
+}
+
+#[derive(Deserialize)]
+struct MobileRequest {
+    #[serde(default)]
+    mid: String,
+    token: Option<Token>,
+    src_token: Option<Token>,
+    dst_token_type: Option<u8>,
+}
+
+impl MobileRequest {
+    fn session(&self, path: &str) -> Option<&str> {
+        let token = match (path, &self.token, &self.src_token, self.dst_token_type) {
+            (CN_VERIFY, Some(token), None, None) => token,
+            (CN_EXCHANGE, None, Some(token), Some(GAME_GRANT)) => token,
+            _ => return None,
+        };
+
+        (token.token_type == SESSION && !token.token.is_empty()).then_some(&token.token)
+    }
 }
 
 #[derive(Serialize)]
@@ -88,7 +114,7 @@ struct UserInfo {
     unmasked_email_type: u8,
 }
 
-/// `POST {P}/account/ma-passport/api/appLoginByPassword`, the 7.2 password login.
+/// Both passport password routes verify credentials before selecting a response format.
 pub(crate) async fn login(
     State(state): State<SdkState>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
@@ -145,6 +171,10 @@ pub(crate) async fn login(
 
     let country = state.login_country(&login.account, client).await;
     let token = token(login.session.secret.expose());
+
+    if uri.path() == CN_LOGIN {
+        return mobile_reply(&login.account, token, country);
+    }
 
     Api::ok(login_data(&login.account, token, None, country)).into_response()
 }
@@ -237,8 +267,85 @@ pub(crate) async fn verify_stoken(
     Api::ok(login_data(&account, token, tokens, country)).into_response()
 }
 
+pub(crate) async fn mobile_session(
+    State(state): State<SdkState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let Ok(sent) = serde_json::from_slice::<MobileRequest>(&body) else {
+        return PassportRetcode::ParameterError.fail().into_response();
+    };
+    let Some(session) = sent.session(uri.path()) else {
+        return PassportRetcode::ParameterError.fail().into_response();
+    };
+    if DeviceId::for_login(&headers, uri.path()).is_none() {
+        return PassportRetcode::ParameterError.fail().into_response();
+    }
+
+    let verified = async {
+        let now = UnixMillis::now();
+        let owner = state.accounts.session_owner(session, now).await?;
+        if !sent.mid.is_empty() && sent.mid != owner.to_string() {
+            return Err(AccountError::TokenRejected);
+        }
+
+        state.accounts.login_session(owner, session, now).await
+    };
+    let account = match bounded(verified).await {
+        Ok(account) => account,
+        Err(refused) => return passport_refusal(&refused, uri.path()).into_response(),
+    };
+
+    let client = state.client_ip(peer, &headers);
+    #[cfg(feature = "plugins")]
+    if let Some(refusal) =
+        crate::plugin::login_refused(&state.plugins, &account, client, &headers).await
+    {
+        return Api::fail(PassportRetcode::InvalidRequest as i32, refusal).into_response();
+    }
+
+    let issued = if uri.path() == CN_EXCHANGE {
+        let grant = state
+            .accounts
+            .issue_mobile_grant(&account, UnixMillis::now());
+        match bounded(grant).await {
+            Ok(grant) => Token {
+                token_type: GAME_GRANT,
+                token: grant.secret.expose().to_owned(),
+            },
+            Err(refused) => return passport_refusal(&refused, uri.path()).into_response(),
+        }
+    } else {
+        token(session)
+    };
+    let country = state.login_country(&account, client).await;
+
+    mobile_reply(&account, issued, country)
+}
+
+fn mobile_reply(account: &AccountRow, token: Token, country: String) -> Response {
+    let id = account.id.to_string();
+    let user = serde_json::json!({
+        "uid": id, "mid": id, "aid": id,
+        "account_name": account.username, "username": account.username,
+        "email": mask(account.email.as_deref()), "country": country,
+        "is_email_verify": u8::from(account.email_verified_at.is_some()),
+    });
+
+    Api::ok(serde_json::json!({
+        "token": {"token_type": token.token_type, "token": token.token, "user_info": user},
+        "user_info": user,
+        "verify_info": {"status": 1},
+        "reactivate_info": {"ticket": "", "url": ""},
+        "need_realperson": false,
+    }))
+    .into_response()
+}
+
 fn token(session: &str) -> Token {
-    Token { token_type: 1, token: session.to_owned() }
+    Token { token_type: SESSION, token: session.to_owned() }
 }
 
 fn login_data(

@@ -17516,7 +17516,7 @@ Crates: sdk (`accounts/`, `http/login/passport.rs`, `http/login/shield.rs`, `htt
 
 - [x] **PLT-20** Password login (`appLoginByPassword`, both fields RSA-encrypted) answers a session token; a wrong password answers 3208, undecryptable fields -10, a deleted account 3203, a missing `x-rpc-device_id` header a parameter error (an absent one is warned of in sdk's log, throttled, as on every login: a proxy that drops it stalls the 7.2 client after its password login).
   - unit-tested: sdk `passport_login_with_encrypted_credentials_returns_a_session_token`, `passport_login_with_a_wrong_password_answers_3208`, `passport_login_with_undecryptable_fields_answers_minus_10`, `passport_login_for_a_deleted_account_answers_3203`, `passport_login_without_a_device_header_answers_parameter_error`, `a_wrong_password_is_rejected_and_issues_no_token`, `an_encrypted_password_is_revealed_with_the_password_key_file`
-  - [x] **In-game:** log in with username and password; the client passes the account screen and reaches the server select or door screen without an error dialog.
+  - [ ] **In-game:** log in with username and password; the client passes the account screen and reaches the server select or door screen without an error dialog.
 - [x] **PLT-21** `sdk.password_transport` chooses RSA-only or RSA-or-plain passwords.
   - unit-tested: sdk `a_plain_password_is_refused_under_the_rsa_transport`, `a_plain_password_is_accepted_under_rsa_or_plain`
 - [x] **PLT-239** The password policy takes 8 to 128 characters.
@@ -17536,6 +17536,16 @@ Crates: sdk (`accounts/`, `http/login/passport.rs`, `http/login/shield.rs`, `htt
 - [x] **PLT-24** The combo granter (`/combo/granter/login/v2/login`) trades a session for a combo token, leaving the account's other combo tokens live; the gate verifies the combo token at `GetPlayerTokenReq`, and a reconnect reuses it.
   - unit-tested: sdk `granter_login_returns_a_combo_token_for_a_matching_session`, `granter_login_with_a_session_of_another_account_answers_3201`, `granter_login_for_a_guest_answers_fail`, `another_devices_combo_login_leaves_this_devices_combo_live`, `a_combo_token_of_another_account_is_rejected`, `verify_token_with_an_expired_combo_answers_token_error`
   - [ ] **In-game:** after entering the world, disconnect the network for a minute and reconnect; the client reconnects without returning to the login screen (the combo token is reused).
+- [x] **PLT-372** Android CN shield and combo routes use the local account store and advertise `hk4e_cn` in the shield config.
+  - plan: 101
+  - unit-tested: sdk `android_shield_issues_a_session_for_the_local_account`, `android_shield_configuration_does_not_change_the_global_game_key`
+  - [ ] **In-game:** on a 7.3 Android test client sign in with a local account; the region list opens and the avatar enters the world without an update prompt.
+  - [ ] **In-game:** restart the Android app and reconnect; the cached shield session returns to the same player's world without another password prompt.
+- [x] **PLT-373** The CN iOS passport verifies local sessions and exchanges a live one for a one-use combo grant.
+  - plan: 101
+  - unit-tested: sdk `ios_cached_login_resolves_the_verified_owner_when_mid_is_empty`, `ios_grants_are_single_use_and_only_work_at_the_cn_granter`, `a_mobile_grant_expires_at_the_end_of_its_login_window`, `changing_the_password_revokes_an_unspent_grant`
+  - [ ] **In-game:** on a 7.3 iOS test client sign in with a local account; the passport and combo steps reach world entry without an update prompt.
+  - [ ] **In-game:** restart the iOS app; session verification and exchange return to the same player's world without a password prompt.
 - [x] **PLT-25** The older shield logins (`/mdk/shield/api/login` and `verify`) answer with both `id` and `uid`.
   - unit-tested: sdk `shield_login_sends_both_id_and_uid`, `shield_login_without_a_device_header_answers_network_at_risk`
 - [x] **PLT-26** Failed logins are throttled per account (five in 15 minutes) and per address (IPv6 per /64), checked before the password; a throttled login answers the retry message with the minutes left; a success clears the account's failures.
@@ -17609,15 +17619,15 @@ Crates: sdk (`accounts/`, `http/login/passport.rs`, `http/login/shield.rs`, `htt
 ### 14.4 SDK web endpoints
 Crates: sdk (`http/`), bootstrap (`http/mod.rs`, `http/client_ip.rs`, `http/limiter.rs`), resources. Plans: 024, 023, 063, 064. Milestones: M1, M8.
 
-- [x] **PLT-40** Every client route answers under `/hk4e_global` and bare; an unknown path or an unregistered method answers 404 with an empty body and logs one `unhandled` info line; bodies over 1 MiB are refused before the handler.
-  - unit-tested: sdk `prefixed_yields_the_global_and_bare_forms`, `an_unknown_path_answers_404_with_an_empty_body`, `a_known_path_with_an_unregistered_method_answers_404`, `a_login_body_over_1_mib_is_rejected_before_the_handler`, `a_body_that_is_not_json_answers_the_groups_parameter_error`
+- [x] **PLT-40** Global SDK routes answer under `/hk4e_global` and bare. Shield, shop window and combo also answer under `/hk4e_cn`. An unknown path or an unregistered method answers 404 with an empty body and logs one `unhandled` info line; bodies over 1 MiB are refused before the handler.
+  - unit-tested: sdk `shield_includes_the_cn_prefix_but_global_passport_does_not`, `an_unknown_path_answers_404_with_an_empty_body`, `a_known_path_with_an_unregistered_method_answers_404`, `a_login_body_over_1_mib_is_rejected_before_the_handler`, `a_body_that_is_not_json_answers_the_groups_parameter_error`
   - [ ] **In-game:** with `RUST_LOG=open_shen_sdk=debug`, start the 7.2 client, log in, play for 5 minutes and log out; collect every `unhandled` line and every logged path, and turn each path the client retries or blocks on into a stub.
-  - [x] **In-game:** point the patched client at `http://` (no TLS); login still works.
+  - [ ] **In-game:** point the patched client at `http://` (no TLS); login still works.
 - [x] **PLT-41** The canned SDK answers the 7.2 client needs to pass the title screen (combo config, shield config, guard ping, mi18n versions, server time, device fingerprint, `getProtocol`/`compareProtocolVersion`, `beforeVerify`, `getSwitchStatus`) are served as JSON, each overridable by `<static_dir>/<name>.json`.
   - unit-tested: sdk `every_stub_body_is_valid_json_after_placeholder_replacement`, `no_two_stubs_share_a_name`, `an_override_file_replaces_its_stub`, `an_override_that_is_not_json_fails_to_load`, `an_override_missing_a_placeholder_fails_to_load`, `every_stub_answers_json_under_each_prefix`, `granter_get_config_answers_booleans_where_the_client_parses_them`, `get_config_fills_the_country_code_per_request`, `server_time_and_mi18n_versions_answer`, `get_fp_echoes_a_sent_fingerprint`, `get_fp_makes_13_hex_when_none_is_sent`
-  - [x] **In-game:** stay in the world for 10 minutes; no SDK dialog appears (the 7.2 client never requests the guard ping, so the debug log has none to answer).
-  - [x] **In-game:** start the 7.2 client against the all-in-one; it passes the title screen with no `FormatException` from `ConfigManager.OnGetComboConfig` in the client log and no HoYoPass `NetworkError`.
-  - [x] **In-game:** put an override `shield_load_config.json` with another `name` in `sdk.static_dir`, restart sdk; with sdk debug logging, the client's `GET /hk4e_global/mdk/shield/api/loadConfig` is answered with the override (a `curl` of that path shows the new name) and the client still reaches the password form and logs in. The 7.2 client showed the shield `name` on no screen (A-45), so none is expected.
+  - [ ] **In-game:** stay in the world for 10 minutes; no SDK dialog appears (the 7.2 client never requests the guard ping, so the debug log has none to answer).
+  - [ ] **In-game:** start the 7.2 client against the all-in-one; it passes the title screen with no `FormatException` from `ConfigManager.OnGetComboConfig` in the client log and no HoYoPass `NetworkError`.
+  - [ ] **In-game:** put an override `shield_load_config.json` with another `name` in `sdk.static_dir`, restart sdk; with sdk debug logging, the client's `GET /hk4e_global/mdk/shield/api/loadConfig` is answered with the override (a `curl` of that path shows the new name) and the client still reaches the password form and logs in. The 7.2 client showed the shield `name` on no screen (A-45), so none is expected.
 - [x] **PLT-246** The user agreement dialog passes: `getAgreementInfos` and `operateAgreement` answer canned JSON.
   - [x] **In-game:** with `RUST_LOG=open_shen_sdk=debug`, log in on a fresh client install; no agreement dialog blocks the login and the log has no `unhandled` line for `/mdk/agreement/api/`.
 - [x] **PLT-247** The risk check (`POST /account/risky/api/check`) answers no risk, so an older client's login shows no captcha. The 7.2 client never asks it: its sdk has no such path and raises a captcha only on an `x-rpc-aigis` header in a passport reply, which the server never sends.
@@ -18347,6 +18357,7 @@ Crates: protobuf, protobuf-compiler, protobuf-fixtures, proto (base, v65, v66, v
   - unit-tested: proto `every_names_toml_v73_key_is_pinned_in_the_v73_raw_names`, `v73_client_codes_keep_the_7_2_values_and_add_the_7_3_activities`, `v73_gm_talk_req_decodes_from_20729_with_its_text_at_1`, `v73_get_ugc_brief_info_rsp_reads_its_retcode_type_and_guid_on_1187`, `v73_token_exchange_reads_its_keys_and_signature_where_the_client_puts_them`; gate `a_7_3_ticket_selects_v73`, `a_7_2_ticket_on_a_7_3_token_request_is_a_mismatch`, `a_7_3_token_request_without_a_ticket_is_read_by_its_cmd_id`; dispatch `a_7_3_client_no_region_accepts_is_offered_every_region`, `a_7_3_client_is_served_with_the_v73_codec_and_a_7_3_ticket`, `a_region_accepting_only_7_2_asks_a_7_3_client_to_update`
   - partial: the codec, detection and region serving / 80 of the 441 login, scene and combat commands the server uses (the born data reply and notify, the avatar fight prop pair, the language and pause replies among them), 457 of the 1884 commands `v72` maps, and the fields of the 16 types left without names; the token exchange fields are keyed from a static read and wait on a 7.3 login
   - waiting: client recovery (static: the retcode-only replies and same-shaped pairs on the login path, told apart by their senders and handlers)
+  - unit-tested: proto `the_7_3_login_reply_carries_both_resource_digests` (PLT-372 and PLT-373 cover the platform-specific hotfix rows in-game)
   - [ ] **In-game:** with the 7.3 client, open the region list against a region accepting 7.3 and pick it; the region shows, and after clicking the door the gate log shows the session detected as v73 by its ticket.
   - [ ] **In-game:** with the 7.3 client, log in to a fresh account; the gate log shows `GetPlayerTokenRsp` sent and the world loads.
 

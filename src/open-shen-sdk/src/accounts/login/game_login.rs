@@ -13,6 +13,50 @@ use crate::accounts::{
 pub const GAME_LOGIN_TTL: Duration = Duration::from_secs(120);
 
 impl Accounts {
+    /// A grant can buy one combo, never a new session.
+    pub(crate) async fn issue_mobile_grant(
+        &self,
+        account: &AccountRow,
+        now: UnixMillis,
+    ) -> Result<IssuedToken, AccountError> {
+        self.check_email_verified(account)?;
+        self.issue_for_password(account, TokenKind::MobileGrant, GAME_LOGIN_TTL, now)
+            .await
+    }
+
+    /// `None` lets the granter check for an ordinary shield session with an explicit uid.
+    pub(crate) async fn redeem_mobile_grant(
+        &self,
+        requested: Option<AccountId>,
+        secret: &str,
+        now: UnixMillis,
+    ) -> Result<Option<(IssuedToken, AccountRow)>, AccountError> {
+        let key = TokenSecret::parse(secret)
+            .ok_or(AccountError::TokenRejected)?
+            .hash();
+        let kind = TokenKind::MobileGrant;
+        let Some(grant) = self.store.token(kind, key.as_str()).await? else {
+            return Ok(None);
+        };
+        if grant.expires_at <= now || requested.is_some_and(|id| id != grant.account_id) {
+            return Err(AccountError::TokenRejected);
+        }
+
+        let account = self.get(AccountKey::Id(grant.account_id)).await?;
+        check_not_deleted(&account)?;
+        self.check_email_verified(&account)?;
+        // Only the caller that removes the row may issue a combo.
+        if self.store.take_token(kind, key.as_str()).await?.is_none() {
+            return Err(AccountError::TokenRejected);
+        }
+
+        let combo = self
+            .issue_for_password(&account, TokenKind::Combo, self.ttl.combo, now)
+            .await?;
+
+        Ok(Some((combo, account)))
+    }
+
     /// A single-use ticket the website passes to the client's loopback callback.
     ///
     /// `WrongPassword` when the password changed since `account` was read.
@@ -120,6 +164,35 @@ mod tests {
             .id;
 
         (accounts, id)
+    }
+
+    #[tokio::test]
+    async fn a_mobile_grant_expires_at_the_end_of_its_login_window() {
+        let (accounts, id) = accounts().await;
+        let owner = accounts.get(AccountKey::Id(id)).await.unwrap();
+        let now = UnixMillis(1_000_000);
+        let grant = accounts.issue_mobile_grant(&owner, now).await.unwrap();
+        assert_eq!(grant.expires_at, now.saturating_add(GAME_LOGIN_TTL));
+
+        let spent = accounts
+            .redeem_mobile_grant(None, grant.secret.expose(), grant.expires_at)
+            .await;
+        assert!(matches!(spent, Err(AccountError::TokenRejected)));
+    }
+
+    #[tokio::test]
+    async fn deleting_an_account_revokes_a_mobile_grant_even_after_reactivation() {
+        let (accounts, id) = accounts().await;
+        let owner = accounts.get(AccountKey::Id(id)).await.unwrap();
+        let now = UnixMillis::now();
+        let grant = accounts.issue_mobile_grant(&owner, now).await.unwrap();
+        accounts.delete(id, now).await.unwrap();
+        accounts.reactivate(id, now).await.unwrap();
+
+        let spent = accounts
+            .redeem_mobile_grant(Some(id), grant.secret.expose(), now)
+            .await;
+        assert!(matches!(spent, Ok(None)));
     }
 
     #[tokio::test]

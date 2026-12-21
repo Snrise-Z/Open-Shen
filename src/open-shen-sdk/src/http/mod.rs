@@ -39,10 +39,8 @@ use crate::http::envelope::Refused;
 use crate::http::geoip::{GeoIp, is_country_code};
 use crate::http::stubs::{COUNTRY, STUBS, Stub, StubError, StubSet, client_registration};
 
-/// `/mdk/shield/api/login` is served under `/hk4e_global` and bare.
-///
-/// The CN client is no target.
-pub(crate) const PREFIXES: [&str; 2] = ["/hk4e_global", ""];
+const PREFIXES: [&str; 2] = ["/hk4e_global", ""];
+const CN_PREFIX: &str = "/hk4e_cn";
 const BODY_LIMIT: usize = 1024 * 1024;
 const STORE_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -204,19 +202,28 @@ fn login_routes(mut router: Router<SdkState>) -> Router<SdkState> {
     }
 
     router
+        .route(login::passport::CN_LOGIN, post(login::passport::login))
+        .route(
+            login::passport::CN_VERIFY,
+            post(login::passport::mobile_session),
+        )
+        .route(
+            login::passport::CN_EXCHANGE,
+            post(login::passport::mobile_session),
+        )
 }
 
 fn stub_routes(mut router: Router<SdkState>) -> Router<SdkState> {
     for stub in STUBS {
         for &path in stub.paths {
             let paths = if stub.prefixed {
-                prefixed(path).to_vec()
+                prefixed(path)
             } else {
                 vec![path.to_owned()]
             };
             // Left unread, the body costs the 7.2 client under Proton its reply.
-            let serve = move |State(state), ConnectInfo(peer), headers, _body: Bytes| {
-                serve_stub(state, stub, peer, headers)
+            let serve = move |State(state), ConnectInfo(peer), uri: Uri, headers, _body: Bytes| {
+                serve_stub(state, stub, peer, headers, uri)
             };
             for path in paths {
                 router = router.route(&path, on(stub.methods, serve));
@@ -245,9 +252,16 @@ pub fn health() -> Router {
     Router::new().route("/healthz", get(StatusCode::OK))
 }
 
-/// `"/mdk/shield/api/login"` -> the `/hk4e_global` and bare forms.
-pub(crate) fn prefixed(path: &str) -> [String; 2] {
-    PREFIXES.map(|prefix| format!("{prefix}{path}"))
+fn prefixed(path: &str) -> Vec<String> {
+    let mut paths = Vec::from(PREFIXES.map(|prefix| format!("{prefix}{path}")));
+    if path.starts_with("/combo/")
+        || path.starts_with("/mdk/shield/")
+        || path.starts_with("/mdk/shopwindow/")
+    {
+        paths.push(format!("{CN_PREFIX}{path}"));
+    }
+
+    paths
 }
 
 pub(crate) fn pick_country(looked_up: Option<String>, stored: &str, fallback: &str) -> String {
@@ -306,11 +320,23 @@ async fn serve_stub(
     stub: &'static Stub,
     peer: SocketAddr,
     headers: HeaderMap,
+    uri: Uri,
 ) -> Response {
     let mut body = state.stubs.body(stub.name).to_string();
     if body.contains(COUNTRY) {
         let client = state.client_ip(peer, &headers);
         body = body.replace(COUNTRY, &state.country(client, "").await);
+    }
+
+    if stub.name == "shield_load_config" && uri.path().starts_with(CN_PREFIX) {
+        let mut config: Value = serde_json::from_str(&body).expect("stub checked at load");
+        let Some(data) = config.get_mut("data").and_then(Value::as_object_mut) else {
+            warn!("shield_load_config has no data object");
+            return envelope::ApiRetcode::SystemError.fail().into_response();
+        };
+        data.insert("game_key".into(), "hk4e_cn".into());
+        data.insert("client".into(), "Android".into());
+        return axum::Json(config).into_response();
     }
 
     ([(header::CONTENT_TYPE, "application/json")], body).into_response()
@@ -334,10 +360,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn prefixed_yields_the_global_and_bare_forms() {
+    fn shield_includes_the_cn_prefix_but_global_passport_does_not() {
         assert_eq!(
             prefixed("/mdk/shield/api/login"),
-            ["/hk4e_global/mdk/shield/api/login", "/mdk/shield/api/login"]
+            [
+                "/hk4e_global/mdk/shield/api/login",
+                "/mdk/shield/api/login",
+                "/hk4e_cn/mdk/shield/api/login"
+            ]
+        );
+        assert_eq!(
+            prefixed("/account/ma-passport/api/getConfig").len(),
+            PREFIXES.len()
         );
     }
 

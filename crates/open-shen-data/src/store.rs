@@ -941,6 +941,7 @@ pub(crate) fn token_kind(code: i64) -> Option<TokenKind> {
         8 => Some(TokenKind::EmailChange),
         9 => Some(TokenKind::GameLogin),
         10 => Some(TokenKind::Operator),
+        11 => Some(TokenKind::MobileGrant),
         _ => None,
     }
 }

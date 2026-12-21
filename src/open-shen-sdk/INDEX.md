@@ -11,9 +11,8 @@ and the registration page.
 
 - `openapi.json`: The OpenAPI 3.1 description of `/api/v1`: every operation with its caller as
   `security`, every error code in `x-error-codes`; `api::tests` keep it in sync with the routes.
-- `src/accounts/login/game_login.rs`: `GAME_LOGIN_TTL` (120 s), `issue_game_login` (refused for an
-  unverified email under the switch) and `login_ticket` (single use, the address limit, the
-  password login's delete and email checks, a `Session` token).
+- `src/accounts/login/game_login.rs`: `GAME_LOGIN_TTL` (120 s), single-use website login tickets
+  for a session and `issue_mobile_grant` / `redeem_mobile_grant` for a combo only.
 - `src/accounts/login/limiter.rs`: `LoginLimiter` and `LimitKey`, failed logins per account (or
   unknown name) and per address (IPv6 per /64) over the 15-minute `LOGIN_WINDOW`, in the
   `LIMITS_BUCKET` KV every sdk shares.
@@ -128,23 +127,19 @@ and the registration page.
   that holds misses too, `X-Rl`/`X-Ttl` pause), `is_local`, `read_reply`.
 - `src/http/headers.rs`: `DeviceId`, the `x-rpc-device_id` header the login handlers require;
   `for_login` warns (throttled) when it is absent, as behind a proxy that drops it.
-- `src/http/login/granter.rs`: `POST {P}/combo/granter/login/v2/login` and `/login`, the session
-  token for a combo token.
+- `src/http/login/granter.rs`: `POST {P}/combo/granter/login/v2/login` and `/login`, a session
+  or a single-use CN mobile grant for a combo token.
 - `src/http/login/mod.rs`: Login module list: the combo granter, passport and shield logins.
-- `src/http/login/passport.rs`: `POST {P}/account/ma-passport/api/appLoginByPassword` (both fields
-  RSA), `appLoginByThirdParty` (a game login ticket as `token`, the same answer; a refused ticket
-  is -1 with its own text) and `POST {P}/account/ma-passport/token/verifySToken` (`token` and
-  `tokens` both sent).
+- `src/http/login/passport.rs`: `appLoginByPassword`, `appLoginByThirdParty`, `verifySToken`,
+  CN `loginByPassword` and the `mobile_session` handler for `verify` and `exchange`.
 - `src/http/login/shield.rs`: `POST {P}/mdk/shield/api/login` and `verify`, the older logins; the
   account carries both `id` and `uid`.
 - `src/http/luckycat.rs`: `POST {P}/mdk/luckycat/luckycat/createOrder` (a `freetopup<unix ms>` order
   with the same `session_token` and cluster `default`), `pay_page` (`static/pages/free_pay.html` at
   `CHECKOUT_PATH`, the 7.2 client's checkout page) and `pay_page_or_unknown`, the router's fallback
   serving the same page to any other `GET` carrying our order number.
-- `src/http/mod.rs`: `SdkState`, `router` (every client route under `/hk4e_global` and bare, the
-  stubs, 1 MiB body limit, request logging, the `unhandled` info line and 404 for unknown paths
-  other than the free pay page, and for unregistered methods), `unknown` (that fallback, public so assembled routers reuse it),
-  `prefixed`, `health` (`GET /healthz`), the `/admin/mi18n` version answer.
+- `src/http/mod.rs`: `SdkState`, `router`, `prefixed` (global, bare and CN mobile routes),
+  the stubs, 1 MiB body limit, request logging, `unknown`, `health` and `/admin/mi18n`.
 - `src/http/operator.rs`: `POST /operator/login` and `/operator/logout`, the admin CLI's operator
   token behind the failed-login limiter.
 - `src/http/patch.rs`: `GET /starlight/patchConfig` (`sdkKey`, `checkSignKey`, `useSdkRsa`),

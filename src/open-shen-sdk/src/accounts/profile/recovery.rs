@@ -10,7 +10,8 @@ use crate::accounts::{
 };
 
 /// A new password signs out whoever held one of these and cancels what they queued.
-const ENDED_BY_A_NEW_PASSWORD: [TokenKind; 8] = [
+const ENDED_BY_A_NEW_PASSWORD: [TokenKind; 9] = [
+    TokenKind::MobileGrant,
     TokenKind::WebSession,
     TokenKind::Session,
     TokenKind::Combo,

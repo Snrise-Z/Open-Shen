@@ -546,6 +546,168 @@ async fn verify_stoken_with_a_mid_that_is_not_an_account_id_resolves_by_the_toke
     assert_eq!(answer["data"]["user_info"]["aid"], id.0.to_string());
 }
 
+mod mobile {
+    use super::*;
+
+    const SHIELD: &str = "/hk4e_cn/mdk/shield/api/login";
+    const CHECK: &str = "/hk4e_cn/mdk/shield/api/verify";
+    const COMBO: &str = "/hk4e_cn/combo/granter/login/v2/login";
+    const LOGIN: &str = "/account/ma-cn-passport/app/loginByPassword";
+    const VERIFY: &str = "/account/ma-cn-session/app/verify";
+    const EXCHANGE: &str = "/account/ma-cn-session/app/exchange";
+
+    fn combo(uid: &str, token: &str) -> Value {
+        let data = json!({"uid": uid, "token": token, "guest": false});
+        json!({"data": data.to_string()})
+    }
+
+    impl Harness {
+        async fn mobile_login(&self, password: &str) -> Value {
+            let body =
+                json!({"account": self.encrypt("traveler"), "password": self.encrypt(password)});
+            self.post(LOGIN, body).await
+        }
+
+        async fn mobile_grant(&self) -> String {
+            let login = self.mobile_login(PASSWORD).await;
+            let session = &login["data"]["token"];
+            let request = json!({"mid": "", "src_token": session, "dst_token_type": 4});
+            let reply = self.post(EXCHANGE, request).await;
+            assert_eq!(retcode(&reply), 0);
+            let grant = &reply["data"]["token"];
+            assert_eq!(grant["token_type"], 4);
+            assert_ne!(grant["token"], session["token"]);
+
+            grant["token"].as_str().unwrap().to_owned()
+        }
+    }
+
+    #[tokio::test]
+    async fn android_shield_configuration_does_not_change_the_global_game_key() {
+        let h = harness("").await;
+        for (uri, key) in [
+            ("/hk4e_cn/mdk/shield/api/loadConfig", "hk4e_cn"),
+            (LOAD_CONFIG, "hk4e_global"),
+        ] {
+            let (status, body) = h.get(uri).await;
+            assert_eq!(status, StatusCode::OK);
+            let reply: Value = serde_json::from_slice(&body).unwrap();
+            assert_eq!(reply["data"]["game_key"], key);
+        }
+    }
+
+    #[tokio::test]
+    async fn android_shield_issues_a_session_for_the_local_account() {
+        let h = harness("").await;
+        let id = h.create("traveler").await;
+        let body = json!({"account":"traveler", "password":h.encrypt(PASSWORD), "is_crypto":true});
+        let login = h.post(SHIELD, body).await;
+        let account = &login["data"]["account"];
+        assert_eq!(account["uid"], id.to_string());
+        let token = account["token"].as_str().unwrap();
+        let verified = h
+            .post(CHECK, json!({"uid":id.to_string(), "token":token}))
+            .await;
+        assert_eq!(retcode(&verified), 0);
+
+        let reply = h.post(COMBO, combo(&id.to_string(), token)).await;
+        assert_eq!(reply["data"]["open_id"], id.to_string());
+    }
+
+    #[tokio::test]
+    async fn ios_cached_login_resolves_the_verified_owner_when_mid_is_empty() {
+        let h = harness("").await;
+        let id = h.create("traveler").await;
+        let login = h.mobile_login(PASSWORD).await;
+        let token = &login["data"]["token"];
+        assert_eq!(token["user_info"]["uid"], id.to_string());
+        let reply = h
+            .post(VERIFY, json!({"mid":"", "token":token, "refresh":true}))
+            .await;
+        assert_eq!(retcode(&reply), 0);
+        assert_eq!(reply["data"]["user_info"]["account_name"], "traveler");
+        assert_eq!(reply["data"]["token"]["token"], token["token"]);
+    }
+
+    #[tokio::test]
+    async fn ios_requires_the_local_password_and_a_device() {
+        let h = harness("").await;
+        h.create("traveler").await;
+        assert_eq!(retcode(&h.mobile_login("the wrong password").await), -3208);
+        let body = json!({"account":"invalid", "password":"invalid"});
+        assert_eq!(retcode(&h.post(LOGIN, body.clone()).await), -10);
+        let (_, bytes) = h
+            .post_raw(LOGIN, body.to_string().into_bytes(), false)
+            .await;
+        assert_eq!(retcode(&serde_json::from_slice(&bytes).unwrap()), -3001);
+    }
+
+    #[tokio::test]
+    async fn ios_refuses_a_mismatched_mid_or_token_kind() {
+        let h = harness("").await;
+        h.create("traveler").await;
+        let other = h.create("another").await;
+        let login = h.mobile_login(PASSWORD).await;
+        let mut session = login["data"]["token"].clone();
+        let wrong = json!({"mid":other.to_string(), "token":session});
+        assert_eq!(retcode(&h.post(VERIFY, wrong).await), -101);
+        let wrong = json!({"src_token":session, "dst_token_type":9});
+        assert_eq!(retcode(&h.post(EXCHANGE, wrong).await), -3001);
+        session["token_type"] = json!(4);
+        assert_eq!(
+            retcode(&h.post(VERIFY, json!({"token":session})).await),
+            -3001
+        );
+    }
+
+    #[tokio::test]
+    async fn ios_grants_are_single_use_and_only_work_at_the_cn_granter() {
+        let h = harness("").await;
+        let id = h.create("traveler").await;
+        let grant = h.mobile_grant().await;
+        assert_eq!(
+            retcode(&h.granter_login(&id.to_string(), &grant).await),
+            -3201
+        );
+        let reply = h.post(COMBO, combo("", &grant)).await;
+        assert_eq!(reply["data"]["open_id"], id.to_string());
+        let token = reply["data"]["combo_token"].as_str().unwrap();
+        h.accounts
+            .verify_combo(id, token, UnixMillis::now())
+            .await
+            .unwrap();
+        assert_eq!(retcode(&h.post(COMBO, combo("", &grant)).await), -3201);
+    }
+
+    #[tokio::test]
+    async fn a_mobile_grant_cannot_select_a_different_account() {
+        let h = harness("").await;
+        h.create("traveler").await;
+        let other = h.create("another").await;
+        let grant = h.mobile_grant().await;
+        let reply = h.post(COMBO, combo(&other.to_string(), &grant)).await;
+        assert_eq!(retcode(&reply), -3201);
+    }
+
+    #[tokio::test]
+    async fn changing_the_password_revokes_an_unspent_grant() {
+        let h = harness("").await;
+        let id = h.create("traveler").await;
+        let grant = h.mobile_grant().await;
+        let account = h.store.account_by_id(id).await.unwrap().unwrap();
+        h.accounts
+            .change_password(
+                &account,
+                Some(PASSWORD),
+                "a different password",
+                UnixMillis::now(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(retcode(&h.post(COMBO, combo("", &grant)).await), -3201);
+    }
+}
+
 #[tokio::test]
 async fn shield_login_sends_both_id_and_uid() {
     let harness = harness("").await;

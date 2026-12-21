@@ -8,7 +8,7 @@ use open_shen_types::{AccountId, UnixMillis};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::accounts::AccountKey;
+use crate::accounts::{AccountError, AccountKey};
 use crate::http::envelope::{Api, ApiRetcode, api_refusal};
 use crate::http::{SdkState, bounded};
 
@@ -60,14 +60,28 @@ pub(crate) async fn login(
     if data.guest {
         return ApiRetcode::Fail.fail().into_response();
     }
-    let Ok(account) = data.uid.parse().map(AccountId) else {
-        return ApiRetcode::ParameterError.fail().into_response();
+    let cn = uri.path().starts_with(crate::http::CN_PREFIX);
+    let requested = match data.uid.parse().map(AccountId) {
+        Ok(account) => Some(account),
+        Err(_) if cn && data.uid.is_empty() => None,
+        Err(_) => return ApiRetcode::ParameterError.fail().into_response(),
     };
 
     let issued = async {
+        let now = UnixMillis::now();
+        if cn
+            && let Some(granted) = state
+                .accounts
+                .redeem_mobile_grant(requested, &data.token, now)
+                .await?
+        {
+            return Ok(granted);
+        }
+
+        let account = requested.ok_or(AccountError::TokenRejected)?;
         let combo = state
             .accounts
-            .issue_combo(account, &data.token, UnixMillis::now())
+            .issue_combo(account, &data.token, now)
             .await?;
         let row = state.accounts.get(AccountKey::Id(account)).await?;
 
@@ -90,7 +104,7 @@ pub(crate) async fn login(
 
     Api::ok(LoginRsp {
         combo_id: "0",
-        open_id: account.to_string(),
+        open_id: row.id.to_string(),
         combo_token: combo.secret.expose().to_owned(),
         data: inner.to_string(),
         heartbeat: false,
