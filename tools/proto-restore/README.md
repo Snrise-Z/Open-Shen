@@ -24,7 +24,9 @@ fall back to `kind`. File boundaries and some enum spellings are inferred. See
 
 Run from the repository root with `BIN` and `STARLIGHT` set to the absolute paths of the
 executable and the source directory containing `Starlight.Protocol.Base` and `Starlight.Protocol.V73`.
-Keep both inputs outside the checkout.
+Keep both inputs outside the checkout. Compare against the recovery commit, not the working
+branch: later protocol corrections, including `PlayerLoginRsp.client_md5` and `client_silence_md5`
+for 7.3, are not in the release. Review and preserve those changes when updating the schemas.
 
 ```bash
 set -eu
@@ -40,7 +42,8 @@ python3 -IB "$TOOLS/assign_files.py" "$OUT/descriptors.json" "$STARLIGHT" "$OUT/
 python3 -IB "$TOOLS/emit_protos.py" "$OUT/descriptors.json" "$OUT/cmd_tables.json" "$OUT/oneofs.json" \
     "$OUT/client_codes.json" "$OUT/files.json" "$STARLIGHT" "$OUT/proto"
 for file in "$OUT"/proto/{protocol.toml,base/proto/*.proto,v*/client_codes.toml,v*/proto/*.proto}; do
-    diff -u "crates/open-shen-proto/${file#"$OUT/proto/"}" "$file"
+    git show "deb06b4e0:crates/open-shen-proto/${file#"$OUT/proto/"}" > "$OUT/release-file"
+    diff -u "$OUT/release-file" "$file"
 done
 cargo test --locked -p open-shen-proto-base -p open-shen-proto
 ```

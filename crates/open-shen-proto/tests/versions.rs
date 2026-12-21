@@ -117,6 +117,23 @@ fn query_curr_region_http_rsp_encodes_in_every_enabled_version() {
     }
 }
 
+#[cfg(feature = "v73")]
+#[test]
+fn the_7_3_login_reply_carries_both_resource_digests() {
+    use open_shen_proto::game::PlayerLoginRsp;
+
+    let reply = PlayerLoginRsp {
+        client_md5: "a".into(),
+        client_silence_md5: "b".into(),
+        ..Default::default()
+    };
+    let mut body = Vec::new();
+    let id = Version::V73.encode(&reply.into(), &mut body).unwrap();
+
+    assert_eq!(id, CmdId(24411));
+    assert_eq!(body, b"\xc2\x3b\x01a\xe2\x25\x01b");
+}
+
 #[test]
 fn enabled_mobile_versions_use_the_neutral_entity_id_layout() {
     #[cfg(feature = "v72")]

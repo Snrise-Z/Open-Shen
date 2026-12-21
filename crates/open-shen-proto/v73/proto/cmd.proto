@@ -12354,10 +12354,12 @@ message PlayerLoginRsp {
   string next_resource_url = 1215;
   repeated .open_shen.proto.v73.ShortAbilityHashPair short_ability_hash_map = 139;
   bytes sc_info = 1828;
+  string client_md5 = 952;
   .open_shen.proto.ResVersionConfig res_version_config = 936;
   string register_cps = 683;
   repeated .open_shen.proto.FeatureBlockInfo feature_block_info_list = 991;
   string client_version_suffix = 1477;
+  string client_silence_md5 = 604;
   .open_shen.proto.ResVersionConfig next_res_version_config = 222;
   bytes player_data = 5;
   string birthday = 1536;
