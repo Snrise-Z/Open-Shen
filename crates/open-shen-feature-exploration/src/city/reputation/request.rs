@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use open_shen_ecs::prelude::*;
 use open_shen_player_core::basic::daily::DailyRules;
 use open_shen_player_core::item::ActionReason;
-use open_shen_player_quest::AcceptSource;
 use open_shen_player_quest::event::ParentQuestStateChanged;
 use open_shen_player_quest::state::ParentQuestState;
+use open_shen_player_quest::{AcceptSource, Startabilities, Startability};
 use open_shen_proto::game::{
     AcceptCityReputationRequestReq, AcceptCityReputationRequestRsp, ActionReasonType,
     CancelCityReputationRequestReq, CancelCityReputationRequestRsp, CityReputationRequestInfo,
@@ -108,7 +108,14 @@ fn refresh(world: &mut World, player: Entity, city: CityId, mut record: CityRepu
     retire_requests(world, player, &data, &mut record);
 
     let request_num = level.request_num as usize;
-    let npcs = candidate_npcs(&data, level.request_group_id, request_num, &mut record);
+    let gate = Startabilities::of(world);
+    let npcs = candidate_npcs(
+        &data,
+        &gate,
+        level.request_group_id,
+        request_num,
+        &mut record,
+    );
     let picked = select(world, npcs, request_num);
     for requests in picked {
         if let Some(request_id) = pick_weighted(world, &requests) {
@@ -152,6 +159,7 @@ fn retire_requests(
 /// A history from another group, or one that leaves too few npcs, is dropped first.
 fn candidate_npcs(
     data: &ResourcePack,
+    gate: &Startabilities,
     group: u32,
     request_num: usize,
     record: &mut CityReputation,
@@ -165,10 +173,10 @@ fn candidate_npcs(
         record.history.clear();
     }
 
-    let mut npcs = candidates(data, group, record);
+    let mut npcs = candidates(data, gate, group, record);
     if npcs.len() < request_num && !record.history.is_empty() {
         record.history.clear();
-        npcs = candidates(data, group, record);
+        npcs = candidates(data, gate, group, record);
     }
 
     npcs
@@ -183,18 +191,28 @@ fn cancel_quests(world: &mut World, player: Entity, data: &ResourcePack, quests:
     }
 }
 
+fn available(data: &ResourcePack, gate: &Startabilities, quest: QuestId) -> bool {
+    let quests = data.quest();
+    !quests.is_inactive_tail(quest)
+        && quests
+            .subs
+            .get(quest)
+            .is_some_and(|row| gate.get(row.main) == Startability::Startable)
+}
+
 /// Per npc, by npc id, its unused weighted requests.
-fn candidates(data: &ResourcePack, group: u32, record: &CityReputation) -> Vec<Vec<(u32, u32)>> {
+fn candidates(
+    data: &ResourcePack,
+    gate: &Startabilities,
+    group: u32,
+    record: &CityReputation,
+) -> Vec<Vec<(u32, u32)>> {
     let mut by_npc: BTreeMap<u32, Vec<(u32, u32)>> = BTreeMap::new();
     for row in data.exploration().reputation_requests.iter() {
         if row.group_id != group || row.weight == 0 || record.history.contains(&row.request_id) {
             continue;
         }
-        if !data.quest().subs.contains(row.quest_id) {
-            warn!(
-                "request {}: quest {} has no pack data; not offered",
-                row.request_id, row.quest_id.0
-            );
+        if !available(data, gate, row.quest_id) {
             continue;
         }
         let npc = by_npc.entry(row.npc_id).or_default();
@@ -337,6 +355,10 @@ fn accept(world: &mut World, player: Entity, city: CityId, request_id: u32) -> R
         .map(|row| row.quest_id)
         .filter(|quest| quest.0 != 0)
         .ok_or(Retcode::FAIL)?;
+    // A persisted board may predate the pack that blocked this quest.
+    if !available(&data, &Startabilities::of(world), quest) {
+        return Err(Retcode::FAIL);
+    }
 
     let slot = RequestSlot { quest, ..slot };
     record.requests.insert(request_id, slot);
@@ -554,6 +576,20 @@ mod tests {
             next_week(&mut harness);
             try_refresh(&mut harness.world, harness.player, city());
         }
+    }
+
+    #[test]
+    fn a_blocked_quest_cannot_consume_a_saved_board_slot() {
+        let mut harness = ready();
+        let mut board = record(&harness);
+        board
+            .requests
+            .insert(REQUEST_BLOCKED, RequestSlot::default());
+        reputation::store(&mut harness.world, harness.player, city(), board);
+
+        assert_eq!(accept(&mut harness, REQUEST_BLOCKED), Retcode::FAIL.0);
+        assert_eq!(accepted_num(&harness.world, harness.player), 0);
+        assert!(record(&harness).new_request);
     }
 
     #[test]

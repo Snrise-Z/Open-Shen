@@ -250,6 +250,7 @@ pub(crate) const NPC_1_REQUESTS: [u32; 2] = [11, 12];
 pub(crate) const NPC_2_REQUESTS: [u32; 2] = [21, 22];
 /// Its quest has no row in the pack.
 pub(crate) const REQUEST_NO_QUEST: u32 = 31;
+pub(crate) const REQUEST_BLOCKED: u32 = 32;
 /// Level 4's group holds only this one.
 pub(crate) const GROUP_2_REQUEST: u32 = 41;
 /// City exp every request pays.
@@ -397,19 +398,35 @@ fn requests() -> Vec<ReputationRequestRow> {
         .chain(NPC_2_REQUESTS.iter().map(|&id| request(id, 1, 2)))
         .collect();
     rows.push(request(REQUEST_NO_QUEST, 1, 3));
+    rows.push(request(REQUEST_BLOCKED, 1, 3));
     rows.push(request(GROUP_2_REQUEST, 2, 4));
 
     rows
 }
 
 fn quest_tables() -> QuestTables {
+    use open_shen_resources::{AcceptData, OverlaySource, QuestContent, QuestContentType};
+
     let sub = |request_id: u32| SubQuestRow {
         id: request_quest(request_id),
         main: MainQuestId(request_id),
+        accept: (request_id != REQUEST_BLOCKED).then_some(AcceptData {
+            cond_comb: Default::default(),
+            conds: vec![],
+            begin_exec: vec![],
+            source: OverlaySource::FanSeed,
+        }),
+        finish_cond: vec![QuestContent {
+            kind: TypeName::Known(QuestContentType::CompleteTalk),
+            ..Default::default()
+        }],
         ..SubQuestRow::default()
     };
     let ids = NPC_1_REQUESTS.into_iter().chain(NPC_2_REQUESTS);
-    let subs = ids.chain([GROUP_2_REQUEST]).map(sub).collect();
+    let subs = ids
+        .chain([GROUP_2_REQUEST, REQUEST_BLOCKED])
+        .map(sub)
+        .collect();
 
     QuestTables::new(
         Table::default(),

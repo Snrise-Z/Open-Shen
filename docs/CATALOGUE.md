@@ -12713,6 +12713,12 @@ Crates: feature-exploration (`city/reputation/mod.rs`, `city/reputation/request.
   - [ ] **In-game:** once the request quests have accept rows in the pack, in a city whose request
     board is open, open the board; this week's requests show, one can be accepted, and finishing its
     quest pays the request's reward once.
+- [x] **FEA-432** The board excludes blocked quests from the draw and refuses them on an older board without consuming a slot. Fontaine requests use their own hand-in or dynamic enemy group.
+  - plan: 103
+  - unit-tested: feature-exploration `a_blocked_quest_cannot_consume_a_saved_board_slot`
+  - [ ] **In-game:** on 7.3 try an old offer for 7466201 or 7466301; capacity stays unchanged and neither quest appears on a new draw while its group is missing.
+  - [ ] **In-game:** accept 7465101 on the Fontaine board and hand in the exact materials; only the correct delivery pays the request once.
+  - [ ] **In-game:** accept 7465901, defeat two mechanisms, then the last; only the third defeat pays the request, and the group is removed.
 - [x] **FEA-306** Accepting and cancelling requests within the accept limit (every accepted request counts, finished or not); a request off the board or a closed page is refused, and cancelling frees a request until it is paid.
   - unit-tested: feature-exploration `accepting_a_request_records_its_quest_and_clears_the_new_flag`, `the_accept_limit_counts_every_accepted_request_finished_or_not`, `a_request_outside_the_board_or_a_closed_page_is_refused`, `cancelling_frees_an_accepted_request_until_it_is_paid`
   - waiting: server data (079 "Quest accept data")

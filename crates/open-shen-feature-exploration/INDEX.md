@@ -35,10 +35,8 @@ list).
   item, official `addExpItem`), entrances, `GetCityReputationInfoReq`,
   `GetCityReputationMapInfoReq`, the level, explore and parent quest claims and
   `CityReputationDataNotify` (rank 3900).
-- `src/city/reputation/request.rs`: The city reputation request board: the weekly draw
-  (`try_refresh`, also past `CONST_VALUE_CITY_REPUTATION_PARAM` slot 4's forced time), the accept
-  and cancel requests, the parent quest finish feed (`ReputationRequestFinished` after the reward)
-  and `is_accepted_by_request`.
+- `src/city/reputation/request.rs`: The weekly board (`try_refresh`, including forced refresh),
+  quest gate at draw and accept, cancellation, `ReputationRequestFinished` and `is_accepted_by_request`.
 - `src/commands.rs`: The plugin's commands: `grouplink register|unregister|activate|finish|clear
   <player> ...` (official GM `GROUP_LINK`, only in the target's own world) and `areaexplore <player>
   <area> <points>|<percent>%` (official GM `AREA_EXPLORE` through `set_points_by_gm`).
