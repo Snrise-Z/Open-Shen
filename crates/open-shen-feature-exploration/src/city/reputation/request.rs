@@ -193,7 +193,8 @@ fn cancel_quests(world: &mut World, player: Entity, data: &ResourcePack, quests:
 
 fn available(data: &ResourcePack, gate: &Startabilities, quest: QuestId) -> bool {
     let quests = data.quest();
-    !quests.is_inactive_tail(quest)
+    !quests.is_inactive_step(quest)
+        && !quests.is_companion(quest)
         && quests
             .subs
             .get(quest)

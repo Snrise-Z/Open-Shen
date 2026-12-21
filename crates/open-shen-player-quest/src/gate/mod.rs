@@ -110,7 +110,10 @@ pub(crate) fn startability_with(
 
     let mut reasons = BTreeSet::new();
     for row in subs.iter().filter_map(|&id| tables.subs.get(id)) {
-        if row.finish_cond.is_empty() && !tables.is_inactive_tail(row.id) {
+        if row.finish_cond.is_empty()
+            && !tables.is_inactive_step(row.id)
+            && !tables.is_companion(row.id)
+        {
             reasons.insert(BlockReason::NoFinishData(row.id));
         }
         check_row(row, exhibitions, plugins, handlers, &mut reasons);

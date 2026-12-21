@@ -113,7 +113,7 @@ pub(crate) fn check_accept(
     }
 
     let data = tables(world);
-    if data.quest().is_inactive_tail(quest) {
+    if data.quest().is_inactive_step(quest) {
         return Err(QuestError::CondsNotMet(quest));
     }
 
@@ -1006,6 +1006,10 @@ fn rollback_span(
 /// Updates a live quest whose counters moved.
 pub(crate) fn check_state(world: &mut World, player: Entity, quest: QuestId) {
     let data = tables(world);
+    // An empty counter list would grant a finish during the start or login refresh.
+    if data.quest().is_companion(quest) || data.quest().is_inactive_step(quest) {
+        return;
+    }
     let Some(row) = random::sub_row(world, player, data.quest(), quest) else {
         return;
     };

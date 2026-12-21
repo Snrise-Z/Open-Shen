@@ -167,6 +167,90 @@ fn yoimiyas_last_talk_opens_the_next_main_without_finishing_the_tail() {
     assert_eq!(state(&later, player, next), QuestState::Unfinished);
 }
 
+fn support_pack() -> Option<Arc<ResourcePack>> {
+    let path = std::env::var_os("OPEN_SHEN_TEST_PACK")?;
+    if !Path::new(&path).join("Server/QuestSupport.json").is_file() {
+        return None;
+    }
+    real_pack()
+}
+
+#[test]
+fn a_disabled_alternate_ending_does_not_block_ganyus_real_ending() {
+    let Some(data) = support_pack() else { return };
+    let main = MainQuestId(11031);
+    assert_eq!(startability(&data, main, &[]), Startability::Startable);
+    let disabled = QuestId(1103115);
+    assert!(data.quest().subs_of(main).contains(&disabled));
+    assert!(!data.quest().post_quests(QuestId(99902)).contains(&disabled));
+
+    let (registry, mut world, _) = server(data);
+    let player = registry
+        .restore_player(&mut world, UID, &SaveEnvelope::default(), WorldRole::Owner)
+        .unwrap();
+    assert!(force_accept(&mut world, player, disabled, Gate::Skip).is_err());
+}
+
+#[test]
+fn the_vanarana_companion_survives_reload_but_cannot_replace_a_rescue() {
+    use open_shen_player_quest::trigger::finish_plot;
+    use open_shen_types::{ConfigId, GroupId};
+
+    let Some(data) = support_pack() else { return };
+    let (registry, mut world, mut react) = server(data.clone());
+    let save = story_save(&[(73003, 7300309)]);
+    let p = registry
+        .restore_player(&mut world, UID, &save, WorldRole::Owner)
+        .unwrap();
+    accept(&mut world, p, QuestId(7302520), AcceptSource::Cond).unwrap();
+    settled(&mut world, &registry, &mut react);
+    for talk in [7302501, 7302502] {
+        on_talk(&mut world, p, NPC, TalkId(talk)).unwrap();
+        settled(&mut world, &registry, &mut react);
+    }
+    for plot in [
+        7302501, 7302502, 7302503, 7302522, 7302523, 7302512, 7302504,
+    ] {
+        finish_plot(&mut world, p, plot);
+        settled(&mut world, &registry, &mut react);
+    }
+    on_talk(&mut world, p, NPC, TalkId(7302503)).unwrap();
+    settled(&mut world, &registry, &mut react);
+
+    for state in [902, 201, 202] {
+        let arch = QuestTrigger::GadgetState {
+            group_id: GroupId(133301077),
+            config_id: ConfigId(77001),
+            state,
+        };
+        trigger(&mut world, p, arch);
+        settled(&mut world, &registry, &mut react);
+    }
+    finish_plot(&mut world, p, 7302525);
+    settled(&mut world, &registry, &mut react);
+    trigger(&mut world, p, QuestTrigger::LevelTag { level_tag: 39 });
+    settled(&mut world, &registry, &mut react);
+    on_talk(&mut world, p, NPC, TalkId(7302504)).unwrap();
+    settled(&mut world, &registry, &mut react);
+    let companion = QuestId(7302526);
+    assert_eq!(state(&world, p, companion), QuestState::Unfinished);
+
+    let saved = registry.extract_player(&mut world, UID).unwrap();
+    let (registry, mut world, mut react) = server(data);
+    let p = registry
+        .restore_player(&mut world, UID, &saved, WorldRole::Owner)
+        .unwrap();
+    for key in ["7302507_CLEAR", "7302508_CLEAR", "7302508_CLEAR"] {
+        lua_notify(&mut world, p, key);
+        settled(&mut world, &registry, &mut react);
+    }
+    assert_eq!(state(&world, p, companion), QuestState::Unfinished);
+    assert_eq!(state(&world, p, QuestId(7302510)), QuestState::None);
+    lua_notify(&mut world, p, "7302509_CLEAR");
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(state(&world, p, QuestId(7302510)), QuestState::Unfinished);
+}
+
 fn real_pack() -> Option<Arc<ResourcePack>> {
     real_pack_with(&[])
 }

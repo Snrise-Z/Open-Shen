@@ -319,7 +319,8 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   `startability`, `each_type`; a main quest is blocked while any type it uses has no handler, or
   needs a plugin this build lacks, or has a step failing on a `RUNNING` scenery (nothing moves one
   on), or waits on an exhibition the pack has no row for (`NoExhibitionData`); a talk the main
-  owns counts its finish execs. Reviewed inactive tails do not block or start. The gate holds
+  owns counts its finish execs. Reviewed inactive steps cannot start. A companion can start but
+  its empty counters cannot finish it. Neither blocks the parent for missing objectives. The gate holds
   only a main with no live parent: once a parent is live, forced or not, each step answers to its
   own accept conds, as official `canAcceptQuest`. `Startabilities` keeps each main's answer for
   one pack, plugin list and handler table, shared by every world; the world paths and GM talk's quest book read it.

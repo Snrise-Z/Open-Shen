@@ -26,8 +26,8 @@ deduction pages, the quest notifies and the quest save part.
   `InferenceWordBin`, `ChapterBin`, `TalkCompBin`, `GivingCompBin`, `GivingRecordBin`; pinned by
   `proto/schema.lock`.
 - `src/`: The crate source, indexed in `src/INDEX.md`.
-- `tests/pack.rs`: Against the real pack (`OPEN_SHEN_TEST_PACK`): reviewed inactive tails,
-  Yoimiya's handoff across save and restore, and the chain check that walks every
+- `tests/pack.rs`: Against the real pack (`OPEN_SHEN_TEST_PACK`): inactive tails, Ganyu's disabled
+  ending, Vanarana and Yoimiya across save and restore, and the chain check that walks every
   main with steps and some 3.4 main reaches its end, and with the group scripts stalls only on
   their gaps (an unscripted talk gadget, an unsent Lua key, plot 0); 35104 held from the first
   login past the born step, and a fresh account holding only steps on official or seeded rows
