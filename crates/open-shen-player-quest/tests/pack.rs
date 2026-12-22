@@ -79,11 +79,155 @@ fn reviewed_tails_open_four_mains_but_not_the_linked_empty_steps() {
 
     for (main, step) in [(1019, 101907), (8012, 801218), (19061, 1906104)] {
         let verdict = startability(&data, MainQuestId(main), &["feature-activity"]);
+        if has_story_routes() {
+            assert_eq!(verdict, Startability::Startable);
+            if main == 19061 {
+                let branch = data.quest().subs.get(QuestId(step)).unwrap();
+                assert_eq!(branch.finish_cond_comb, LogicType::Or);
+                assert_eq!(branch.finish_cond.len(), 2);
+                for (goal, point) in branch.finish_cond.iter().zip([190610102, 190610103]) {
+                    assert_eq!(
+                        goal.kind.known(),
+                        Some(QuestContentType::MainCoopEnterSavePoint)
+                    );
+                    assert_eq!(goal.params, [103401, point]);
+                }
+            }
+            continue;
+        }
         let Startability::Blocked(reasons) = verdict else {
             panic!("main {main} still needs a real objective");
         };
         assert!(reasons.contains(&BlockReason::NoFinishData(QuestId(step))));
     }
+}
+
+fn has_story_routes() -> bool {
+    std::env::var_os("OPEN_SHEN_TEST_PACK").is_some_and(|path| {
+        Path::new(&path)
+            .join("Server/QuestTransition.json")
+            .is_file()
+    })
+}
+
+#[test]
+fn caribert_starts_at_rank_thirty_five_after_act_five_and_keeps_the_final_talk() {
+    if !has_story_routes() {
+        return;
+    }
+    let data = real_pack().unwrap();
+    let start = QuestId(800901);
+    let quests = data.quest();
+    for tail in [801218, 801208, 801219, 801209] {
+        assert!(quests.is_inactive_tail(QuestId(tail)));
+    }
+    assert!(quests.talk.talks.contains(TalkId(801208)));
+    assert!(quests.talk.talks.contains(TalkId(801209)));
+    assert!(
+        quests
+            .post_quests(QuestId(801212))
+            .contains(&QuestId(400401))
+    );
+    assert!(quests.is_inactive_tail(QuestId(500305)));
+    assert_eq!(
+        startability(&data, MainQuestId(5003), &[]),
+        Startability::Startable
+    );
+
+    for (done, rank, eligible) in [(false, 35, false), (true, 34, false), (true, 35, true)] {
+        let (registry, mut world, mut react) = server(data.clone());
+        let save = if done {
+            story_save(&[(3026, 302617)])
+        } else {
+            SaveEnvelope::default()
+        };
+        let player = registry
+            .restore_player(&mut world, UID, &save, WorldRole::Owner)
+            .unwrap();
+        set_prop(&mut world, player, PlayerProp::PlayerLevel, rank);
+        assert_eq!(
+            accept(&mut world, player, start, AcceptSource::Cond).is_ok(),
+            eligible
+        );
+        settled(&mut world, &registry, &mut react);
+        if eligible {
+            on_talk(&mut world, player, NPC, TalkId(800901)).unwrap();
+            settled(&mut world, &registry, &mut react);
+            assert_eq!(
+                state(&world, player, QuestId(800902)),
+                QuestState::Unfinished
+            );
+        }
+    }
+}
+
+#[test]
+fn entering_a_nursery_starts_the_chests_but_only_opening_one_sets_the_follow_up() {
+    use open_shen_types::{ConfigId, GroupId};
+
+    if !has_story_routes() {
+        return;
+    }
+    let data = real_pack().unwrap();
+    let (registry, mut world, mut react) = server(data);
+    let player = registry
+        .restore_player(&mut world, UID, &SaveEnvelope::default(), WorldRole::Owner)
+        .unwrap();
+    let group_id = GroupId(133303045);
+    let entry = QuestId(7306401);
+    let first = QuestId(7306405);
+    assert!(accept(&mut world, player, entry, AcceptSource::Cond).is_err());
+    world.insert_resource(WorldReads {
+        in_group_region: |_, _, group, region| {
+            group == GroupId(133303045) && region == ConfigId(45006)
+        },
+        ..WorldReads::default()
+    });
+
+    for id in [45005, 45006] {
+        let region = QuestTrigger::EnterRegion { group_id, region_config_id: ConfigId(id) };
+        trigger(&mut world, player, region);
+        settled(&mut world, &registry, &mut react);
+        assert_eq!(
+            state(&world, player, entry) == QuestState::Finished,
+            id == 45006
+        );
+    }
+    assert_eq!(state(&world, player, first), QuestState::Unfinished);
+    let chest = QuestTrigger::GadgetState { group_id, config_id: ConfigId(45002), state: 102 };
+    trigger(&mut world, player, chest);
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(state(&world, player, first), QuestState::Finished);
+    assert_eq!(
+        state(&world, player, QuestId(7306414)),
+        QuestState::Unfinished
+    );
+}
+
+#[test]
+fn a_talk_offer_waits_for_the_named_conversation_and_counts_it_once() {
+    if !has_story_routes() {
+        return;
+    }
+    let data = real_pack().unwrap();
+    let (registry, mut world, mut react) = server(data);
+    let player = registry
+        .restore_player(&mut world, UID, &SaveEnvelope::default(), WorldRole::Owner)
+        .unwrap();
+    let entry = QuestId(7212402);
+    assert!(accept(&mut world, player, entry, AcceptSource::Cond).is_err());
+    for talk in [7212402, 7212401, 7212401] {
+        on_talk(&mut world, player, NPC, TalkId(talk)).unwrap();
+        settled(&mut world, &registry, &mut react);
+        assert_eq!(
+            state(&world, player, entry) == QuestState::Finished,
+            talk == 7212401
+        );
+    }
+    assert_eq!(
+        state(&world, player, QuestId(7212423)),
+        QuestState::Unfinished
+    );
 }
 
 fn story_save(completed: &[(u32, u32)]) -> SaveEnvelope {

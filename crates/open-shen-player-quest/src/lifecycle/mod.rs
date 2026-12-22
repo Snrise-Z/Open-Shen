@@ -1025,6 +1025,18 @@ pub(crate) fn check_state(world: &mut World, player: Entity, quest: QuestId) {
         return;
     }
 
+    // A restored transition has no counters to prove that its entry guard was met.
+    if data.quest().is_transition(quest) {
+        let cx = CondCx { world, player, quest, main: row.main };
+        if !row
+            .accept
+            .as_ref()
+            .is_some_and(|a| eval_conds(&cx, a.cond_comb, &a.conds))
+        {
+            return;
+        }
+    }
+
     match settle(&row, live) {
         Settle::Finish => push(world, player, QuestOp::Finish { quest }),
         Settle::Fail => push(world, player, QuestOp::Fail { quest }),

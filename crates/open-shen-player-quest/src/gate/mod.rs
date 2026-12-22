@@ -113,8 +113,12 @@ pub(crate) fn startability_with(
         if row.finish_cond.is_empty()
             && !tables.is_inactive_step(row.id)
             && !tables.is_companion(row.id)
+            && !tables.is_transition(row.id)
         {
             reasons.insert(BlockReason::NoFinishData(row.id));
+        }
+        if row.accept.is_none() && !tables.is_inactive_tail(row.id) {
+            reasons.insert(BlockReason::NoAcceptData(row.id));
         }
         check_row(row, exhibitions, plugins, handlers, &mut reasons);
     }
@@ -141,10 +145,6 @@ fn check_row(
     handlers: &Handlers,
     reasons: &mut BTreeSet<BlockReason>,
 ) {
-    if row.accept.is_none() {
-        reasons.insert(BlockReason::NoAcceptData(row.id));
-    }
-
     each_type(row, |found| {
         if let Some(reason) = block(found, plugins, handlers) {
             reasons.insert(reason);
