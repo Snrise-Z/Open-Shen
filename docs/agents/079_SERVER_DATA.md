@@ -5412,6 +5412,8 @@ another agent's entry except to add a dated line under it. Keep it to what such 
 - **Recorded:** `[11-26-2026]` plan 068, `feat/feature-craft-unlocks-and-env-animal-codex`.
 - `[11-26-2026]` Seeded from official 3.4 (resource pack branch
   `feat/feature-craft-formula-unlock-method`); 068 `feat/feature-craft-formula-unlock-method`.
+- `[12-22-2026]` QST-330 infers a 7.3 quest window for 16008 from the two 120246 objectives,
+  801005 to 801015. The recipe pays its own costs. The client workstation is unverified.
 
 ### GCG PvE intentions
 

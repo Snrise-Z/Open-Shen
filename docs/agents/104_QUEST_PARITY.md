@@ -70,3 +70,33 @@ companions. The trials kept all original 7.3 steps and all nonempty finish objec
 - Format and workspace Clippy passed. The workspace passed 20,103 tests, 57 ignored. The final
   real pack passed 88 quest tests, four Lua tests and 25 focused offline checks. No physical
   client run was made. QST-323 through QST-328 list the pending in-game checks.
+
+[12-22-2026] (09:13:51) The next 7.3 route pass uses the same parent gate and the Rust walker,
+not the 4,017-parent comparison above. It admits 3,496 of 4,572 parents, up 61. Gate plus end
+rises from 2,724 to 2,779 with no losses. The 55 gains include 36 world, nine story, six Archon
+and four event parents. Of 256 parents attached to 55 Archon chapters, 182 pass both checks and
+15 still fail the gate. The 77 blocking shape findings and 1,366 broken group actions remain.
+These are isolated checks with external events assumed, not cleared chapters.
+
+- Two forced walks, 1019 and 73064, used to count an empty entry even when the gate refused the
+  parent. They now stop without the actual guard. In-process checks used the expired schedule
+  and all five prerequisites for 101907, and the actual region and nine distinct chest states
+  for 7306401. A repeated opening did not count as a new chest.
+- From a test save after 302617, the engine reached 400401 through 8009, 8010, 8011 and 8012.
+  Six orders of clue collection included a reload. Both early and late clears worked. Recipe
+  16008 (079#forge-and-combine-unlock-methods) rejected missing ingredients and consumed the
+  recipe costs twice. The water hand-in required 120247 on both the direct and re-entry paths.
+  The checks supplied scene, plot, combat and interaction events. They did not run a client.
+- The two 7031 routes meet at 703127. The guided route still requires all six runes. Switching
+  after zero to five pickups or collecting all six unaided led to 703137. A duplicated pickup
+  did not advance the count. This does not establish the upstream train and character systems.
+- Only 39 of the 137 missing accept rows in 7033 to 7037 had corroboration from chapter ends,
+  scene rollback pairs, parallel options or other local relationships. The rest remain blocked.
+  The isolated 14039 tail was rejected because 1403830 and 1403831 read 1403906. The pending
+  client checks are QST-329 through QST-334.
+- An empty-save replay ran first login and birth, the beach, the statue, the skill objectives,
+  the crystal pickup and Amber's conversation to 35404. Separate saves for 383 and 388 reached
+  their ends with plot parameter zero. Whether the client sends zero at those points remains open.
+- Format, workspace Clippy and the workspace tests passed (20,109 passed, 57 ignored). The
+  expanded pack passed 91 quest tests, four Lua checks and the quest, cycle and craft goldens.
+  The ten route probes and six scene-script cases ran offline. No in-game check was ticked.

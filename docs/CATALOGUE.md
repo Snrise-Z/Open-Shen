@@ -10278,7 +10278,7 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** at 501610 and 1301908 leave one enemy alive, then defeat it; only the final defeat advances the objective, without skipping the next scene.
   - [ ] **In-game:** after plot 7412706 fight the three mechanisms; the last defeat opens talk 7412702 and the following hand-in still requires the requested items.
 - [x] **QST-322** Both interview orders of 74034 lead to the final talk after speaking to both NPCs.
-  - partial: the inherited prerequisite 7306405 is in a parent blocked by 7306401. Use a save with that prerequisite already met.
+  - see also: QST-333 for reaching 7306405 from the first opened chest.
   - [ ] **In-game:** try both opening choices and interview the two officials in either order; only after both interviews should the final conversation open and lead to 7403502.
 - [x] **QST-323** In the reviewed 7.3 pack, disabled branches stay out of acceptance. Hidden companions apply their start effects but cannot settle from empty progress.
   - plan: 104
@@ -10303,6 +10303,25 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** use option 7 on the 7321912 mechanism; the actual interaction opens 7321913 without a second gadget.
 - [x] **QST-328** Alternative commission conversations share a terminal without requiring each other's results.
   - [ ] **In-game:** play commission 44140 with different counter outcomes; only the available conversation is needed and the commission pays once.
+- [x] **QST-329** The Chasm transition checks the event alternatives or all five post-event prerequisites.
+  - plan: 104
+  - [ ] **In-game:** finish the last prerequisite after the event and go to the lower Chasm; 101901 still needs its plot, then the conversations lead through 101905 to 102801.
+- [x] **QST-330** Caribert opens after Act V at rank 35 and hands off to Fontaine after 801212.
+  - plan: 104
+  - [ ] **In-game:** after 302617 talk to Masrur and wait until the next afternoon. Investigate three cabin clues in different orders with a relog, defeat both enemies and ignite the campfire. The door alone must not clear the fight.
+  - [ ] **In-game:** craft 16008 twice using real ingredients, take water and hand it over both directly and after leaving and returning on separate runs. Gather both mushrooms in either order. Check that the recipe closes after the second craft.
+  - [ ] **In-game:** follow both dungeon paths, inspect the statue and return. After the last conversation, relog and check that 400401 opens at the required rank without any obsolete investigation objectives.
+- [x] **QST-331** Discarded steps cannot start, and both rune routes require all six items.
+  - [ ] **In-game:** finish 500307 and relog. The next part starts without 500305, a duplicate conversation or a second reward.
+  - [ ] **In-game:** collect six runes without guidance, then on a different save ask for guidance partway through. The mirror opens after six distinct runes in either case and leads to 703137.
+- [x] **QST-332** Existing conversations and hangout save points satisfy their matching branch objectives.
+  - [ ] **In-game:** try both opening answers of 71811, then talk to the nameless samurai for 72124. Each opens its own next objectives once without repeating the conversation.
+  - [ ] **In-game:** choose each of Noelle's three opening branches on separate runs, resume a saved point in Act II and investigate Heizou's camp. No disabled step should become a required stop.
+- [x] **QST-333** The Sumeru chests and Dragonspine beacons record distinct interactions.
+  - [ ] **In-game:** enter one of the nine regions, open a chest and revisit it. Check 7306405 after one real opening, then 7306414 only after all nine.
+  - [ ] **In-game:** recover all four beacons in 70104, including both frozen ones, then place four and report back. Check the individual and overall counts after relogging.
+- [x] **QST-334** Reviewed hidden steps and discarded tails no longer prevent their live story from starting.
+  - [ ] **In-game:** take 74012, check the third-floor guide and return after a relog. Its support steps must not award progress or skip the investigation.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).
