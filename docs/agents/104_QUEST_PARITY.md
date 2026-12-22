@@ -170,3 +170,37 @@ source and from a client sequence the isolated walker cannot reproduce.
   ID and exercised the plot-before-talk order. The actual client order remains unobserved.
 - Reopened QST-59's two train checks. QST-340 through QST-344 cover the new routes. None were
   run against a client.
+
+[12-22-2026] (16:44:44) Story interaction and cross-parent replay pass:
+
+- The new profile's beach save reached 31101 in three temple orders. The exit and hidden
+  cutscene in 307 listen together for the single plot after Kaeya speaks. The Natlan statue
+  takes the discovery flag's failure branch or the first discovery, never two identical talks.
+- Selection plots can remain open across visits. `QuestPlotChoice.json` checks the flag each
+  plot writes against the other parent's active choice windows. A second pending plot cannot
+  open another country during a visit. An unbound, hidden plot after the only terminal can be
+  excluded from admission only by an explicit review of its lack of effects, readers and
+  rollback targets, the terminal's writes and another parent's consumption of its flag.
+- Both country orders reached 703314 after the four selections and an intermediate reload.
+  One continued through 703723 and another reload. Verifying talk eligibility revealed 702608
+  could not open while 702627 waited for a later cleanup. The fragment objectives remain.
+- The production probe used the real interaction, gallery, group, worktop and quest plugins.
+  It paid one blank, timed out, retried, accepted three separate landing callbacks, collected
+  one product and delivered it. The callback inputs came from the test. A separate multi-day
+  replay exercised both investigations and both nightly summaries, supplying the arena outcome.
+- Formal shooting avatar ownership now follows the born traveler at the configured initial
+  level without appending to a preset. This satisfies the specified-team check. It does not
+  establish separate gun ownership, ammunition, weapon sync or the tutorial's transition timing.
+- The expanded pack admits all 256 direct Archon parents. Of these, 195 reached an isolated end,
+  up from 191, with no previous pass lost. Four blocking shape findings and 185 broken group
+  actions remain. The 61 isolated stalls include paths requiring external chapter state.
+  Admission is not proof of a working scene. See [encounter transitions](079_SERVER_DATA.md#story-trial-encounter-transitions)
+  for the eight late gameplay inputs that still need scene controllers.
+- A forced test assumed the first sorted step was the entrance. That started 6027 at an
+  optional guest counter instead of the festival. The test now uses the sole indexed entrance
+  when one exists. A separate normal acceptance test checks that visiting precedes the counters.
+- The workspace passed 20,135 tests with 57 ignored. The expanded pack passed 96 quest tests,
+  21 game tests, four Lua checks, the share loader and three resource checks. The independent
+  probes passed 58 route cases, 59 controlled script cases and three game-plugin checks.
+  Eleven invalid overlays were rejected. QST-345 through QST-350 record 16 new client checks.
+  None were run against a client.

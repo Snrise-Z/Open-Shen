@@ -7234,3 +7234,22 @@ another agent's entry except to add a dated line under it. Keep it to what such 
   empty list; the version's patch rows carry none for it.
 - **Why server-side:** the client data leaves the item list out; only the server reads it.
 - **Recorded:** `[12-14-2026]` plan 099, R3 (`fix/resources-7-3-pack-keys`).
+
+### Story trial encounter transitions
+
+- **Plans:** `104_QUEST_PARITY.md`, player-quest and world-group.
+- **Missing:** the train wave, two pursuit exits, training victory and four story boss phase
+  transitions. The training gallery row and the boss's stage events do not identify the
+  scene scripts that award the eight quest counters.
+- **Why server-side:** the client supplies ability callbacks and quest objectives, not wave
+  membership, the stage controller or the predicate linking a callback to an objective.
+- **Packets:** unmapped 7.3 IDs. For each stage compare server-to-client `SceneEntityAppearNotify`
+  (monster or gadget ID, group, config, position), `GalleryStartNotify`, `GalleryStopNotify`,
+  `QuestProgressUpdateNotify`, `QuestListUpdateNotify` and `QuestGlobalVarNotify` with the
+  corresponding client-to-server `AbilityInvocationsNotify` and plot progress reports.
+- **Derivation:** compare normal completion, interruption and reconnect per phase, retaining the
+  order of the last entity event, party change, quest counter and phase flag. Compare the weekly
+  fight separately. A repeated stage on reconnect is not proof of a new clear.
+- **Recoverable:** partial. The observed transitions can bound the stage windows, not recover the
+  original scripts or prove every failure path.
+- **Recorded:** `[12-22-2026]` plan 104.

@@ -10361,6 +10361,29 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** enter the training stage in 7036. Check the spawn and the actual victory objective before returning to the palace.
   - [ ] **In-game:** play dungeon 177, lose a phase and return. Check the correct traveler, four-person, solo and duo teams, the final team release and the post-battle conversations.
   - [ ] **In-game:** return to the main world after 703722 and relog. Check the epilogue, map changes and chapter completion with no duplicate reward.
+- [x] **QST-345** The opening temples and Natlan statue do not require the same conversation or cutscene twice.
+  - [ ] **In-game:** start on the beach with a pre-charted map. Play the three temples with Kaeya last. One cutscene should release the trial and settle the temple. Check the weather and Paimon handoff.
+  - [ ] **In-game:** approach Natlan's statue before and after the discovery story flag on different saves. Both routes should require one Kachina conversation before 500008.
+- [x] **QST-346** The office, production shift and both prison investigations use separate steps.
+  - [ ] **In-game:** use the office door in 400112. Walk past it first, then select the option. Check the conversation inside.
+  - [ ] **In-game:** insert a blank, start the machine, miss a prompt, unjam it, time out and retry. Three lit landings should permit a separate collection and one turn-in without a second charge.
+  - [ ] **In-game:** complete both prison investigations over several days. Try another clue order, check the two nightly summaries, the coupon balance and the first conversation in 4018.
+- [x] **QST-347** Natlan's optional blessings and supporting characters follow story progress.
+  - [ ] **In-game:** try the six tribal conversations in different orders and leave early on another save. Compare the speakers before and after the tribal stories.
+  - [ ] **In-game:** compare the departure conversation before and after parting with the young companion. The conversation alone should not advance the departure plot.
+  - [ ] **In-game:** clear the three enemies near 502441 without attacking the ally. Compare the conversation and next encounter on saves with and without Bona's story completed.
+- [x] **QST-348** The sanctuary contest and festival track the actual outcome and free-roam conversations.
+  - [ ] **In-game:** win and lose the first sanctuary contest. Only the matching sibling conversation should open the next test.
+  - [ ] **In-game:** enter the festival, visit guests out of order, postpone leaving twice and then leave. Check re-entry after disconnecting during free roam.
+- [x] **QST-349** The train tutorial unlocks the born traveler's formal shooting variant.
+  - partial: formal ownership and specified-team eligibility / separate firearm equipment, ammunition and tutorial switching need client evidence.
+  - [ ] **In-game:** leave the station during a failed attempt, retry, then succeed. Only failure should open 701250. Check the carriage entry and first enemy before the door.
+  - [ ] **In-game:** finish 701215 with each traveler. Verify the matching level-20 variant, team, weapon display, shooting controls and roster after a relog. Replaying the conversation must not grant a duplicate.
+  - [ ] **In-game:** destroy the marked barrels, dismantle the hook and take both drawings. Check both cabin fights and the transition to 701329.
+- [x] **QST-350** Trial choices and dungeon entry operators require the matching active step.
+  - [ ] **In-game:** use the chess piece and the two temple entries in 3035 and 3036. Check that approaching without interacting does not count.
+  - [ ] **In-game:** play the country trials in two orders. Only the chosen route should start, including after a relog. Check the five door operators, the second Knights visit and each return landing.
+  - [ ] **In-game:** enter the temple, palace, dream and throne scenes with their quest points, then resume from 702804. Check for falls, missing actors and duplicate rewards.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).
