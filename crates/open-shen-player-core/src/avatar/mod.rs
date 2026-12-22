@@ -42,7 +42,7 @@ pub use level::{
 pub(crate) use obtain::gain_from_card;
 pub use obtain::{
     AddNotify, ObtainOutcome, add_talent_material, constellation_count, constellation_item,
-    duplicate_items, obtain,
+    duplicate_items, obtain, unlock_tps_avatar,
 };
 pub use persist::{AVATARS, CooldownRestore};
 pub(crate) use props::extra::add_extra_prop;

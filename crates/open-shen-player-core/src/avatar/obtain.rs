@@ -4,8 +4,10 @@ use open_shen_ecs::prelude::*;
 use open_shen_proto::game::{
     ActionReasonType, AddNoGachaAvatarCardNotify, AddNoGachaAvatarCardTransferItem, AvatarAddNotify,
 };
-use open_shen_resources::{AvatarTables, ProfilePictureUnlockType, QualityType, ResourcePack};
-use open_shen_types::{AvatarId, Guid, ItemCount, ItemId, SkillDepotId};
+use open_shen_resources::{
+    AvatarRow, AvatarTables, ProfilePictureUnlockType, QualityType, ResourcePack,
+};
+use open_shen_types::{AvatarId, Guid, ItemCount, ItemId, Retcode, SkillDepotId, WeaponType};
 use tracing::{error, warn};
 
 use super::level::raise_to_level;
@@ -40,6 +42,54 @@ pub enum AddNotify {
     Skip,
 }
 
+const MALE_TRAVELER: AvatarId = AvatarId(10000005);
+const FEMALE_TRAVELER: AvatarId = AvatarId(10000007);
+
+/// Unlocks the born traveler's shooting variant without changing their ordinary team.
+pub fn unlock_tps_avatar(world: &mut World, player: Entity) -> Result<(), Retcode> {
+    let born = super::choose_avatar(world, player)
+        .and_then(|guid| super::by_guid(world, player, guid))
+        .and_then(|entity| world.get::<Avatar>(entity))
+        .ok_or(Retcode::AVATAR_ID_ERROR)?;
+    let config = match born.avatar_id {
+        MALE_TRAVELER => "CONST_VALUE_TPS_AVATAR_CONFIG_ID_MALE",
+        FEMALE_TRAVELER => "CONST_VALUE_TPS_AVATAR_CONFIG_ID_FEMALE",
+        _ => return Err(Retcode::AVATAR_ID_ERROR),
+    };
+
+    let data = world.resource::<GameData>().0.clone();
+    let values = &data.item().const_values;
+    let avatar_id = AvatarId(values.u32_at(config, 0).ok_or(Retcode::AVATAR_ID_ERROR)?);
+    let level = values.u32_at("CONST_VALUE_TPS_AVATAR_INIT_LEVEL", 0);
+    let tables = data.avatar();
+    let row = tables
+        .avatars
+        .get(avatar_id)
+        .ok_or(Retcode::AVATAR_ID_ERROR)?;
+    let cap = super::max_level(tables, avatar_id, 0).ok_or(Retcode::AVATAR_ID_ERROR)?;
+    let level = level
+        .filter(|n| (1..=cap).contains(n))
+        .ok_or(Retcode::AVATAR_ID_ERROR)?;
+    if row.weapon_type != WeaponType::Crossbow || !tables.skill_depots.contains(row.skill_depot_id)
+    {
+        return Err(Retcode::AVATAR_ID_ERROR);
+    }
+    if by_id(world, player, avatar_id).is_some() {
+        return Ok(());
+    }
+
+    let (avatar, guid) = create_formal(world, player, row, level).ok_or(Retcode::FAIL)?;
+    send_add_notify(world, player, avatar, false);
+    let reason = ActionReasonType::QUEST_ACTION;
+    emit_player(
+        world,
+        player,
+        PlayerEventKind::AvatarObtained { guid, avatar_id, reason },
+    );
+
+    Ok(())
+}
+
 pub fn obtain(
     world: &mut World,
     player: Entity,
@@ -71,35 +121,9 @@ fn obtain_by_card(
         return convert_duplicate(world, player, avatar_id, card, reason);
     }
 
-    let Some(guid) = next_guid(world, player) else {
+    let Some((avatar, guid)) = create_formal(world, player, row, 1) else {
         return ObtainOutcome::Failed;
     };
-
-    let Some(avatar) = spawn_avatar(world, player, guid, avatar_id) else {
-        return ObtainOutcome::Failed;
-    };
-
-    let born = world.resource::<WallClock>().now();
-    world.entity_mut(avatar).insert((
-        Avatar { avatar_id },
-        AvatarCore { level: 1, exp: 0, promote_level: 0, born },
-        fresh_depots(&data, row.skill_depot_id),
-        AvatarFetter::default(),
-    ));
-    // Fails without its initial weapon.
-    let Some(weapon) = grant_initial_weapon(world, player, row.initial_weapon) else {
-        error!(
-            "avatar {} not obtained without its initial weapon",
-            avatar_id.0
-        );
-        world.despawn(avatar);
-
-        return ObtainOutcome::Failed;
-    };
-
-    wear_initial_weapon(world, avatar, weapon);
-    register_avatar(world, player, avatar, avatar_id);
-
     if notify == AddNotify::Send {
         announce_added(world, player, avatar, guid);
     }
@@ -111,6 +135,40 @@ fn obtain_by_card(
     );
 
     ObtainOutcome::Created { guid }
+}
+
+fn create_formal(
+    world: &mut World,
+    player: Entity,
+    row: &AvatarRow,
+    level: u32,
+) -> Option<(Entity, Guid)> {
+    let avatar_id = row.id;
+    let guid = next_guid(world, player)?;
+    let avatar = spawn_avatar(world, player, guid, avatar_id)?;
+    let data = world.resource::<GameData>().0.clone();
+    let born = world.resource::<WallClock>().now();
+    world.entity_mut(avatar).insert((
+        Avatar { avatar_id },
+        AvatarCore { level, exp: 0, promote_level: 0, born },
+        fresh_depots(&data, row.skill_depot_id),
+        AvatarFetter::default(),
+    ));
+    // Fails without its initial weapon.
+    let Some(weapon) = grant_initial_weapon(world, player, row.initial_weapon) else {
+        error!(
+            "avatar {} not obtained without its initial weapon",
+            avatar_id.0
+        );
+        world.despawn(avatar);
+
+        return None;
+    };
+
+    wear_initial_weapon(world, avatar, weapon);
+    register_avatar(world, player, avatar, avatar_id);
+
+    Some((avatar, guid))
 }
 
 /// Spawns the avatar object, logging the failure.
@@ -443,6 +501,21 @@ mod tests {
         let reason = ActionReasonType::ADD_AVATAR;
 
         obtain(&mut harness.world, player, OTHER_AVATAR, reason, notify)
+    }
+
+    #[test]
+    fn a_pack_without_shooting_variants_cannot_grant_a_second_traveler() {
+        let mut harness = Harness::spawned();
+        let born = born_aether(&mut harness);
+        let player = harness.player;
+        let result = unlock_tps_avatar(&mut harness.world, player);
+
+        assert_eq!(result, Err(Retcode::AVATAR_ID_ERROR));
+        assert_eq!(count(&harness.world, player), 1);
+        assert_eq!(
+            crate::avatar::choose_avatar(&harness.world, player),
+            Some(born)
+        );
     }
 
     #[test]
