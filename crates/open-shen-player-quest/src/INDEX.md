@@ -97,7 +97,7 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   `ACTIVITY_END` (the schedule `params[0]` has ended, at the refresh or on an activity settle)
   and the assumed `EXHIBITION_ACCUMULATE_GT_EQ` (progress set to the exhibition's accumulable
   value, on its write or at the refresh; the gate refuses its main while the id has no row).
-- `content/client.rs`: `FINISH_PLOT`, `NOT_FINISH_PLOT`.
+- `content/client.rs`: `FINISH_PLOT` with optional live choice windows, `NOT_FINISH_PLOT`.
 - `content/craft.rs`: `UNLOCKED_RECIPE` and `NOT_UNLOCKED_RECIPE` (the recipes in `param_str`,
   feature-craft's learned recipes through `WorldReads`; 1 once every listed one is learned, or
   while none is) and the assumed `FINISH_ANY_FOOD_COOK` (a dish at the pot's group and config,

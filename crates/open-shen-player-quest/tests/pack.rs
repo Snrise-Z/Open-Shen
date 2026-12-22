@@ -898,6 +898,47 @@ fn the_bargain_main_is_startable() {
 }
 
 #[test]
+fn the_next_trial_choice_waits_until_the_current_visit_ends() {
+    use open_shen_player_quest::trigger::finish_plot;
+
+    let Some(data) = real_pack() else {
+        return;
+    };
+    let first = QuestId(702913);
+    let second = QuestId(702613);
+    if data.quest().plot_windows(first).is_empty() {
+        return;
+    }
+
+    let (registry, mut world, mut react) = server(data);
+    let save = story_save(&[(7031, 703110)]);
+    let player = registry
+        .restore_player(&mut world, UID, &save, WorldRole::Owner)
+        .unwrap();
+    set_prop(&mut world, player, PlayerProp::PlayerLevel, 60);
+    accept(&mut world, player, QuestId(702301), AcceptSource::Cond).unwrap();
+    on_talk(&mut world, player, NPC, TalkId(702301)).unwrap();
+    finish_plot(&mut world, player, 702301);
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(state(&world, player, first), QuestState::Unfinished);
+    assert_eq!(state(&world, player, second), QuestState::Unfinished);
+
+    finish_plot(&mut world, player, first.0);
+    finish_plot(&mut world, player, second.0);
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(
+        state(&world, player, QuestId(702303)),
+        QuestState::Unfinished
+    );
+    assert_eq!(
+        state(&world, player, QuestId(702901)),
+        QuestState::Unfinished
+    );
+    assert_eq!(state(&world, player, second), QuestState::Unfinished);
+    assert_eq!(state(&world, player, QuestId(702601)), QuestState::None);
+}
+
+#[test]
 fn the_tps_unlock_adds_only_the_born_travelers_variant_once() {
     use open_shen_player_core::avatar::{self, AvatarCore};
     use open_shen_player_core::team::specified;
