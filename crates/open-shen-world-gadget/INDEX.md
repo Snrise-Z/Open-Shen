@@ -189,7 +189,8 @@ monster weapons and the monster death pipeline.
   and a script kill's `die_by_script` (marked `ScriptDeath` for the pass to skip): the event,
   then `GadgetDying` queued behind it (`GadgetDieHooks`, 053's controller `OnDie`, while the
   gadget is still there, a gather point's refresh time, `VISION_DIE`, the dead record), then
-  `ANY_GADGET_DIE` naming the killer. `Dying` marks a dead gadget or monster until its queued
+  `ANY_GADGET_DIE` naming the killer and the lethal ability in `param_str1` when known.
+  `Dying` marks a dead gadget or monster until its queued
   leave runs; a group removal leaves such a member to that leave.
 - `src/gadget/mod.rs`: `Gadget`, `QuestGadget` (excel type `QuestGadget` with no interact row),
   `GadgetStateComp`, `StateBeginTime` (written at spawn),

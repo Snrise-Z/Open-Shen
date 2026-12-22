@@ -138,13 +138,14 @@ pub fn die_by_script(world: &mut World, gadget: Entity, reason: HpReason, old_hp
 fn die(world: &mut World, gadget: Entity, event: GadgetDied) {
     let (source_eid, killer) = (event.entity_id, event.killer);
     let from = world.get::<FromGroup>(gadget).copied();
+    let ability = event.ability.clone();
 
     let dying = Dying::now(world);
     world.entity_mut(gadget).insert(dying);
     emit(world, event);
     emit(world, GadgetDying(gadget));
     if let Some(from) = from {
-        raise_death(world, from, Some(source_eid), killer);
+        raise_death(world, from, Some(source_eid), killer, ability);
     }
 }
 
@@ -284,8 +285,10 @@ mod tests {
                action = \"action_died\", trigger_count = 0 }} }}\n\
              init_config = {{ suite = 1 }}\n\
              suites = {{ {{ gadgets = {{ 1 }}, triggers = {{ \"died\" }}, rand_weight = 100 }} }}\n\
-             function action_died(context, evt) \
-               Record(context, \"died \" .. evt.param1 .. \" \" .. evt.uid) end\n"
+             function action_died(context, evt)\n\
+               Record(context, \"died \" .. evt.param1 .. \" \" .. evt.uid)\n\
+               if evt.param_str1 ~= \"\" then Record(context, evt.param_str1) end\n\
+             end\n"
         )
     }
 
@@ -410,6 +413,10 @@ mod tests {
 
         let died = harness.events::<GadgetDied>();
         assert_eq!(died[0].ability.as_deref(), Some(name));
+        assert_eq!(
+            harness.log(),
+            ["7 died 1 0".to_owned(), format!("7 {name}")]
+        );
     }
 
     fn probe_die_hook(world: &mut World, gadget: Entity) {

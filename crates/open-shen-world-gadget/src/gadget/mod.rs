@@ -758,7 +758,7 @@ pub(crate) fn report_death(
     killer: Option<Uid>,
 ) {
     record_death(world, entity, from);
-    raise_death(world, from, source_eid, killer);
+    raise_death(world, from, source_eid, killer, None);
 }
 
 pub(crate) fn record_death(world: &mut World, entity: Entity, from: FromGroup) {
@@ -779,11 +779,13 @@ pub(crate) fn raise_death(
     from: FromGroup,
     source_eid: Option<EntityId>,
     killer: Option<Uid>,
+    ability: Option<String>,
 ) {
     let evt = ScriptEvent {
         param1: from.config_id.0.into(),
         source_eid,
         uid: killer,
+        param_str1: ability.unwrap_or_default(),
         ..ScriptEvent::default()
     };
     raise(
