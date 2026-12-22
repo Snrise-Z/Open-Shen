@@ -523,7 +523,7 @@ mod tests {
         QuestExecType::InactiveActivityCondState,
     ];
 
-    const RECOVERED_EXECS: [QuestExecType; 43] = [
+    const RECOVERED_EXECS: [QuestExecType; 44] = [
         QuestExecType::ShowMapLayerGroup,
         QuestExecType::ClearVehicle,
         QuestExecType::ClearFeatureTagVehicle,
@@ -541,6 +541,7 @@ mod tests {
         QuestExecType::SetMapLayerUnlockState,
         QuestExecType::SetIsDiveable,
         QuestExecType::BatchSetQuestVar,
+        QuestExecType::UniqueRandomQuestVar,
         QuestExecType::SetOpenStateV2,
         QuestExecType::BatchSetOpenState,
         QuestExecType::UnlockEventsItem,

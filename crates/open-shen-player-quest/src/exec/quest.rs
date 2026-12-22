@@ -1,5 +1,7 @@
 //! Execs on quest progress, rollbacks, the parent's reward index and the quest and global vars.
 
+use std::collections::BTreeSet;
+
 use open_shen_ecs::prelude::*;
 use open_shen_resources::QuestExec;
 use open_shen_types::{MainQuestId, QuestId, Retcode};
@@ -9,7 +11,7 @@ use crate::content::ContentEvent;
 use crate::gate::Gate;
 use crate::ops::{AcceptSource, QuestOp, RemoveKind, RewindMove, Tell, push, push_all};
 use crate::reads::WorldReads;
-use crate::state::QuestBook;
+use crate::state::{QUEST_VAR_COUNT, QuestBook};
 use crate::tables;
 use crate::trigger::update;
 use crate::vars::{
@@ -154,6 +156,55 @@ pub(super) fn random_closed_quest_var(cx: &mut ExecCx, exec: &QuestExec) -> Resu
     let value = random_between(&mut cx.world.resource_mut(), min, max);
 
     set_var(cx, index, value as i32)
+}
+
+pub(super) fn unique_random_quest_var(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), ExecError> {
+    let params = ExecParams::of(exec);
+    if params.raw(0)?.split(',').any(|part| part.trim().is_empty()) {
+        return Err(params.bad(0, "nonempty variable indexes"));
+    }
+
+    let indexes = params.list(0, &[','])?;
+    let mut used = [false; QUEST_VAR_COUNT];
+    for &index in &indexes {
+        let slot = index as usize;
+        if slot >= QUEST_VAR_COUNT || used[slot] {
+            return Err(params.bad(0, "distinct in-range variable indexes"));
+        }
+        used[slot] = true;
+    }
+
+    let (a, b) = (params.i32(1)?, params.i32(2)?);
+    let span = a.abs_diff(b);
+    if indexes.len() - 1 > span as usize {
+        return Err(params.bad(2, "one distinct value per variable"));
+    }
+
+    // Draw ranks among the remaining values, not a vector as large as the input range.
+    let mut taken = BTreeSet::new();
+    let mut writes = Vec::with_capacity(indexes.len());
+    for index in indexes {
+        let rank = cx
+            .world
+            .resource_mut::<WorldRng>()
+            .range(0..=span - taken.len() as u32);
+        let mut value = i64::from(a.min(b)) + i64::from(rank);
+        for &previous in &taken {
+            if previous > value {
+                break;
+            }
+            value += 1;
+        }
+
+        taken.insert(value);
+        writes.push(VarWrite {
+            index: index as usize,
+            value: value as i32,
+            op: VarOp::Set,
+        });
+    }
+
+    write_quest_vars(cx.world, cx.player, cx.main, &writes).map_err(ExecError::Refused)
 }
 
 /// Both ends included, reversed ends swapped.
@@ -428,6 +479,42 @@ mod tests {
 
         assert_eq!(open, BTreeSet::from([1, 2]));
         assert_eq!(closed, BTreeSet::from([1, 2, 3]));
+    }
+
+    #[test]
+    fn the_quiz_draws_distinct_questions_from_the_whole_closed_interval() {
+        let mut harness = Harness::with_live_quest();
+        let mut seen = BTreeSet::new();
+        for _ in 0..50 {
+            run_exec(
+                &mut harness,
+                QUEST,
+                MAIN,
+                unique_random_quest_var,
+                &["1,2,3", "1", "6"],
+            )
+            .unwrap();
+            let drawn: BTreeSet<_> = (1..=3)
+                .map(|index| quest_var(&harness.world, harness.player, MAIN, index).unwrap())
+                .collect();
+            assert_eq!(drawn.len(), 3);
+            seen.extend(drawn);
+        }
+
+        assert_eq!(seen, (1..=6).collect());
+        assert_eq!(quest_var(&harness.world, harness.player, MAIN, 4), Some(0));
+    }
+
+    #[test]
+    fn an_impossible_question_draw_does_not_write_a_partial_result() {
+        let mut harness = Harness::with_live_quest();
+        let past = format!("1,{QUEST_VAR_COUNT}");
+        for indices in ["1,2,3", "1,1", "1,", &past] {
+            let params = [indices, "3", "4"];
+            let result = run_exec(&mut harness, QUEST, MAIN, unique_random_quest_var, &params);
+            assert!(result.is_err(), "{indices}");
+            assert_eq!(quest_var(&harness.world, harness.player, MAIN, 1), Some(0));
+        }
     }
 
     #[test]

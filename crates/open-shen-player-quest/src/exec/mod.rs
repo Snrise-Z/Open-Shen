@@ -448,6 +448,10 @@ pub(crate) static EXECS: &[ExecHandler] = &[
         vehicle::clear_feature_tag_vehicle,
     ),
     recovered(
+        QuestExecType::UniqueRandomQuestVar,
+        quest::unique_random_quest_var,
+    ),
+    recovered(
         QuestExecType::SetAbyssWarLevelState,
         abyss_war::set_abyss_war_level_state,
     ),
