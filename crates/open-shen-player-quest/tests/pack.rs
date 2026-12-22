@@ -898,6 +898,53 @@ fn the_bargain_main_is_startable() {
 }
 
 #[test]
+fn the_tps_unlock_adds_only_the_born_travelers_variant_once() {
+    use open_shen_player_core::avatar::{self, AvatarCore};
+    use open_shen_player_core::team::specified;
+
+    let Some(data) = real_pack() else {
+        return;
+    };
+    let Some(first) = data.quest().subs.get(QuestId(701215)) else {
+        return;
+    };
+    let level = data
+        .item()
+        .const_values
+        .u32_at("CONST_VALUE_TPS_AVATAR_INIT_LEVEL", 0);
+    let variants = [AvatarId(10000134), AvatarId(10000135)];
+    assert_eq!(level, Some(20));
+    assert_eq!(
+        startability(&data, first.main, &[]),
+        Startability::Startable
+    );
+
+    for (index, hero) in [AETHER, AvatarId(10000007)].into_iter().enumerate() {
+        let (registry, mut world, mut react) = server(data.clone());
+        let player = registry
+            .restore_player(&mut world, UID, &SaveEnvelope::default(), WorldRole::Owner)
+            .unwrap();
+        set_born_data(&mut world, player, hero, "Traveler").unwrap();
+        assert!(!specified::may_enter(&world, player, &variants, 1));
+
+        avatar::unlock_tps_avatar(&mut world, player).unwrap();
+        settled(&mut world, &registry, &mut react);
+        let gunner = avatar::by_id(&world, player, variants[index]).unwrap();
+        assert_eq!(
+            world.get::<AvatarCore>(gunner).unwrap().level,
+            level.unwrap()
+        );
+        assert!(specified::may_enter(&world, player, &variants, 1));
+        assert!(avatar::by_id(&world, player, variants[1 - index]).is_none());
+
+        let weapon = world.get::<Equipment>(gunner).unwrap().weapon.unwrap();
+        avatar::unlock_tps_avatar(&mut world, player).unwrap();
+        assert_eq!(avatar::count(&world, player), 2);
+        assert_eq!(world.get::<Equipment>(gunner).unwrap().weapon, Some(weapon));
+    }
+}
+
+#[test]
 fn the_train_chapters_require_the_plugin_that_brings_the_train() {
     let Some(data) = real_pack() else {
         return;

@@ -252,7 +252,7 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   values, each pair a `SET_QUEST_VAR` with its own notify, the first refusal ending it).
 - `exec/records.rs`: The assumed `UNLOCK_EVENTS_ITEM` (each entry of its `,` list;
   `unlock_events_item_of`, shared with the talk exec), `CHANGE_CURRENT_AVATAR` (`ChangeCurrentAvatar`), `CLEAR_QUEST_CHECK_DATA` (`pages::check::clear`
-  on the exec's parent), `OPEN_BORED`, `CHANGE_AVATAR_COSTUME`, the free moon phase activation
+  on the exec's parent), `OPEN_BORED`, `CHANGE_AVATAR_COSTUME`, `UNLOCK_TPS_AVATAR`, free moon phase activation
   and `CHANGE_PLAYER_TRAIN_FIGURE_SGV` (saved per scene, read by `train_figures`).
 - `exec/state.rs`: `ExecState` (sceneries, the Abyss war maps, events items, scene vars, holy
   soil, weapon modes, finished anecdotes, the bored play switch, held dungeon execs, misc rename names),

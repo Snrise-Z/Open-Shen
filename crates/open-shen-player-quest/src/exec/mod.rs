@@ -506,6 +506,7 @@ pub(crate) static EXECS: &[ExecHandler] = &[
         deferred::modify_dungeon_exit_point,
     ),
     recovered(QuestExecType::SetSceneVar, scene::set_scene_var),
+    recovered(QuestExecType::UnlockTpsAvatar, records::unlock_tps_avatar),
     recovered(
         QuestExecType::LockDungeonMirrorAvatarTeam,
         mirror::lock_dungeon_mirror_avatar_team,

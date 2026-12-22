@@ -54,6 +54,13 @@ pub(super) fn activate_free_moon_phase(cx: &mut ExecCx, _: &QuestExec) -> Result
     Ok(())
 }
 
+pub(super) fn unlock_tps_avatar(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), ExecError> {
+    if let Some(index) = exec.params.iter().position(|value| !value.is_empty()) {
+        return Err(ExecParams::of(exec).bad(index, "no arguments"));
+    }
+    avatar::unlock_tps_avatar(cx.world, cx.player).map_err(ExecError::Refused)
+}
+
 pub(super) fn change_avatar_costume(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), ExecError> {
     let params = ExecParams::of(exec);
     let avatar_id = AvatarId(params.u32(0)?);

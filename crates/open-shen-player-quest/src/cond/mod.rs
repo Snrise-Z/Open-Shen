@@ -523,7 +523,8 @@ mod tests {
         QuestExecType::InactiveActivityCondState,
     ];
 
-    const RECOVERED_EXECS: [QuestExecType; 48] = [
+    const RECOVERED_EXECS: [QuestExecType; 49] = [
+        QuestExecType::UnlockTpsAvatar,
         QuestExecType::LockDungeonMirrorAvatarTeam,
         QuestExecType::ActiveDamseletteFreeMoonPhase,
         QuestExecType::ChangeAvatarCostume,
