@@ -25,6 +25,7 @@ use crate::pack::PackDir;
 use crate::pack::manifest::ClientCodec;
 use crate::quest::QuestTables;
 use crate::server::drop::fish::check_fish_drop_items;
+use crate::server::veteran::VeteranStart;
 
 #[derive(Debug)]
 pub struct ResourcePack {
@@ -56,6 +57,7 @@ pub struct ResourcePack {
     exploration: Option<ExplorationTables>,
     role_combat: Option<RoleCombatTables>,
     world_spawns: Option<WorldSpawnTables>,
+    veteran_start: Option<VeteranStart>,
 }
 
 type AreaResult<T> = Option<Result<T, Vec<PackError>>>;
@@ -71,7 +73,9 @@ impl ResourcePack {
     pub fn load_from(pack: &PackDir, areas: &[Area]) -> Result<Self, LoadError> {
         let started = Instant::now();
 
-        let resources = Self::load_tables(pack, areas)?;
+        let mut resources = Self::load_tables(pack, areas)?;
+        resources.veteran_start =
+            VeteranStart::load(pack, &resources, areas).map_err(|error| LoadError(vec![error]))?;
         resources.check_references(areas)?;
         resources.log_loaded(started);
 
@@ -206,6 +210,7 @@ impl ResourcePack {
             exploration: collect(exploration, &mut errors),
             role_combat: collect(role_combat, &mut errors),
             world_spawns: collect(world_spawns, &mut errors),
+            veteran_start: None,
             path_hashes: collect(path_hashes, &mut errors).unwrap_or_default(),
         };
 
@@ -285,6 +290,7 @@ impl ResourcePack {
             exploration: None,
             role_combat: None,
             world_spawns: None,
+            veteran_start: None,
         }
     }
 
@@ -390,6 +396,10 @@ impl ResourcePack {
 
     pub fn set_names(&mut self, names: NameIndex) {
         self.names = Some(names);
+    }
+
+    pub fn veteran_start(&self) -> Option<&VeteranStart> {
+        self.veteran_start.as_ref()
     }
 
     pub fn client_version(&self) -> &str {

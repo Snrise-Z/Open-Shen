@@ -180,6 +180,32 @@ fn a_pack_path_naming_a_file_is_not_reported_missing() {
 }
 
 #[test]
+fn a_veteran_profile_rejects_unknown_states_dungeon_scenes_and_duplicate_items() {
+    let path = "Server/VeteranStart.json";
+    for (case, json) in [
+        ("state", r#"{"openStates":[99999],"worldScenes":[3]}"#),
+        ("dungeon", r#"{"openStates":[1],"worldScenes":[1001]}"#),
+        (
+            "duplicate",
+            r#"{"openStates":[1],"worldScenes":[3],"tools":[{"item":900001,"count":1},{"item":900001,"count":1}]}"#,
+        ),
+        (
+            "stack",
+            r#"{"openStates":[1],"worldScenes":[3],"tools":[{"item":900001,"count":10000}]}"#,
+        ),
+    ] {
+        let pack = TempPack::new(&format!("veteran-{case}"), &[(path, Some(json))]);
+        let errors = pack.load().unwrap_err();
+        assert!(
+            errors.iter().any(
+                |error| matches!(error, PackError::Invalid { path: file, .. } if file == path)
+            ),
+            "{case}: {errors:?}"
+        );
+    }
+}
+
+#[test]
 fn the_minimal_fixture_pack_loads_every_area() {
     let config = ResourcesConfig { path: PathBuf::from(FIXTURE) };
 

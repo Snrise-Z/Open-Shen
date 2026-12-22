@@ -786,6 +786,8 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   `optionFlag` and `battlePassPlan`), written onto `BattlePassScheduleRow::reward_plan`; a schedule
   the excel lacks, one listed twice, a row without options, or an option value that is no level
   band fails the load.
+- `server/veteran.rs`: The optional `Server/VeteranStart.json` login profile, commission city
+  access and validation of open states, scenes, tools and the starting home module.
 - `server/world/death_zone.rs`: `DeathZoneConfig`, the optional `Server/ConfigDeathZone.json`
   (official `death_zone/ConfigDeathZone.json` rows: `id`, `isDefaultOpen`, optional `level`,
   `groupList`, `polygonList`), read as `ExplorationTables::death_zones`; a zone listed twice, or a

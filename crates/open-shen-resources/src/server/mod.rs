@@ -10,4 +10,5 @@ pub(crate) mod home;
 pub(crate) mod item;
 pub(crate) mod quest;
 pub(crate) mod reward_plan;
+pub(crate) mod veteran;
 pub(crate) mod world;
