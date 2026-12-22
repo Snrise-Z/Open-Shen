@@ -1088,6 +1088,41 @@ mod tests {
     }
 
     #[test]
+    fn a_discarded_exit_must_follow_the_live_handoff_and_have_no_readers() {
+        let review = r#"[{"subId":102,"finishId":101,"detached":{"nextId":201,
+            "order":2,"descHash":123,"exit":true,"fail":[],
+            "finish":[{"type":"QUEST_CONTENT_LEAVE_SCENE","param":[23,0]}]}}]"#;
+        let check = |change: fn(&mut SubQuestRow, &mut SubQuestRow)| {
+            let mut quests = tail_case(|_, exit| {
+                exit.accept = None;
+                exit.finish_parent = true;
+                exit.desc_text_map_hash = 123;
+                exit.finish_cond.push(QuestContent {
+                    kind: TypeName::Known(QuestContentType::LeaveScene),
+                    params: vec![23, 0],
+                    ..Default::default()
+                });
+            });
+            let mut next = sub(201, 2, 1, vec![cond(QuestCondType::StateEqual, &[101, 3])]);
+            let end = quests.subs.get(QuestId(101)).unwrap().clone();
+            let mut exit = quests.subs.get(QuestId(102)).unwrap().clone();
+            next.finish_cond.clone_from(&end.finish_cond);
+            change(&mut exit, &mut next);
+            let subs = Table::from_rows("subs", vec![end, exit, next]).unwrap();
+            quests = QuestTables::new(quests.mains, subs, Table::default(), Table::default());
+
+            inactive_tail::validate(&quests, serde_json::from_str(review).unwrap())
+        };
+
+        assert!(check(|_, _| {}).is_ok());
+        assert!(check(|exit, _| exit.order = 1).is_err());
+        assert!(check(|exit, _| exit.finish_cond[0].params[0] = 24).is_err());
+        assert!(check(|exit, _| exit.finish_exec.push(QuestExec::default())).is_err());
+        assert!(check(|exit, next| exit.accept.clone_from(&next.accept)).is_err());
+        assert!(check(|_, next| next.accept.as_mut().unwrap().conds[0].params[0] = 102).is_err());
+    }
+
+    #[test]
     fn a_chain_after_the_terminal_must_be_reviewed_in_full() {
         let mut quests = tail_case(|_, _| {});
         let mut rows = quests.subs.iter().cloned().collect::<Vec<_>>();
