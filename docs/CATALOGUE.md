@@ -10407,6 +10407,35 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
 - [x] **QST-356** Trial flights and the late mirror use their own scene placements.
   - [ ] **In-game:** fly through both phase gates and all four wind segments. Check interrupted launches, altitude, the summit and manual transport rollback.
   - [ ] **In-game:** enter the race scene, check the course actors, then separately verify the 703606 mirror entry, NPC and exit.
+- [x] **QST-357** Entry panels and recovery events distinguish active story objectives.
+  - [ ] **In-game:** operate both Mondstadt doors, then heal four different soldiers. Only the fifth recovery should finish the job. Leave midway, retry and check the trial party is returned.
+  - [ ] **In-game:** enter the lunar space at its named panel. A cancelled transfer must leave the entry step open and an unrelated exit must roll it back.
+  - [ ] **In-game:** cleanse and activate the three towers, pausing for each talk, then take the lake portal. Relog after the second tower.
+- [x] **QST-358** Paid and collector challenges use their own actors, rounds and interruptions.
+  - [ ] **In-game:** pay once, strike out of order and let the clock expire. Retry and follow three blue targets in four rounds. Check both counters, the next talk and the coupon balance.
+  - [ ] **In-game:** collect ancient name fragments, defeat the interruption and finish the second collection. Miss a launch and leave the area on separate runs.
+- [x] **QST-359** Maintenance and infiltration use the local controllers and distinct device states.
+  - [ ] **In-game:** use upward propulsion in both inspections and hold the final signal. Miss a field and verify it can be retried without awarding progress.
+  - [ ] **In-game:** command the bridge, cross the platforms and reflect shots at both shield nodes. Check the fan stops and the lower passage opens.
+  - [ ] **In-game:** pulse the seal pillar, find the companions and activate the two-core terminal. Remove a core before selecting the option on a second visit.
+- [x] **QST-360** Ambushes, travel and the practice room keep combat distinct from arrival.
+  - [ ] **In-game:** trace the lamp ambush, clear both enemies and follow the footprints. Cross with the light, then retry after losing the last health segment.
+  - [ ] **In-game:** finish the maglev ride, repeat after going off course, then engage and defeat the guard. Check the separate talk at the barrier.
+  - [ ] **In-game:** start training at the panel. Watch the three dummy waves and the following plot. Return to the office and check both travel objectives after reconnecting.
+- [x] **QST-361** Moving puzzle components retain separate orientation and arrival conditions.
+  - [ ] **In-game:** turn, release and escort the three sparks. Interrupt the second flight and resume. Check the movable mirror and the last barrier from both sides.
+  - [ ] **In-game:** stop each ruin ring in and out of alignment, then use the return instance's exit and leave. Solve the four-wheel window in two orders.
+- [x] **QST-362** The story fights use the active opponent and stage callbacks.
+  - [ ] **In-game:** reach the living lord's intermission and defeat the second lord. Check the dialogue, field transfer and retry routes of the lunar boss.
+  - [ ] **In-game:** trigger the dragon's avatar handoff and walk the fire gates. Verify the actual terrain and return to the fight.
+  - [ ] **In-game:** fight the three port waves, then play the data-body encounter through the plot, both wall phases and the final hit. Check the loaned party after leaving.
+- [x] **QST-363** The armory, vault and ascent check their own scene and elevation.
+  - [ ] **In-game:** clear the armory halls, break all three turrets and follow the ember back. Try both decoys before opening the correct rescue panel.
+  - [ ] **In-game:** reach the vault ceiling, then play the first death encounter and follow the memory ascent. Test the return from a checkpoint and second form separately.
+- [ ] **QST-364** Dream and terminal battle controllers still need client phase and movement data.
+  - [ ] **In-game:** try all three dream branches, inspect the knowledge fragment, focus the machine and place the next fragment in the fungi slot. Check flight, block removal and QTE input.
+  - [ ] **In-game:** start the training device and dodge the laser and fan. Reflect a bomb, interrupt and retry. Only explosive destruction should advance.
+  - [ ] **In-game:** play the matrix encounter through isolation, four sectors, return, duet and final form. Retry after a wipe and reconnect before the last attack. Check all parties and the intervening talk.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).

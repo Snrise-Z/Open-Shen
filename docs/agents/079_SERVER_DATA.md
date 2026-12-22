@@ -7273,3 +7273,23 @@ another agent's entry except to add a dated line under it. Keep it to what such 
 - **Recoverable:** partial. Compare semantic fields by version; a matching counter alone does not
   distinguish a completed route from an externally supplied quest event.
 - **Recorded:** `[12-22-2026]` plan 104.
+
+### Story entry and battle phase signals
+
+- **Plans:** `104_QUEST_PARITY.md`, quest seam, world-gadget and private story groups.
+- **Missing:** exact detector schedules, moving-ring angles at rest, original dream flight
+  curves, training damage values, level-bank routing and sector and final-wave timings. The
+  controller layouts are reconstructions, not extracted server scripts.
+- **Why server-side:** the same client modifier can signal a phase on both start and reconnect.
+  A gadget's disappearance does not say what destroyed it. A dungeon transition can also match
+  an origin-scene failure on the very step that led to the entry.
+- **Packets:** compare `PlayerEnterDungeonReq` and `PlayerEnterSceneNotify` with the destination
+  instance, then `AbilityInvocationsNotify`, `GadgetStateNotify`, gallery state, team changes,
+  `LifeStateChangeNotify` and `QuestProgressUpdateNotify`. Record only actor, stage, position,
+  ability, action, outcome and order. Include interrupted and repeated cases.
+- **Derivation:** compare the first attempt, re-entry and reconnect at each boundary. Match the
+  original actor and trial party, not just a reused string or an ending animation. For the
+  training device distinguish a bomb's killing ability from ordinary combat and script removal.
+- **Recoverable:** partial. Plugin tests can check event routing and refusal but not prove the
+  client can produce a sequence or that a reconstructed position is reachable.
+- **Recorded:** `[12-22-2026]` plan 104.

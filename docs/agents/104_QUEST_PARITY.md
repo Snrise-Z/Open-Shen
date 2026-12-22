@@ -235,3 +235,25 @@ source and from a client sequence the isolated walker cannot reproduce.
   the missing cave operator and prison room group on the previous pack. Both responded to the
   correct menu choice on the new pack. QST-351 through QST-356 add 16 client checks. All are
   pending. The eight late-stage signals above remain external to the ending replay.
+- The encounter review covers a fixed set of 75 signals. The main choice in 3022 and a win in
+  the paid arena retire three unused listeners by their original failure paths. No extra choice
+  or bonus result is sent. The other 72 have server handlers, including partial ones. This is
+  not a count of playable steps. An ability callback supplied by a test is not proof the client
+  can produce it. The final pilot, trial transitions and area movement still need client checks.
+- The solo entry handler reads the panel from the dungeon instance. Only a single destination,
+  matching title, active single Lua goal and matching leave failure can trigger that goal before
+  the ordinary scene change. The gadget death event exposes the killing ability in `param_str1`
+  so a script removal or another skill cannot stand in for a bomb. See
+  [entry and battle phases](079_SERVER_DATA.md#story-entry-and-battle-phase-signals).
+- The pack changes 72 accept records in 24 parents without changing the 256 original parent
+  files. All 256 remain admitted. Isolated finishes rose from 207 to 220, those without broken
+  group references from 175 to 180. No previous finish was lost. The 36 remaining stops include
+  25 spent inputs, six unmet conditions, four unopened talks and one cycle. The four structural
+  findings and 185 unresolved group actions remain. The walker cannot follow the named panel
+  handler or every indirect script call, and can supply events a client might never raise.
+- Workspace: 20,139 passed, 57 ignored. The separate regression runs cover 65 routes and 63
+  game-plugin cases, including the original 18. The new checks exercise real buttons, timers,
+  team changes, platform arrivals and enemy deaths. Some inputs are external: region crossings,
+  rotations, damage, actor state changes, skill calls and the dream QTE phase. No flight curve
+  is recovered by setting that phase in a fixture. The end fight still lacks verified movement,
+  level-bank callbacks and wave scheduling. QST-357 through QST-364 add 21 pending client checks.
