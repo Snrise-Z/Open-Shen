@@ -26,7 +26,8 @@ deduction pages, the quest notifies and the quest save part.
   `InferenceWordBin`, `ChapterBin`, `TalkCompBin`, `GivingCompBin`, `GivingRecordBin`; pinned by
   `proto/schema.lock`.
 - `src/`: The crate source, indexed in `src/INDEX.md`.
-- `tests/pack.rs`: Against the real pack (`OPEN_SHEN_TEST_PACK`): commission city availability,
+- `tests/pack.rs`: Against the real pack (`OPEN_SHEN_TEST_PACK`): train plugin requirements,
+  commission city availability,
   inactive tails, Ganyu's disabled
   ending, Vanarana and Yoimiya across save and restore, and the chain check that walks every
   main with steps and some 3.4 main reaches its end, and with the group scripts stalls only on

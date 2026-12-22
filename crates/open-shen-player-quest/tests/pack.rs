@@ -897,12 +897,34 @@ fn the_bargain_main_is_startable() {
     assert_eq!(found, Startability::Startable);
 }
 
+#[test]
+fn the_train_chapters_require_the_plugin_that_brings_the_train() {
+    let Some(data) = real_pack() else {
+        return;
+    };
+
+    for id in [7009, 7013, 7016] {
+        let main = MainQuestId(id);
+        let Startability::Blocked(reasons) = startability(&data, main, &[]) else {
+            panic!("{id} started without train support");
+        };
+        assert!(
+            reasons.iter().any(|reason| matches!(
+                reason,
+                BlockReason::NeedsPlugin { plugin: "world-gadget", .. }
+            )),
+            "{id}: {reasons:?}"
+        );
+        assert_eq!(
+            startability(&data, main, &["world-gadget", "feature-widget"]),
+            Startability::Startable,
+            "{id}"
+        );
+    }
+}
+
 /// Mains whose step waits on a producer no plugin builds yet, by the name that refuses them.
-const UNBUILT_PRODUCER_MAINS: [(u32, &str); 3] = [
-    (7013, "unbuilt-train-call-gadget"),
-    (7016, "unbuilt-train-call-gadget"),
-    (71139, "unbuilt-scenery-end"),
-];
+const UNBUILT_PRODUCER_MAINS: [(u32, &str); 1] = [(71139, "unbuilt-scenery-end")];
 
 #[test]
 fn a_main_waiting_on_an_unbuilt_producer_stays_refused_with_every_plugin_loaded() {

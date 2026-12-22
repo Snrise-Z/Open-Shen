@@ -20,7 +20,7 @@ use open_shen_types::{MainQuestId, QuestId, Retcode, SceneId, Uid};
 use tracing::{debug, warn};
 
 use crate::content::world::scene::placed_point;
-use crate::gate::handler::{ACTIVITY, EXPLORATION, Handlers, Needs, Provenance};
+use crate::gate::handler::{ACTIVITY, EXPLORATION, Handlers, Needs, Provenance, WORLD_GADGET};
 use crate::intent::ScenePoint;
 use crate::reads::WorldReads;
 use crate::{daily, giving, pages::bargain, story::coop, tables, vars};
@@ -28,7 +28,9 @@ use trial::mirror;
 use world::{deferred, scene, vehicle};
 
 pub(crate) use quest::{change_global_var, global_assignments, restart_parent};
-pub(crate) use records::unlock_events_item_of;
+pub use records::TrainFigureChanged;
+pub(crate) use records::{train_figure_key, unlock_events_item_of};
+pub(crate) use trial::mirror::release_dungeon_loan;
 pub(crate) use trial::{clear_ended_trials, clear_ended_trials_on_login};
 pub(crate) use world::deferred::{drop_held, run_held};
 pub(crate) use world::request_game_time;
@@ -483,10 +485,18 @@ pub(crate) static EXECS: &[ExecHandler] = &[
     ),
     recovered(QuestExecType::SetOpenStateV2, player::set_open_state_v2),
     recovered(
+        QuestExecType::ActiveDamseletteFreeMoonPhase,
+        records::activate_free_moon_phase,
+    ),
+    recovered(
         QuestExecType::ChangeCurrentAvatar,
         records::change_current_avatar,
     ),
     recovered(QuestExecType::ActivateScenery, scene::activate_scenery),
+    recovered(
+        QuestExecType::ChangeAvatarCostume,
+        records::change_avatar_costume,
+    ),
     recovered(
         QuestExecType::BatchSetOpenState,
         player::batch_set_open_state,
@@ -497,11 +507,21 @@ pub(crate) static EXECS: &[ExecHandler] = &[
     ),
     recovered(QuestExecType::SetSceneVar, scene::set_scene_var),
     recovered(
+        QuestExecType::LockDungeonMirrorAvatarTeam,
+        mirror::lock_dungeon_mirror_avatar_team,
+    ),
+    recovered(
         QuestExecType::UnlockDungeonMirrorAvatarTeam,
         mirror::unlock_dungeon_mirror_avatar_team,
     ),
     recovered(QuestExecType::BeginHolySoil, holy_soil::begin_holy_soil),
     recovered(QuestExecType::FinishHolySoil, holy_soil::finish_holy_soil),
+    ExecHandler {
+        kind: QuestExecType::ChangePlayerTrainFigureSgv,
+        needs: Needs::Plugin(WORLD_GADGET),
+        provenance: Provenance::Recovered,
+        run: records::change_train_figure,
+    },
     recovered(
         QuestExecType::DeferredDungeonRefreshGroupSuite,
         deferred::deferred_dungeon_refresh_group_suite,

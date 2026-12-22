@@ -151,6 +151,15 @@ fn check_row(
         }
     });
 
+    let begin = row.accept.iter().flat_map(|accept| &accept.begin_exec);
+    let execs = begin.chain(&row.finish_exec).chain(&row.fail_exec);
+    for exec in execs {
+        let figure = QuestExecType::ChangePlayerTrainFigureSgv;
+        if exec.kind.known() == Some(figure) && crate::exec::train_figure_key(exec).is_err() {
+            reasons.insert(BlockReason::Unsupported(HandlerKind::Exec(figure)));
+        }
+    }
+
     if row.fail_cond.iter().any(fails_on_running_scenery) {
         reasons.insert(BlockReason::NeedsPlugin {
             kind: HandlerKind::Content(QuestContentType::SceneryStateEqual),

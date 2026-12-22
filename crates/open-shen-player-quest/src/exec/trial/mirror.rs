@@ -7,12 +7,12 @@ use open_shen_player_core::avatar::{
 };
 use open_shen_player_core::team::lock;
 use open_shen_resources::{QuestExec, QuestExecType};
-use open_shen_types::{AvatarId, Guid, MainQuestId, Retcode};
+use open_shen_types::{AvatarId, DungeonId, Guid, MainQuestId, Retcode};
 
 use super::grant_all_and_lock;
 use crate::exec::{ExecCx, ExecError, ExecParams};
 use crate::state::ParentQuestState;
-use crate::{api, tables};
+use crate::{WorldReads, api, tables};
 
 /// The held mirror team and the main that lent it.
 ///
@@ -20,6 +20,7 @@ use crate::{api, tables};
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 struct MirrorTeamLoan {
     main: MainQuestId,
+    dungeon: Option<DungeonId>,
     trials: Vec<TrialId>,
 }
 
@@ -31,11 +32,19 @@ pub(in crate::exec) fn lock_mirror_avatar_team(
     exec: &QuestExec,
 ) -> Result<(), ExecError> {
     let lists = trial_lists(exec)?;
-    release(cx.world, cx.player, DelNotify::Send);
     if lists.as_slice() == [vec![TrialId(0)]] {
+        release(cx.world, cx.player, DelNotify::Send);
         return lock_team_as_it_stands(cx);
     }
 
+    lend(cx, &lists, None)
+}
+
+fn lend(
+    cx: &mut ExecCx,
+    lists: &[Vec<TrialId>],
+    dungeon: Option<DungeonId>,
+) -> Result<(), ExecError> {
     let data = tables(cx.world);
     let avatar_of = |trial_id: TrialId| {
         let row = data.avatar().trials.get(trial_id.0)?;
@@ -43,12 +52,16 @@ pub(in crate::exec) fn lock_mirror_avatar_team(
     };
 
     let owns = |avatar_id| avatar::by_id(cx.world, cx.player, avatar_id).is_some();
-    let lent = pick_list(&lists, avatar_of, owns)
+    let lent = pick_list(lists, avatar_of, owns)
         .unwrap_or_default()
         .to_vec();
+    if lent.is_empty() || lent.iter().any(|&id| avatar_of(id).is_none()) {
+        return Err(ExecError::Refused(Retcode::NOT_FOUND_CONFIG));
+    }
 
+    release(cx.world, cx.player, DelNotify::Send);
     grant_all_and_lock(cx, lent.iter().copied(), GrantMode::Compare)?;
-    let loan = MirrorTeamLoan { main: cx.main, trials: lent };
+    let loan = MirrorTeamLoan { main: cx.main, dungeon, trials: lent };
     cx.world.entity_mut(cx.player).insert(loan);
 
     Ok(())
@@ -65,15 +78,47 @@ pub(in crate::exec) fn unlock_mirror_avatar_team(
     Ok(())
 }
 
-/// `params[0]` a mirror dungeon, unchecked.
-///
-/// As the plain unlock, so a no-op in its 7.2 mains.
+pub(in crate::exec) fn lock_dungeon_mirror_avatar_team(
+    cx: &mut ExecCx,
+    exec: &QuestExec,
+) -> Result<(), ExecError> {
+    let dungeon = DungeonId(ExecParams::of(exec).u32(4)?);
+    if dungeon.0 == 0
+        || (WorldReads::of(cx.world).cur_dungeon)(cx.world, cx.player) != Some(dungeon)
+    {
+        return Err(ExecError::Refused(Retcode::FAIL));
+    }
+
+    let lists = trial_lists(exec)?;
+    lend(cx, &lists, Some(dungeon))
+}
+
+pub(crate) fn release_dungeon_loan(world: &mut World, player: Entity, failed: Option<DungeonId>) {
+    let Some(dungeon) = world
+        .get::<MirrorTeamLoan>(player)
+        .and_then(|held| held.dungeon)
+    else {
+        return;
+    };
+    let left = (WorldReads::of(world).cur_dungeon)(world, player) != Some(dungeon);
+    if left || failed == Some(dungeon) {
+        release(world, player, DelNotify::Send);
+    }
+}
+
+/// Plain mirror loans from earlier packs have no dungeon field.
 pub(in crate::exec) fn unlock_dungeon_mirror_avatar_team(
     cx: &mut ExecCx,
     exec: &QuestExec,
 ) -> Result<(), ExecError> {
-    ExecParams::of(exec).u32(0)?;
-    release_lent_by(cx.world, cx.player, cx.main);
+    let dungeon = DungeonId(ExecParams::of(exec).u32(0)?);
+    let loan = cx.world.get::<MirrorTeamLoan>(cx.player);
+    if loan
+        .and_then(|held| held.dungeon)
+        .is_none_or(|id| id == dungeon)
+    {
+        release_lent_by(cx.world, cx.player, cx.main);
+    }
 
     Ok(())
 }
@@ -121,7 +166,10 @@ fn lent_by_mirror(world: &World, trial: TrialAvatar) -> bool {
 }
 
 fn lends(exec: &QuestExec, trial_id: TrialId) -> bool {
-    if exec.kind.known() != Some(QuestExecType::LockMirrorAvatarTeam) {
+    if !matches!(
+        exec.kind.known(),
+        Some(QuestExecType::LockMirrorAvatarTeam | QuestExecType::LockDungeonMirrorAvatarTeam)
+    ) {
         return false;
     }
 
@@ -156,7 +204,7 @@ fn lock_team_as_it_stands(cx: &mut ExecCx) -> Result<(), ExecError> {
 
     lock::lock_guids(cx.world, cx.player, &guids)
         .map_err(|retcode| ExecError::Refused(Retcode(retcode.0)))?;
-    let loan = MirrorTeamLoan { main: cx.main, trials: Vec::new() };
+    let loan = MirrorTeamLoan { main: cx.main, dungeon: None, trials: Vec::new() };
     cx.world.entity_mut(cx.player).insert(loan);
 
     Ok(())
@@ -237,6 +285,36 @@ mod tests {
         lock::locked_guids(&harness.world, harness.player)
             .map(<[Guid]>::to_vec)
             .unwrap_or_default()
+    }
+
+    #[test]
+    fn a_dungeon_loan_requires_its_own_dungeon_for_both_lock_and_release() {
+        let mut harness = Harness::with_live_quest();
+        let run = lock_dungeon_mirror_avatar_team;
+        let args = ["1,2", "1", "1", "3", "177"];
+        assert!(run_exec(&mut harness, QUEST, MAIN, run, &args).is_err());
+        assert!(trial_guids(&harness).is_empty());
+
+        harness.world.insert_resource(WorldReads {
+            cur_dungeon: |_, _| Some(DungeonId(177)),
+            ..WorldReads::default()
+        });
+        run_exec(&mut harness, QUEST, MAIN, run, &args).unwrap();
+        let original = locked(&harness);
+        assert_eq!(original.len(), 2);
+
+        let unlock = unlock_dungeon_mirror_avatar_team;
+        run_exec(&mut harness, QUEST, MAIN, unlock, &["178"]).unwrap();
+        let bad = ["99", "1", "1", "1", "177"];
+        assert!(run_exec(&mut harness, QUEST, MAIN, run, &bad).is_err());
+        assert_eq!(locked(&harness), original);
+
+        let next = ["1", "1", "1", "1", "177"];
+        run_exec(&mut harness, QUEST, MAIN, run, &next).unwrap();
+        assert_eq!(locked(&harness).len(), 1);
+        run_exec(&mut harness, QUEST, MAIN, unlock, &["177"]).unwrap();
+        assert!(locked(&harness).is_empty());
+        assert!(trial_guids(&harness).is_empty());
     }
 
     #[test]

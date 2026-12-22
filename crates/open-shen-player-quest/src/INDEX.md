@@ -173,8 +173,8 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   recovered `LEAVE_VEHICLE` (getting off that gadget, any when 0; no refresh) and
   `ENTER_FEATURE_TAG_VEHICLE` and `LEAVE_FEATURE_TAG_VEHICLE` (the same for a vehicle whose
   `VehicleExcelConfigData` tag group holds the tag `params[0]`), and the assumed
-  `CALL_PLAYER_TRAIN_IN_RANGE` (a train call from inside `LEAVE_SCENE_RANGE`'s range; its trigger
-  is unbuilt, so its mains stay refused).
+  `CALL_PLAYER_TRAIN_IN_RANGE` (a successful train call from inside `LEAVE_SCENE_RANGE`'s
+  range, requiring world-gadget).
 - `daily/attendance.rs`: Encounter points, pure, after the 7.2 client's commission page:
   `Attendance` (today's points and claims, the long-term store past the daily max, the resin
   carry), `PointSource`, `ChestTier` (the digit after `_Lv` by official 3.4's chest names: 2
@@ -252,14 +252,16 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   values, each pair a `SET_QUEST_VAR` with its own notify, the first refusal ending it).
 - `exec/records.rs`: The assumed `UNLOCK_EVENTS_ITEM` (each entry of its `,` list;
   `unlock_events_item_of`, shared with the talk exec), `CHANGE_CURRENT_AVATAR` (`ChangeCurrentAvatar`), `CLEAR_QUEST_CHECK_DATA` (`pages::check::clear`
-  on the exec's parent) and the official `OPEN_BORED` (the saved bored play switch).
+  on the exec's parent), `OPEN_BORED`, `CHANGE_AVATAR_COSTUME`, the free moon phase activation
+  and `CHANGE_PLAYER_TRAIN_FIGURE_SGV` (saved per scene, read by `train_figures`).
 - `exec/state.rs`: `ExecState` (sceneries, the Abyss war maps, events items, scene vars, holy
   soil, weapon modes, finished anecdotes, the bored play switch, held dungeon execs, misc rename names),
   `EXEC_STATE`, its `player-quest/exec-state` save part, and `set_abyss_war_state` (levels or a
   limit region to a state, telling the client, then moving the steps reading it;
   `ABYSS_WAR_STARTED` is the 3 the 7.2 client names running and start).
 - `exec/trial/mirror.rs`: The assumed mirror team execs: `MirrorTeamLoan` (unsaved, the lent trials
-  and the lending main), `LOCK_MIRROR_AVATAR_TEAM` (an earlier loan released first; the `;` list
+  and the lending main), `LOCK_DUNGEON_MIRROR_AVATAR_TEAM` (only in the named dungeon;
+  `release_dungeon_loan` on defeat or leaving), `LOCK_MIRROR_AVATAR_TEAM` (the `;` list
   naming an owned avatar no other list names, else the first, lent as the 3.4 batch grant and
   lock; `0` locks the team as it then stands), `UNLOCK_MIRROR_AVATAR_TEAM` and
   `UNLOCK_DUNGEON_MIRROR_AVATAR_TEAM` (the loan's trials removed and the lock released only when
@@ -315,9 +317,9 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   through `force_accept` when the row skips accept conds and `accept` otherwise, a move to its
   point, focus entered when asked), `QuestFocusQuitReq`, and `drop_dangling`, which ends a focus
   whose main is no longer live after each outermost op drain.
-- `gate/handler.rs`: `ACHIEVEMENT`, `ACTIVITY`, `CRAFT`, `EXPLORATION`, `GCG`, `SHOP` and `TOWER`
-  (the plugin names their handlers need), the `UNBUILT_*` names (producers no plugin builds yet,
-  which keep their mains refused), `Needs`, `Provenance`, `Handlers` (the tables a world reads,
+- `gate/handler.rs`: `ACHIEVEMENT`, `ACTIVITY`, `CRAFT`, `EXPLORATION`, `GCG`, `SHOP`, `TOWER`,
+  `WIDGET` and `WORLD_GADGET` (the plugins the handlers need), `UNBUILT_SCENERY_END`,
+  `Needs`, `Provenance`, `Handlers` (the tables a world reads,
   tests swap them, with each kind's needs and provenance) and the sorted table lookup.
 - `gate/mod.rs`: `Gate`, `HandlerKind`, `BlockReason` with its `BlockReasonKind`, `Startability`,
   `startability`, `each_type`; a main quest is blocked while any type it uses has no handler, or

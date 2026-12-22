@@ -12,6 +12,8 @@ use open_shen_feature_gcg::progress::{self, GcgExpOverflowed};
 use open_shen_player_core::avatar::AvatarDepots;
 use open_shen_player_core::team::facts::WorldFacts;
 use open_shen_player_quest::daily::{self, DailyEvent, PointSource};
+use open_shen_player_quest::exec::TrainFigureChanged;
+use open_shen_player_quest::exec::state::ExecState;
 use open_shen_player_quest::intent::{RegisterQuestSceneRange, UnregisterQuestSceneRange};
 use open_shen_player_quest::{
     Entered, PendingRewindMove, QuestTrigger, WorldReads, take_rewind_move, trigger,
@@ -22,7 +24,7 @@ use open_shen_types::{
     ConfigId, DungeonId, EntityId, GadgetId, GroupId, LifeState, MainQuestId, SceneId, SceneType,
     SkillId, Uid, Vec3,
 };
-use open_shen_world_ability::{AvatarSkillStarted, PlayerTrainCalled};
+use open_shen_world_ability::{AvatarSkillStarted, PlayerTrainCalled, set_server_global_value};
 use open_shen_world_combat::{Life, SkillSucceeded};
 use open_shen_world_dungeon::{
     DungeonOutcome, DungeonScene, DungeonSettled, DungeonStatueClaimed, dungeon_of,
@@ -31,6 +33,7 @@ use open_shen_world_gadget::chest::ChestOpened;
 use open_shen_world_gadget::gadget::state::{GadgetStateChanged, gadget_state};
 use open_shen_world_gadget::interact::{GadgetInteracted, InteractKind};
 use open_shen_world_gadget::monster::death::MonsterDied;
+use open_shen_world_gadget::snezhnaya_train::{PlayerTrainArrived, callers_train};
 use open_shen_world_gadget::vehicle::{VehicleEntered, VehicleExitHooks, VehicleExited, riding};
 use open_shen_world_gadget::{Gadget, GadgetDied};
 use open_shen_world_group::api::{find_active_group, find_group, member};
@@ -81,6 +84,8 @@ pub(super) fn register(r: &mut Registrar) {
     r.on_event(gadget_interacted);
     r.on_event(vehicle_entered);
     r.on_event(player_train_called);
+    r.on_event(player_train_arrived);
+    r.on_event(train_figure_changed);
     r.on_event(chest_opened);
     r.on_event(challenge_finished);
     r.on_event(level_tag_changed);
@@ -288,12 +293,6 @@ fn enter_trigger(event: &EnteredScene, in_dungeon: bool) -> QuestTrigger {
 }
 
 fn entered_scene(world: &mut World, event: &EnteredScene) {
-    to_player(world, event.uid, enter_trigger(event));
-
-    if !enters_dungeon(event) {
-        return;
-    }
-
     let Some(player) = world.resource::<PlayerIndex>().get(event.uid) else {
         return;
     };
@@ -502,7 +501,43 @@ fn gadget_interacted(world: &mut World, event: &GadgetInteracted) {
 }
 
 fn player_train_called(world: &mut World, event: &PlayerTrainCalled) {
+    // Only the console sends a stateless call. Client requests must bring a train first.
+    if event.state.is_none() {
+        to_player(world, event.uid, QuestTrigger::PlayerTrainCalled);
+    }
+}
+
+fn player_train_arrived(world: &mut World, event: &PlayerTrainArrived) {
+    if world.get_entity(event.train).is_err() {
+        return;
+    }
+    apply_train_figures(world, event.uid, event.scene_id, event.train);
     to_player(world, event.uid, QuestTrigger::PlayerTrainCalled);
+}
+
+fn train_figure_changed(world: &mut World, event: &TrainFigureChanged) {
+    if let Some(scene) = scene_entity(world, event.scene_id)
+        && let Some(train) = callers_train(world, scene, event.uid)
+    {
+        apply_train_figures(world, event.uid, event.scene_id, train);
+    }
+}
+
+fn apply_train_figures(world: &mut World, uid: Uid, scene: SceneId, train: Entity) {
+    let Some(player) = world.resource::<PlayerIndex>().get(uid) else {
+        return;
+    };
+    let Some(state) = world.get::<ExecState>(player) else {
+        return;
+    };
+    let figures: Vec<_> = state
+        .train_figures(scene)
+        .map(|(name, enabled)| (name.to_owned(), enabled))
+        .collect();
+
+    for (name, enabled) in figures {
+        set_server_global_value(world, train, &name, f32::from(enabled));
+    }
 }
 
 fn vehicle_entered(world: &mut World, event: &VehicleEntered) {
@@ -736,6 +771,23 @@ mod tests {
     }
 
     #[test]
+    fn only_a_real_entry_to_the_owners_dungeon_counts_as_their_dungeon() {
+        let entry = EnteredScene {
+            enter_type: EnterType::ENTER_DUNGEON,
+            ..entered(SceneKind::Dungeon, 10001)
+        };
+        assert_eq!(kind_of(&entry), Entered::MyDungeon);
+        assert!(matches!(
+            enter_trigger(&entry, false),
+            QuestTrigger::EnterScene { kind: Entered::Other, .. }
+        ));
+        assert_eq!(kind_of(&entered(SceneKind::Dungeon, 10001)), Entered::Other);
+
+        let guest = EnteredScene { owner_uid: Uid(10002), ..entry };
+        assert_eq!(kind_of(&guest), Entered::Other);
+    }
+
+    #[test]
     fn only_an_enter_dungeon_entry_into_a_dungeon_raises_the_dungeon_content() {
         let raises = |kind, enter_type| {
             let event = EnteredScene { enter_type, ..entered(kind, 10001) };
@@ -753,23 +805,6 @@ mod tests {
             panic!("not an enter trigger");
         };
         kind
-    }
-
-    #[test]
-    fn only_a_real_entry_to_the_owners_dungeon_counts_as_their_dungeon() {
-        let entry = EnteredScene {
-            enter_type: EnterType::ENTER_DUNGEON,
-            ..entered(SceneKind::Dungeon, 10001)
-        };
-        assert_eq!(kind_of(&entry), Entered::MyDungeon);
-        assert!(matches!(
-            enter_trigger(&entry, false),
-            QuestTrigger::EnterScene { kind: Entered::Other, .. }
-        ));
-        assert_eq!(kind_of(&entered(SceneKind::Dungeon, 10001)), Entered::Other);
-
-        let guest = EnteredScene { owner_uid: Uid(10002), ..entry };
-        assert_eq!(kind_of(&guest), Entered::Other);
     }
 
     #[test]

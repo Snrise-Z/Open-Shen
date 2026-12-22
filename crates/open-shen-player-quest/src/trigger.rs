@@ -274,6 +274,7 @@ pub fn trigger(world: &mut World, player: Entity, trigger: QuestTrigger) {
             accept_by_cond(world, player, QuestCondType::SceneLevelTagEq, None);
         }
         QuestTrigger::EnterScene { .. } => {
+            exec::release_dungeon_loan(world, player, None);
             lifecycle::rearm_scene_ranges(world, player);
             set_unsettled(world, player, None);
             accept_by_cond(world, player, QuestCondType::PresentAtSpecificScene, None);
@@ -292,6 +293,7 @@ pub fn trigger(world: &mut World, player: Entity, trigger: QuestTrigger) {
             record_settle(world, player, dungeon_id, DungeonSettle::Finished);
         }
         QuestTrigger::FailDungeon { dungeon_id } => {
+            exec::release_dungeon_loan(world, player, Some(dungeon_id));
             set_unsettled(world, player, None);
             record_settle(world, player, dungeon_id, DungeonSettle::Failed);
         }
