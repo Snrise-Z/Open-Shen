@@ -898,6 +898,53 @@ fn the_bargain_main_is_startable() {
 }
 
 #[test]
+fn the_festival_opens_before_its_free_roam_listeners() {
+    use open_shen_types::SceneId;
+
+    let Some(data) = real_pack() else {
+        return;
+    };
+    let festival = MainQuestId(6027);
+    let entrance = QuestId(602701);
+    if !data.quest().entrances_of(festival).contains(&entrance) {
+        return;
+    }
+    assert_eq!(data.quest().entrances_of(festival), [entrance]);
+
+    let (registry, mut world, mut react) = server(data);
+    let save = story_save(&[(6024, 602414)]);
+    let player = registry
+        .restore_player(&mut world, UID, &save, WorldRole::Owner)
+        .unwrap();
+    set_prop(&mut world, player, PlayerProp::PlayerLevel, 60);
+    accept(&mut world, player, entrance, AcceptSource::Cond).unwrap();
+    settled(&mut world, &registry, &mut react);
+    let listener = QuestId(602711);
+    assert_eq!(state(&world, player, listener), QuestState::None);
+
+    let mut reads = WorldReads::of(&world);
+    reads.cur_scene = |_, _| Some(SceneId(20303));
+    world.insert_resource(reads);
+    let arrived = QuestTrigger::TransferFinished { scene_id: SceneId(20303) };
+    trigger(&mut world, player, arrived);
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(state(&world, player, entrance), QuestState::Finished);
+    assert_eq!(
+        state(&world, player, QuestId(602702)),
+        QuestState::Unfinished
+    );
+    assert_eq!(state(&world, player, listener), QuestState::None);
+
+    on_talk(&mut world, player, NPC, TalkId(602701)).unwrap();
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(
+        state(&world, player, QuestId(602703)),
+        QuestState::Unfinished
+    );
+    assert_eq!(state(&world, player, listener), QuestState::Unfinished);
+}
+
+#[test]
 fn the_next_trial_choice_waits_until_the_current_visit_ends() {
     use open_shen_player_quest::trigger::finish_plot;
 
@@ -2748,9 +2795,14 @@ fn forced_play_ends(data: &Arc<ResourcePack>, main: MainQuestId, rowless: &[Ques
         settled(&mut world, &registry, &mut react);
     }
 
+    // A hidden listener can sort before the step that opens the whole parent.
+    let entrance = match data.quest().entrances_of(main) {
+        [only] => *only,
+        _ => steps[0],
+    };
     let book = world.get::<QuestBook>(player);
-    if book.is_none_or(|book| book.quest(steps[0]).is_none()) {
-        force_accept(&mut world, player, steps[0], Gate::Skip).unwrap();
+    if book.is_none_or(|book| book.quest(entrance).is_none()) {
+        force_accept(&mut world, player, entrance, Gate::Skip).unwrap();
     }
 
     settled(&mut world, &registry, &mut react);
