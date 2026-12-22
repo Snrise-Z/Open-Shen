@@ -4550,11 +4550,21 @@ fn the_real_pack_craft_rows_match_the_7_2_data() {
     let quest = craft.combines.get(16003).unwrap();
     assert_eq!(quest.unlock_method, Some(CombineUnlockMethod::Quest));
     assert_eq!(quest.unlock_param, ["101210", "101215"]);
+    let medicine = craft.combines.get(16008).unwrap();
+    if PackDir::open(&config)
+        .unwrap()
+        .exists("Server/QuestTransition.json")
+    {
+        assert_eq!(medicine.unlock_method, Some(CombineUnlockMethod::Quest));
+        assert_eq!(medicine.unlock_param, ["801005", "801015"]);
+    } else {
+        assert_eq!(medicine.unlock_method, Some(CombineUnlockMethod::None));
+    }
+
     for (id, method) in [
         (11001, CombineUnlockMethod::None),
         (22001, CombineUnlockMethod::Formula),
         (22038, CombineUnlockMethod::Formula),
-        (16008, CombineUnlockMethod::None),
     ] {
         let row = craft.combines.get(id).unwrap();
         assert_eq!(row.unlock_method, Some(method), "{id}");
