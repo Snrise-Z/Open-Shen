@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use open_shen_ecs::prelude::*;
+use open_shen_proto::game::QuestGlobalVar;
 use open_shen_resources::QuestExec;
 use open_shen_types::{MainQuestId, QuestId, Retcode};
 
@@ -129,8 +130,42 @@ pub(super) fn dec_quest_var(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), Exe
     write_var(cx, exec, i32::wrapping_sub)
 }
 
+pub(crate) fn global_assignments(exec: &QuestExec) -> Result<Vec<QuestGlobalVar>, ExecError> {
+    let params = ExecParams::of(exec);
+    if !params.raw(0)?.contains(',') {
+        let key = params.u32(0)?;
+        let value = params.i32(1)?;
+        return Ok(vec![QuestGlobalVar { key, value, ..Default::default() }]);
+    }
+
+    for index in [0, 1] {
+        if params.raw(index)?.split(',').any(str::is_empty) {
+            return Err(params.bad(index, "a nonempty number in each position"));
+        }
+    }
+
+    let keys = params.list(0, &[','])?;
+    let values = params.signed_list(1, &[','])?;
+    if keys.len() != values.len() {
+        return Err(params.bad(1, "one value per global variable"));
+    }
+
+    let mut seen = BTreeSet::new();
+    let mut writes = Vec::with_capacity(keys.len());
+    for (key, value) in keys.into_iter().zip(values) {
+        if !seen.insert(key) {
+            return Err(params.bad(0, "distinct global variables"));
+        }
+        writes.push(QuestGlobalVar { key, value, ..Default::default() });
+    }
+
+    Ok(writes)
+}
+
 pub(super) fn set_quest_global_var(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), ExecError> {
-    change_global_var(cx.world, cx.player, ExecParams::of(exec), |_, value| value)
+    let writes = global_assignments(exec)?;
+    crate::vars::set_global_vars(cx.world, cx.player, writes);
+    Ok(())
 }
 
 pub(super) fn inc_quest_global_var(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), ExecError> {
@@ -402,6 +437,35 @@ mod tests {
         assert!(matches!(refused, Err(ExecError::Refused(_))));
         let var = |index| quest_var(&harness.world, harness.player, MAIN, index);
         assert_eq!((var(0), var(1), var(2)), (Some(6), Some(0), Some(0)));
+    }
+
+    #[test]
+    fn the_epilogue_sets_all_its_global_flags_or_none() {
+        let mut harness = Harness::new();
+        let read =
+            |h: &Harness| [9001, 9002, 4242].map(|key| quest_global_var(&h.world, h.player, key));
+        let initial = read(&harness);
+        let run = set_quest_global_var;
+        for args in [
+            ["9001,9002", "1"],
+            ["9001,9002", "1,x"],
+            ["9001,9001", "1,2"],
+            ["9001,,9002", "1,2,3"],
+            ["9001,9002", "1,"],
+        ] {
+            assert!(run_exec(&mut harness, QUEST, MAIN, run, &args).is_err());
+            assert_eq!(read(&harness), initial);
+        }
+
+        run_exec(
+            &mut harness,
+            QUEST,
+            MAIN,
+            run,
+            &["9001,9002,4242", "1,0,-1"],
+        )
+        .unwrap();
+        assert_eq!(read(&harness), [1, 0, -1]);
     }
 
     #[test]

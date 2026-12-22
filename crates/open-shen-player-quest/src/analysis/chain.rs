@@ -494,11 +494,15 @@ impl Writers {
                 }
                 return;
             }
-            Some(
-                QuestExecType::SetQuestGlobalVar
-                | QuestExecType::IncQuestGlobalVar
-                | QuestExecType::DecQuestGlobalVar,
-            ) => {
+            Some(QuestExecType::SetQuestGlobalVar) => {
+                if let Ok(writes) = crate::exec::global_assignments(exec) {
+                    for write in writes {
+                        self.global_vars.entry(write.key).or_default().insert(main);
+                    }
+                }
+                return;
+            }
+            Some(QuestExecType::IncQuestGlobalVar | QuestExecType::DecQuestGlobalVar) => {
                 if let Ok(key) = params.u32(0) {
                     self.global_vars.entry(key).or_default().insert(main);
                 }

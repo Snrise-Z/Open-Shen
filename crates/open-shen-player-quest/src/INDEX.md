@@ -244,7 +244,8 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
 - `exec/quest.rs`: `ADD_QUEST_PROGRESS` (reaches only quests live when its update runs, as
   official; nothing keeps an earlier increment), `ROLLBACK_QUEST`, `ROLLBACK_PARENT_QUEST`
   (official `tryResetParentQuest`), `UPDATE_PARENT_QUEST_REWARD_INDEX`, the quest var and global var
-  execs (`change_global_var` shared with the talk execs), `RANDOM_QUEST_VAR` (max excluded),
+  execs (`change_global_var` shared with talk execs, `global_assignments` validating paired
+  key and value lists before `set_global_vars` refreshes readers), `RANDOM_QUEST_VAR` (max excluded),
   `RANDOM_CLOSED_QUEST_VAR`, `UNIQUE_RANDOM_QUEST_VAR` (one draw without replacement across
   the listed variables) and the recovered `BATCH_SET_QUEST_VAR` (`,` lists of indexes and
   values, each pair a `SET_QUEST_VAR` with its own notify, the first refusal ending it).

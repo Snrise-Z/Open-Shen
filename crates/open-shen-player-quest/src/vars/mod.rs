@@ -103,32 +103,47 @@ fn default_global(world: &World, key: u32) -> i32 {
 ///
 /// A key with a row re-runs the global var accepts and contents.
 pub fn set_global_var(world: &mut World, player: Entity, key: u32, value: i32) {
-    let default = default_global(world, key);
+    let write = wire::QuestGlobalVar { key, value, ..Default::default() };
+    set_global_vars(world, player, vec![write]);
+}
+
+/// A chapter handoff must not see a mix of old and new flags.
+pub(crate) fn set_global_vars(
+    world: &mut World,
+    player: Entity,
+    writes: Vec<wire::QuestGlobalVar>,
+) {
+    let data = tables(world);
     let Some(mut book) = world.get_mut::<QuestBook>(player) else {
         return;
     };
-
-    if value == default {
-        book.global_vars.remove(&key);
-    } else {
-        book.global_vars.insert(key, value);
+    let mut refresh = false;
+    for write in &writes {
+        let row = data.quest().global_vars.get(write.key);
+        refresh |= row.is_some();
+        if write.value == row.map_or(0, |row| row.default_value) {
+            book.global_vars.remove(&write.key);
+        } else {
+            book.global_vars.insert(write.key, write.value);
+        }
     }
 
     let Some(uid) = uid(world, player) else {
         return;
     };
+    for write in &writes {
+        emit(
+            world,
+            QuestGlobalVarChanged { uid, key: write.key, value: write.value },
+        );
+    }
 
     if audience(world, player).is_some() {
-        let notify = wire::QuestGlobalVarNotify {
-            var_list: vec![wire::QuestGlobalVar { key, value, ..Default::default() }],
-            ..Default::default()
-        };
+        let notify = wire::QuestGlobalVarNotify { var_list: writes, ..Default::default() };
         send(world, Recipient::Player(uid), notify);
     }
 
-    emit(world, QuestGlobalVarChanged { uid, key, value });
-
-    if tables(world).quest().global_vars.contains(key) {
+    if refresh {
         for kind in GLOBAL_VAR_CONDS {
             accept_by_cond(world, player, kind, None);
         }
