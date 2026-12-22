@@ -31,7 +31,7 @@ is 052's.
 - `src/enter.rs`: `EnterHome`, `EnterTarget`, `TryEnterHomeReq`'s player-side checks; a refusal
   is answered here, anything else is the game's.
 - `src/lib.rs`: `PLUGIN`, the open state ids, the login burst (comp info at `RANK_HOME`, the
-  rest at `RANK_HOME_DATA`), the player event router.
+  rest at `RANK_HOME_DATA`), the optional veteran realm at login and the player event router.
 - `src/make/mod.rs`: `FurnitureMaking`, `MakeSlot`, `max_slots`, `MakeSlotFallback`, start, take
   (fast finish, the return talent, first-make `AddHomeExp`), 7.2's `take_all` (with the taken
   make ids) and slot unlock count, cancel, friend help (`apply_help`), the visitor's help

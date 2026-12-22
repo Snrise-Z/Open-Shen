@@ -45,6 +45,7 @@ fn build(r: &mut Registrar) {
     r.init_world(unlock::claim_ops);
     r.init_world(|world, _| watchers::install_refreshes(world));
     r.on_player(PlayerPhase::Spawned, on_spawned);
+    r.on_player(PlayerPhase::Login, unlock::on_login);
     r.on_player(PlayerPhase::Leaving, blueprint::on_leaving);
     r.on_event::<PlayerEvent>(on_player_event);
     r.on_event::<WallClockRewound>(snapshot::resource::on_clock_rewound);

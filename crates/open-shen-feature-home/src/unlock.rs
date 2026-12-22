@@ -109,6 +109,25 @@ pub fn record_granted(
         .extend(blocks);
 }
 
+pub(crate) fn on_login(world: &mut World, player: Entity) {
+    let data = &world.resource::<GameData>().0;
+    if let Some(id) = data.veteran_start().and_then(|start| start.home_module) {
+        veteran_realm(world, player, HomeModuleId(id));
+    }
+}
+
+fn veteran_realm(world: &mut World, player: Entity, module: HomeModuleId) {
+    if world
+        .get::<HomeUnlock>(player)
+        .is_some_and(|held| held.first_module.is_some() || !held.modules.is_empty())
+    {
+        return;
+    }
+    if let Err(code) = choose_module(world, player, module) {
+        warn!(module = module.0, "starter realm unavailable: {code:?}");
+    }
+}
+
 /// A free realm, up to the trust rank's free realm count.
 pub fn choose_module(
     world: &mut World,
@@ -479,6 +498,22 @@ mod tests {
             harness.recorded::<HomeCreated>(),
             [HomeCreated { uid: UID, module: free }]
         );
+    }
+
+    #[test]
+    fn a_veteran_starts_with_one_free_realm_and_keeps_the_existing_choice() {
+        let mut harness = Harness::new();
+        harness.open(OPEN_STATE_ENTER);
+        let player = harness.player;
+        let first = HomeModuleId(OTHER_FREE_MODULE);
+        veteran_realm(&mut harness.world, player, first);
+        veteran_realm(&mut harness.world, player, HomeModuleId(FREE_MODULE));
+        harness.settle();
+
+        let held = unlocks(&harness.world, player);
+        assert_eq!(held.first_module, Some(first));
+        assert_eq!(held.modules.len(), 1);
+        assert_eq!(harness.recorded::<HomeCreated>().len(), 1);
     }
 
     #[test]
