@@ -2,6 +2,7 @@ use open_shen_ecs::prelude::*;
 use open_shen_protobuf::Message;
 use open_shen_types::Guid;
 
+use super::counters::FreeMoonPhase;
 use super::{TeamId, TeamPreset, Teams};
 use crate::proto::{TeamCompBin, TeamPresetBin};
 
@@ -16,7 +17,7 @@ pub const TEAMS: PersistEntry = PersistEntry {
 };
 
 fn changed(cx: &DirtyCx) -> bool {
-    changed_on_root::<Teams>(cx)
+    changed_on_root::<Teams>(cx) || changed_on_root::<FreeMoonPhase>(cx)
 }
 
 fn save(cx: &SaveCx, out: &mut Vec<u8>) -> Result<(), PartError> {
@@ -29,6 +30,7 @@ fn save(cx: &SaveCx, out: &mut Vec<u8>) -> Result<(), PartError> {
             .collect(),
         current: teams.current.0,
         backup_order: teams.backup_order.iter().map(|id| id.0).collect(),
+        free_moon_phase: cx.root().get::<FreeMoonPhase>().is_some(),
         ..Default::default()
     }
     .encode(out);
@@ -50,7 +52,11 @@ fn load(cx: &mut LoadCx, bytes: &[u8]) -> Result<(), PartError> {
     };
 
     let root = cx.root();
-    cx.world().entity_mut(root).insert(teams);
+    let mut player = cx.world().entity_mut(root);
+    player.insert(teams);
+    if bin.free_moon_phase {
+        player.insert(FreeMoonPhase);
+    }
 
     Ok(())
 }

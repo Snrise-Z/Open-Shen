@@ -80,6 +80,16 @@ pub(super) fn insert_lists(world: &mut World, _: &WorldInit) {
     world.insert_resource(lists);
 }
 
+#[derive(Component)]
+pub(super) struct FreeMoonPhase;
+
+pub fn activate_free_moon_phase(world: &mut World, player: Entity) {
+    if world.get::<FreeMoonPhase>(player).is_none() {
+        world.entity_mut(player).insert(FreeMoonPhase);
+        notify_counters(world, player);
+    }
+}
+
 /// 7.2 sums the Hexenzirkel info's two counts, so the level goes in the first alone.
 pub fn notify_counters(world: &mut World, player: Entity) {
     let Some(uid) = world.get::<PlayerUid>(player).map(|uid| uid.0) else {
@@ -99,6 +109,7 @@ pub fn notify_counters(world: &mut World, player: Entity) {
     let moon_phase = TeamMoonPhaseChangeNotify {
         moon_phase_type: MOON_PHASE_TEAM_TYPE,
         moon_phase_level: levels.moon_phase,
+        is_activate_damselette_free_moon_phase: world.get::<FreeMoonPhase>(player).is_some(),
         ..TeamMoonPhaseChangeNotify::default()
     };
 
@@ -170,6 +181,32 @@ mod tests {
 
         assert_eq!(without, [notify(0)]);
         assert_eq!(with, [notify(1)]);
+    }
+
+    #[test]
+    fn free_moon_phase_survives_a_relogin_without_adding_team_members() {
+        let mut harness = Harness::spawned();
+        let player = harness.player;
+        set_born_data(&mut harness.world, player, AETHER, "Aether").unwrap();
+        harness.settle();
+        harness.sent();
+
+        activate_free_moon_phase(&mut harness.world, player);
+        activate_free_moon_phase(&mut harness.world, player);
+        let expected = TeamMoonPhaseChangeNotify {
+            moon_phase_type: MOON_PHASE_TEAM_TYPE,
+            is_activate_damselette_free_moon_phase: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            moon_phase_notifies(&mut harness),
+            std::slice::from_ref(&expected)
+        );
+
+        let mut restored = Harness::restored(&harness.snapshot(), NOW, false);
+        restored.sent();
+        notify_counters(&mut restored.world, restored.player);
+        assert_eq!(moon_phase_notifies(&mut restored), [expected]);
     }
 
     #[test]

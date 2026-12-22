@@ -307,6 +307,7 @@ message TeamCompBin {
   map<uint32, TeamPresetBin> presets = 1;
   uint32 current = 2;
   repeated uint32 backup_order = 3;
+  bool free_moon_phase = 4;
 }
 
 message TeamPresetBin {

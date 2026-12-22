@@ -36,6 +36,7 @@ The `player-core/teams` part: team presets and the active team written into the 
   `MpTeam`), the `Spawned` cleanup of preset guids and the official team fallbacks.
 - `counters.rs`: `TeamCounterAvatars` (the moon phase avatars by feature tag 2001, the
   Hexenzirkel avatars by topic, inserted by `insert_lists` when the pack has the ability area),
+  `activate_free_moon_phase` (the saved quest activation, separate from the team count),
   `counter_levels` and `notify_counters` (`TeamMoonPhaseChangeNotify` and
   `TeamHexenzirkelChangeNotify`, the Hexenzirkel level in the info's first count).
 - `facts.rs`: `WorldFacts` (written per player by the seam, read here) and `FieldAvatars`.
@@ -50,7 +51,8 @@ The `player-core/teams` part: team presets and the active team written into the 
 - `mod.rs`: `register`, `TeamId`, `TeamPreset` (with its name), `Teams`, `TeamLimits` (the
   preset's `[game.player.teams]`), `TeamRules` (those limits with the 7.2
   `CONST_VALUE_CHANGE_AVATAR_CD` and `CONST_VALUE_TEAMNAME_MAX_LENGTH`), `init_first_team`.
-- `persist.rs`: `TEAMS`, the `player-core/teams` entry, preset names and backup order included.
+- `persist.rs`: `TEAMS`, the `player-core/teams` entry, preset names, backup order and the
+  free moon phase flag.
 - `presets.rs`: The official team requests past the scene checks: `set_up_team` (a leading
   trial avatar may stay current), `takes_new_avatar` and `append_to_current` (official
   `addAvatar`'s `enter_saved_team`, none under a quest lock, the lead kept), `choose_team`,
