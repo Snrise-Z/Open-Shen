@@ -15,17 +15,20 @@ use open_shen_player_quest::daily::{self, DailyEvent, PointSource};
 use open_shen_player_quest::exec::TrainFigureChanged;
 use open_shen_player_quest::exec::state::ExecState;
 use open_shen_player_quest::intent::{RegisterQuestSceneRange, UnregisterQuestSceneRange};
+use open_shen_player_quest::state::QuestState;
 use open_shen_player_quest::{
-    Entered, PendingRewindMove, QuestTrigger, WorldReads, take_rewind_move, trigger,
+    Entered, PendingRewindMove, QuestTrigger, WorldReads, lua_notify, state, take_rewind_move,
+    trigger,
 };
 use open_shen_proto::game::EnterType;
-use open_shen_resources::{AvatarTables, SceneTables};
+use open_shen_resources::{AvatarTables, QuestContentType, SceneTables, SubQuestRow};
 use open_shen_types::{
     ConfigId, DungeonId, EntityId, GadgetId, GroupId, LifeState, MainQuestId, SceneId, SceneType,
     SkillId, Uid, Vec3,
 };
 use open_shen_world_ability::{AvatarSkillStarted, PlayerTrainCalled, set_server_global_value};
 use open_shen_world_combat::{Life, SkillSucceeded};
+use open_shen_world_dungeon::def::Involve;
 use open_shen_world_dungeon::{
     DungeonOutcome, DungeonScene, DungeonSettled, DungeonStatueClaimed, dungeon_of,
 };
@@ -292,6 +295,40 @@ fn enter_trigger(event: &EnteredScene, in_dungeon: bool) -> QuestTrigger {
     QuestTrigger::EnterScene { scene_id: event.scene_id, kind }
 }
 
+fn entry_signal(row: &SubQuestRow, origin: SceneId) -> Option<&str> {
+    let ([goal], [failure]) = (&row.finish_cond[..], &row.fail_cond[..]) else {
+        return None;
+    };
+    if goal.kind.known() != Some(QuestContentType::LuaNotify)
+        || goal.count != 1
+        || failure.kind.known() != Some(QuestContentType::LeaveScene)
+        || failure.params.first() != Some(&i64::from(origin.0))
+        || *goal.param_str != format!("Q{}", row.id.0)
+    {
+        return None;
+    }
+
+    Some(&goal.param_str)
+}
+
+fn pending_entry_signal(world: &World, player: Entity) -> Option<&str> {
+    let at = world.get::<ScenePresence>(player)?;
+    let dungeon = world.get::<DungeonScene>(at.scene)?;
+    if dungeon.def.involve != Involve::OnlySingle || dungeon.def.scene_id != at.scene_id {
+        return None;
+    }
+
+    let (origin, point) = dungeon.entry_point?;
+    let data = world.resource::<GameData>();
+    let panel = data.0.scene().points.get(&origin)?.get(point)?;
+    let quest = panel.entry_quest(dungeon.def.id)?;
+    if state(world, player, quest) != QuestState::Unfinished {
+        return None;
+    }
+
+    entry_signal(data.0.quest().subs.get(quest)?, origin)
+}
+
 fn entered_scene(world: &mut World, event: &EnteredScene) {
     let Some(player) = world.resource::<PlayerIndex>().get(event.uid) else {
         return;
@@ -305,6 +342,14 @@ fn entered_scene(world: &mut World, event: &EnteredScene) {
         && world
             .get::<ScenePresence>(player)
             .is_some_and(|at| at.scene_id == event.scene_id);
+
+    // Entering the right door must settle before leaving its scene can trigger rollback.
+    if in_dungeon
+        && event.uid == event.owner_uid
+        && let Some(key) = pending_entry_signal(world, player).map(str::to_owned)
+    {
+        lua_notify(world, player, &key);
+    }
 
     trigger(world, player, enter_trigger(event, in_dungeon));
     if let Some(dungeon_id) = dungeon {
@@ -768,6 +813,36 @@ mod tests {
             owner_uid: Uid(owner),
             enter_type: EnterType::ENTER_JUMP,
         }
+    }
+
+    #[test]
+    fn a_dungeon_entry_signal_needs_the_named_goal_and_the_matching_exit_failure() {
+        use open_shen_resources::{QuestContent, TypeName};
+
+        let origin = SceneId(17);
+        let mut row = SubQuestRow {
+            id: QuestId(42),
+            finish_cond: vec![QuestContent {
+                kind: TypeName::Known(QuestContentType::LuaNotify),
+                param_str: "Q42".into(),
+                count: 1,
+                ..Default::default()
+            }],
+            fail_cond: vec![QuestContent {
+                kind: TypeName::Known(QuestContentType::LeaveScene),
+                params: vec![17, 0],
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        assert_eq!(entry_signal(&row, origin), Some("Q42"));
+        assert_eq!(entry_signal(&row, SceneId(18)), None);
+
+        row.finish_cond[0].param_str = "Q420".into();
+        assert_eq!(entry_signal(&row, origin), None);
+        row.finish_cond[0].param_str = "Q42".into();
+        row.finish_cond.push(QuestContent::default());
+        assert_eq!(entry_signal(&row, origin), None);
     }
 
     #[test]

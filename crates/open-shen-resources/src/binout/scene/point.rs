@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use open_shen_types::{DungeonId, GadgetId, GroupId, PointId, SceneId, Vec3};
+use open_shen_types::{DungeonId, GadgetId, GroupId, PointId, QuestId, SceneId, Vec3};
 use serde::Deserialize;
 
 use crate::excel::home::HomeCommonPos;
@@ -82,6 +82,8 @@ pub struct ScenePoint {
     pub group_limit: bool,
     #[serde(rename = "type")]
     pub trans_type: TransPointType,
+    #[serde(rename = "titleTextID")]
+    pub title_text_id: Box<str>,
     /// On a `DungeonEntry`: the dungeons its panel lists, in panel order.
     pub dungeon_ids: Vec<DungeonId>,
     /// On a daily domain's `DungeonEntry`: `DailyDungeonConfigData` ids, listed after `dungeonIds`.
@@ -113,6 +115,24 @@ pub enum ScenePointKind {
     #[default]
     #[serde(other)]
     Other,
+}
+
+impl ScenePoint {
+    /// A panel with several destinations doesn't identify which one the quest means.
+    pub fn entry_quest(&self, dungeon: DungeonId) -> Option<QuestId> {
+        if self.kind != ScenePointKind::DungeonEntry
+            || self.dungeon_ids != [dungeon]
+            || !self.dungeon_random_list.is_empty()
+            || !self.dungeon_roster_list.is_empty()
+        {
+            return None;
+        }
+
+        let suffix = self.title_text_id.strip_prefix("UI_DUNGEON_ENTRY_")?;
+        let id = suffix.parse::<u32>().ok()?;
+
+        (id != 0 && id.to_string() == suffix).then_some(QuestId(id))
+    }
 }
 
 impl ScenePointKind {
@@ -198,6 +218,26 @@ mod tests {
         },
         "IFNMLHIOCPN": {}
     }"#;
+
+    #[test]
+    fn only_a_single_named_dungeon_entry_identifies_a_quest() {
+        let mut point: ScenePoint = serde_json::from_str(
+            r#"{"$type":"DungeonEntry","dungeonIds":[17],"titleTextID":"UI_DUNGEON_ENTRY_42"}"#,
+        )
+        .unwrap();
+        let dungeon = DungeonId(17);
+        assert_eq!(point.entry_quest(dungeon), Some(QuestId(42)));
+        assert_eq!(point.entry_quest(DungeonId(18)), None);
+
+        point.kind = ScenePointKind::DungeonExit;
+        assert_eq!(point.entry_quest(dungeon), None);
+        point.kind = ScenePointKind::DungeonEntry;
+        point.title_text_id = "UI_DUNGEON_ENTRY_042".into();
+        assert_eq!(point.entry_quest(dungeon), None);
+        point.title_text_id = "UI_DUNGEON_ENTRY_42".into();
+        point.dungeon_ids.push(DungeonId(18));
+        assert_eq!(point.entry_quest(dungeon), None);
+    }
 
     #[test]
     fn an_unimplemented_dollar_type_deserializes_to_other() {

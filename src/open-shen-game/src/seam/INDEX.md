@@ -541,7 +541,8 @@ and info hooks, and the moderation callout.
   scene block lists for a group, the current avatar on scene, the current avatar dead, a group in reach, the current dungeon, a
   scene dummy point's position, the gadget id of the vehicle ridden, the group and config of a
   gadget of the player's scene by entity id), `EnteredScene` (a dungeon scene's of enter type `ENTER_DUNGEON` also as `EnterDungeon`; the
-  owner's own home world scene as `Entered::MyHomeWorld`),
+  owner's own home world scene as `Entered::MyHomeWorld`), `entry_signal` for a named solo
+  entrance with a matching Lua goal and origin-scene failure,
   `TransferFinished` (`QuestTrigger::TransferFinished`, the only word a same-scene entry gives),
   `DungeonSettled` (`FinishDungeon` or `FailDungeon` per player), `DungeonStatueClaimed`
   (`DungeonOpenStatue` to the claimer), `SkillSucceeded` (not the
