@@ -216,6 +216,14 @@ impl QuestTables {
         self.support.transitions.contains(&id)
     }
 
+    /// A choice plot needs one active window. Ordinary plots have no windows.
+    pub fn plot_windows(&self, id: QuestId) -> &[QuestId] {
+        self.support
+            .plot_windows
+            .get(&id)
+            .map_or(&[], Vec::as_slice)
+    }
+
     fn read_reviewed_steps(&mut self, pack: &PackDir) -> Result<(), PackError> {
         let tails = read_rows(pack, inactive_tail::PATH, Presence::Optional)?;
         let reviews = read_rows(pack, support::PATH, Presence::Optional)?;
@@ -223,6 +231,8 @@ impl QuestTables {
         self.inactive_tails = inactive_tail::validate(self, tails)?;
         self.support = support::validate(self, reviews)?;
         self.support.transitions = support::transitions(self, transitions)?;
+        let choices = read_rows(pack, support::CHOICES, Presence::Optional)?;
+        self.support.plot_windows = self.checked_plot_windows(choices)?;
         if self.inactive_tails.is_empty() && self.support.dormant.is_empty() {
             return Ok(());
         }
@@ -1120,6 +1130,88 @@ mod tests {
         assert!(check(|exit, _| exit.finish_exec.push(QuestExec::default())).is_err());
         assert!(check(|exit, next| exit.accept.clone_from(&next.accept)).is_err());
         assert!(check(|_, next| next.accept.as_mut().unwrap().conds[0].params[0] = 102).is_err());
+    }
+
+    #[test]
+    fn an_unbound_plot_requires_a_live_cross_parent_flag_handoff() {
+        let review = r#"[{"subId":102,"finishId":101,"unboundPlot":{
+            "order":2,"readerId":201,"terminalActions":[
+              {"type":"QUEST_EXEC_SET_QUEST_GLOBAL_VAR","param":["501","1"]},
+              {"type":"QUEST_EXEC_SET_QUEST_GLOBAL_VAR","param":["502","2"]}]}}]"#;
+        let check = |change: fn(&mut SubQuestRow, &mut SubQuestRow, &mut SubQuestRow)| {
+            let write = |key, value| exec(QuestExecType::SetQuestGlobalVar, [key, value]);
+            let mut reader = sub(201, 2, 1, vec![]);
+            reader.finish_cond.push(QuestContent {
+                kind: TypeName::Known(QuestContentType::QuestGlobalVarEqual),
+                params: vec![502, 2],
+                ..Default::default()
+            });
+            reader.finish_exec.push(write("502", "0"));
+
+            let quests = tail_case(|end, step| {
+                end.finish_exec = vec![write("501", "1"), write("502", "2")];
+                step.accept = None;
+                step.show_type = crate::QuestShowType::Hidden;
+                step.finish_cond.push(QuestContent {
+                    kind: TypeName::Known(QuestContentType::FinishPlot),
+                    params: vec![102, 0],
+                    ..Default::default()
+                });
+                change(end, step, &mut reader);
+            });
+
+            let mut rows = quests.subs.iter().cloned().collect::<Vec<_>>();
+            rows.push(reader);
+            let subs = Table::from_rows("subs", rows).unwrap();
+            let quests = QuestTables::new(quests.mains, subs, Table::default(), Table::default());
+
+            inactive_tail::validate(&quests, serde_json::from_str(review).unwrap())
+        };
+
+        assert!(check(|_, _, _| {}).is_ok());
+        assert!(check(|_, leaf, _| leaf.is_rewind = true).is_err());
+        assert!(check(|_, leaf, _| leaf.desc_text_map_hash = 5).is_err());
+        assert!(check(|_, leaf, _| leaf.finish_cond[0].params[0] = 101).is_err());
+        assert!(check(|end, leaf, _| leaf.accept.clone_from(&end.accept)).is_err());
+        assert!(check(|end, _, _| end.finish_exec.clear()).is_err());
+        assert!(check(|_, _, reader| reader.finish_cond[0].params[1] = 3).is_err());
+        assert!(check(|_, _, reader| reader.finish_exec.clear()).is_err());
+    }
+
+    #[test]
+    fn a_selection_plot_can_only_target_another_parents_matching_flag_windows() {
+        let mut choice = sub(101, 1, 1, vec![]);
+        choice.show_type = crate::QuestShowType::Hidden;
+        choice.finish_cond.push(QuestContent {
+            kind: TypeName::Known(QuestContentType::FinishPlot),
+            params: vec![101, 0],
+            ..Default::default()
+        });
+        choice
+            .finish_exec
+            .push(exec(QuestExecType::SetQuestGlobalVar, ["42", "1"]));
+
+        let window = |id, value| {
+            let mut row = sub(id, 2, 1, vec![]);
+            row.finish_cond.push(QuestContent {
+                kind: TypeName::Known(QuestContentType::QuestGlobalVarEqual),
+                params: vec![42, value],
+                ..Default::default()
+            });
+            row
+        };
+        let rows = vec![choice, window(201, 1), window(202, 1), window(203, 2)];
+        let quests = tables(rows, vec![]);
+        let check = |ids: &str| {
+            let json = format!(r#"[{{"subId":101,"windows":[{ids}]}}]"#);
+            quests.checked_plot_windows(serde_json::from_str(&json).unwrap())
+        };
+
+        let found = check("201,202").unwrap();
+        assert_eq!(found[&QuestId(101)], [QuestId(201), QuestId(202)]);
+        for ids in ["", "101", "201,201", "201,203", "204"] {
+            assert!(check(ids).is_err(), "{ids}");
+        }
     }
 
     #[test]

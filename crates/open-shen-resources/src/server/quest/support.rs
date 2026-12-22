@@ -1,11 +1,11 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use open_shen_types::QuestId;
 use serde::Deserialize;
 
 use crate::{
-    LogicType, PackError, QuestCond, QuestCondType, QuestContentType, QuestExecType, QuestShowType,
-    QuestTables, SubQuestRow,
+    LogicType, PackError, QuestCond, QuestCondType, QuestContentType, QuestExec, QuestExecType,
+    QuestShowType, QuestTables, SubQuestRow,
 };
 
 const UNFINISHED: i64 = 2;
@@ -31,6 +31,115 @@ pub(crate) struct Support {
     pub dormant: BTreeSet<QuestId>,
     pub companions: BTreeSet<QuestId>,
     pub transitions: BTreeSet<QuestId>,
+    pub plot_windows: BTreeMap<QuestId, Vec<QuestId>>,
+}
+
+impl QuestExec {
+    pub(super) fn sets_global(&self, key: u32, value: i32) -> bool {
+        self.kind.known() == Some(QuestExecType::SetQuestGlobalVar)
+            && matches!(self.params.as_slice(), [id, number]
+                if id.parse::<u32>() == Ok(key) && number.parse::<i32>() == Ok(value))
+    }
+}
+
+impl SubQuestRow {
+    pub(super) fn ends_on_own_plot(&self) -> bool {
+        let [goal] = self.finish_cond.as_slice() else {
+            return false;
+        };
+        goal.kind.known() == Some(QuestContentType::FinishPlot)
+            && goal.params == [i64::from(self.id.0), 0]
+            && goal.param_str.is_empty()
+            && goal.count == 0
+            && matches!(self.finish_cond_comb, LogicType::None | LogicType::And)
+    }
+
+    /// The single flag this step is waiting for and the other quest raises.
+    pub(super) fn global_handoff(&self, action: &QuestExec) -> Option<u32> {
+        let [goal] = self.finish_cond.as_slice() else {
+            return None;
+        };
+        let &[id, value] = goal.params.as_slice() else {
+            return None;
+        };
+        let key = u32::try_from(id).ok()?;
+        let value = i32::try_from(value).ok()?;
+
+        (goal.kind.known() == Some(QuestContentType::QuestGlobalVarEqual)
+            && matches!(self.finish_cond_comb, LogicType::None | LogicType::And)
+            && goal.target() == 1
+            && key != 0
+            && value != 0
+            && action.sets_global(key, value))
+        .then_some(key)
+    }
+}
+
+pub(crate) const CHOICES: &str = "Server/QuestPlotChoice.json";
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct PlotChoice {
+    sub_id: QuestId,
+    windows: Vec<QuestId>,
+}
+
+impl PlotChoice {
+    fn matches(&self, tables: &QuestTables) -> bool {
+        let live = |id| {
+            tables
+                .subs
+                .get(id)
+                .filter(|step| step.accept.is_some() && !tables.is_inactive_step(id))
+        };
+        let Some(choice) = live(self.sub_id) else {
+            return false;
+        };
+        let [write] = choice.finish_exec.as_slice() else {
+            return false;
+        };
+        let Some(first) = self.windows.first().and_then(|&id| live(id)) else {
+            return false;
+        };
+
+        let mut seen = BTreeSet::new();
+        choice.show_type == QuestShowType::Hidden
+            && choice.ends_on_own_plot()
+            && choice.main != first.main
+            && self.windows.iter().all(|&id| {
+                seen.insert(id)
+                    && live(id).is_some_and(|window| {
+                        window.main == first.main && window.global_handoff(write).is_some()
+                    })
+            })
+    }
+}
+
+impl QuestTables {
+    pub(crate) fn checked_plot_windows(
+        &self,
+        reviews: Vec<PlotChoice>,
+    ) -> Result<BTreeMap<QuestId, Vec<QuestId>>, PackError> {
+        let mut choices = BTreeMap::new();
+        for (row, choice) in reviews.into_iter().enumerate() {
+            if !choice.matches(self) {
+                return Err(PackError::Invalid {
+                    path: CHOICES.to_owned(),
+                    row,
+                    message: format!("quest {}: selection or flag window changed", choice.sub_id),
+                });
+            }
+            if choices.insert(choice.sub_id, choice.windows).is_some() {
+                return Err(PackError::DuplicateKey {
+                    path: CHOICES.to_owned(),
+                    row,
+                    key: choice.sub_id.to_string(),
+                });
+            }
+        }
+
+        Ok(choices)
+    }
 }
 
 pub(crate) const TRANSITIONS: &str = "Server/QuestTransition.json";

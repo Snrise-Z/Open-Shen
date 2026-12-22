@@ -774,11 +774,13 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   `QuestTables::group_var_writers` by group; a stray `param` or `configId` fails the load.
 - `server/quest/inactive_tail.rs`: `Server/QuestInactiveTail.json` checks for unused steps and
   closed chains after the parent ends, including archived objectives, duplicate conversations
-  and detached suffixes with a live handoff into another parent.
+  and detached suffixes with a live handoff into another parent. `UnboundPlot` verifies a
+  reader of the terminal flag before isolating a hidden plot with no effects or readers.
 - `server/quest/mod.rs`: Quest overlay module list.
 - `server/quest/support.rs`: `QuestSupport.json` checks disabled branches, hidden companions
   and item reminders tied to an active step.
   `QuestTransition.json` binds region and chapter handoffs to the full guard and the next objective.
+  `QuestPlotChoice.json` checks the global flag shared by a selection plot and its decision windows.
 - `server/quest/video_key.rs`: The optional `Server/QuestVideoKey.json` overlay (`parentQuestId`,
   the `videoKey` u64 as a decimal string, an optional `aesKey` string), written onto
   `MainQuestRow::video_key` and `aes_key`; a main the excel lacks, or one keyed twice, fails

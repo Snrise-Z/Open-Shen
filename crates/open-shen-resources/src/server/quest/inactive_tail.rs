@@ -5,7 +5,7 @@ use serde::Deserialize;
 
 use crate::{
     LogicType, PackError, QuestCondType, QuestContent, QuestContentType, QuestExec, QuestExecType,
-    QuestTables, SubQuestRow, TalkRow,
+    QuestShowType, QuestTables, SubQuestRow, TalkRow,
 };
 
 const STATE_UNFINISHED: i64 = 2;
@@ -23,6 +23,61 @@ pub(crate) struct InactiveTail {
     discarded_desc_hash: Option<u32>,
     archived: Option<ArchivedStep>,
     detached: Option<DetachedStep>,
+    unbound_plot: Option<UnboundPlot>,
+}
+
+/// The terminal hands control back to another quest through a flag, not a state edge.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct UnboundPlot {
+    order: u32,
+    reader_id: QuestId,
+    terminal_actions: Vec<QuestExec>,
+}
+
+impl UnboundPlot {
+    fn matches(&self, tables: &QuestTables, step: &SubQuestRow, end: &SubQuestRow) -> bool {
+        let Some(reader) = tables.subs.get(self.reader_id) else {
+            return false;
+        };
+
+        step.order == self.order
+            && step.accept.is_none()
+            && step.show_type == QuestShowType::Hidden
+            && !step.is_rewind
+            && step.desc_text_map_hash == 0
+            && step.step_desc_text_map_hash == 0
+            && no_effects(step)
+            && step.ends_on_own_plot()
+            && tables.post_quests(step.id).is_empty()
+            && !referenced(tables, step.id, None)
+            && end.accept.is_some()
+            && end.finish_exec == self.terminal_actions
+            && reader.main != step.main
+            && reader.accept.is_some()
+            && self.returns_control_to(reader)
+            && tables.subs_of(step.main).iter().all(|&id| {
+                id == step.id
+                    || id == end.id
+                    || tables.subs.get(id).is_some_and(|other| {
+                        other.order < end.order && !other.finish_parent && other.accept.is_some()
+                    })
+            })
+    }
+
+    fn returns_control_to(&self, reader: &SubQuestRow) -> bool {
+        let Some(action) = self.terminal_actions.last() else {
+            return false;
+        };
+        let Some(key) = reader.global_handoff(action) else {
+            return false;
+        };
+
+        reader
+            .finish_exec
+            .iter()
+            .any(|exec| exec.sets_global(key, 0))
+    }
 }
 
 /// A removed branch can still end in a dungeon exit after the live story has moved on.
@@ -279,7 +334,7 @@ pub(crate) fn validate(
         for target in execs.filter_map(rollback_target) {
             if tails
                 .get(&target)
-                .is_some_and(|review| review.detached.is_some())
+                .is_some_and(|review| review.detached.is_some() || review.unbound_plot.is_some())
             {
                 return Err(PackError::Invalid {
                     path: PATH.to_owned(),
@@ -318,6 +373,22 @@ impl InactiveTail {
             || end.finish_cond.is_empty()
         {
             return Err("expected a terminal of the same non-repeating parent");
+        }
+
+        if let Some(plot) = &self.unbound_plot {
+            if self.accept_after.is_some()
+                || self.inactive_talk.is_some()
+                || self.discarded_desc_hash.is_some()
+                || self.archived.is_some()
+                || self.detached.is_some()
+                || step.order <= end.order
+                || tails.contains_key(&end.id)
+                || tails.contains_key(&plot.reader_id)
+                || !plot.matches(tables, step, end)
+            {
+                return Err("unbound plot or terminal flag handoff changed");
+            }
+            return Ok(());
         }
 
         if let Some(detached) = &self.detached {
