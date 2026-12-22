@@ -133,3 +133,40 @@ accept rules, and does not undo progress already saved.
 - The server passed format, workspace Clippy and 20,118 tests, with 57 ignored. The 22 offline
   route cases and 22 controlled Lua cases cover state changes and event matching, not live combat,
   movement, cutscenes or UI. ACC-393, ACC-394, QST-335 to QST-339 and HOM-112 are pending.
+
+[12-22-2026] (14:34:41) The Archon pass follows the 55 chapter rows, including the row with no
+start, and their 256 direct parents. It distinguishes an admission failure from a missing event
+source and from a client sequence the isolated walker cannot reproduce.
+
+- The last two acts have 115 live rows and 22 explicitly discarded rows. The pack adds 76
+  inferred guards to the 39 previously supported ones, preserving every objective and rollback.
+  The four uncertain encounter windows require both the previous actual event and the matching
+  phase variable. No phase is cleared by entering the room. The archived records must form a
+  complete suffix after a real handoff into a different parent. The opera's separate pair of
+  duplicate conversations must belong to earlier active steps. Seven altered reviews were
+  rejected, including stale failure cleanup, a new reader and a missing suffix member.
+- One test save with 702804 complete went from 703314 to 703723 through all five parents. The
+  replay supplied plot, talk and scene events, plus 703316, 703330, 703332, Q703604 and Q703704
+  through Q703707. Those eight Lua events still need real sources. This is evidence about the
+  quest engine, not a working chase, training stage, monster wave or boss fight.
+- The replay caught two failures past the admission check. Trial rows can select a one-based
+  candidate skill depot instead of a depot ID. Both travelers now have four, one and two team
+  members in the tested phases. Failing the fight released the team and returned to 703730.
+  The final global flag list used to fail integer parsing. All three writes now survive a reload,
+  and a malformed list cannot partially advance the story.
+- Other checks covered the prison morning choices, three distinct spotlight counts on the same
+  signal, both outfits, named owner dungeon entry, the two Rerir callbacks, the race's three
+  pickups and turn-in, the Snezhnaya introduction through equipping the glasses, and both contact
+  dialogue phases. The menu and ability train paths now count a successful spawn or move, not
+  an attempted call. The console path remains separate.
+- Of 256 direct Archon parents, 253 pass the gate (241 before), 191 also reach an isolated end
+  (182 before), and 166 of those have no broken group actions (162 before). The 62 admitted
+  stalls include previously refused parents. No previously passing parent was lost. Three gates
+  remain: 502434, the TPS avatar at 701215 and 702519. The 185 missing group actions and five
+  blocking shape findings in those chapters did not change.
+- The expanded pack passed 93 quest tests, four Lua tests and three loader checks. There were
+  39 offline route cases and 36 controlled scene cases across the three passes. The workspace
+  passed 20,129 tests, 57 ignored. Two early replays also distinguished plot zero from the quest
+  ID and exercised the plot-before-talk order. The actual client order remains unobserved.
+- Reopened QST-59's two train checks. QST-340 through QST-344 cover the new routes. None were
+  run against a client.
