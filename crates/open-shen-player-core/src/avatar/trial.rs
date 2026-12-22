@@ -533,6 +533,23 @@ impl<'a> TrialSpec<'a> {
     }
 }
 
+// Traveler trials can name a one-based candidate instead of an absolute depot id.
+fn listed_depot(
+    tables: &AvatarTables,
+    candidates: &[SkillDepotId],
+    selector: u32,
+) -> Option<SkillDepotId> {
+    let direct = SkillDepotId(selector);
+    if tables.skill_depots.contains(direct) {
+        return Some(direct);
+    }
+
+    let index = selector.checked_sub(1)? as usize;
+    let depot = *candidates.get(index)?;
+
+    tables.skill_depots.contains(depot).then_some(depot)
+}
+
 /// Built from the row's columns and the level template.
 fn loadout(world: &World, player: Entity, trial_id: TrialId) -> Option<Loadout> {
     let data = world.resource::<GameData>().0.clone();
@@ -556,7 +573,7 @@ fn loadout(world: &World, player: Entity, trial_id: TrialId) -> Option<Loadout> 
     let depot = match row.trial_skill_depot_id {
         0 => avatar_row.skill_depot_id,
         id if id == avatar_id.0 => traveler_depot(world, player)?,
-        id => SkillDepotId(id),
+        id => listed_depot(tables, &avatar_row.cand_skill_depot_ids, id)?,
     };
 
     let depots = open_depot(tables, depot, promote_level, &spec)?;
@@ -1360,6 +1377,20 @@ mod tests {
             .collect();
         assert_eq!(left, [kept]);
         assert!(harness.sent().is_empty());
+    }
+
+    #[test]
+    fn a_trial_selects_an_existing_depot_or_a_one_based_candidate_of_its_avatar() {
+        let harness = Harness::spawned();
+        let tables = harness.world.resource::<GameData>().0.avatar();
+        let candidates = &tables.avatars.get(AETHER).unwrap().cand_skill_depot_ids;
+        let select = |id| listed_depot(tables, candidates, id);
+
+        assert_eq!(select(AETHER_WIND_DEPOT.0), Some(AETHER_WIND_DEPOT));
+        assert_eq!(select(2), Some(AETHER_WIND_DEPOT));
+        assert_eq!(select(3), None);
+        assert_eq!(select(0), None);
+        assert_eq!(listed_depot(tables, &[], 2), None);
     }
 
     #[test]

@@ -33,7 +33,7 @@ pub struct FlycloakId(pub u32);
 /// Worn until another is chosen, owned by every player.
 const DEFAULT_FLYCLOAK: FlycloakId = FlycloakId(140_001);
 
-/// Built only by `check_change_costume`.
+/// A validated change for the wardrobe or an earned quest outfit.
 #[derive(Debug)]
 pub struct CostumePlan {
     player: Entity,
@@ -111,6 +111,15 @@ pub fn check_change_costume(
         return Err(Retcode::OPEN_STATE_NOT_OPEN);
     }
 
+    owned_costume_plan(world, player, avatar, costume)
+}
+
+fn owned_costume_plan(
+    world: &World,
+    player: Entity,
+    avatar: Entity,
+    costume: Option<CostumeId>,
+) -> Result<CostumePlan, Retcode> {
     let plan = CostumePlan { player, avatar, costume };
     let Some(costume) = costume else {
         return Ok(plan);
@@ -135,6 +144,23 @@ pub fn check_change_costume(
     }
 
     Ok(plan)
+}
+
+/// The story changes an earned outfit inside a dungeon, where the wardrobe is locked.
+pub fn wear_quest_costume(
+    world: &mut World,
+    player: Entity,
+    guid: Guid,
+    costume: CostumeId,
+) -> Result<(), Retcode> {
+    let avatar = by_guid(world, player, guid).ok_or(Retcode::AVATAR_ID_ERROR)?;
+    let plan = owned_costume_plan(world, player, avatar, Some(costume))?;
+    if worn_costume(world, avatar) != costume.0 {
+        change_costume(world, plan);
+        emit_player(world, player, PlayerEventKind::CostumeChanged { guid });
+    }
+
+    Ok(())
 }
 
 /// World-scene shows it on the field.
@@ -508,6 +534,34 @@ mod tests {
         unlock_costume(&mut harness.world, player, AETHER_COSTUME);
         let foreign = check_change_costume(&harness.world, player, guid, Some(AETHER_COSTUME));
         assert_eq!(foreign.unwrap_err(), Retcode::COSTUME_AVATAR_ERROR);
+    }
+
+    #[test]
+    fn a_dungeon_quest_can_wear_only_the_matching_earned_costume() {
+        let (mut harness, avatar, guid) = with_avatar();
+        let player = harness.player;
+        let world = &mut harness.world;
+        world
+            .entity_mut(player)
+            .insert(WorldFacts { in_dungeon: true, ..WorldFacts::default() });
+
+        assert_eq!(
+            wear_quest_costume(world, player, guid, OTHER_COSTUME),
+            Err(Retcode::NOT_HAS_COSTUME)
+        );
+        unlock_costume(world, player, AETHER_COSTUME);
+        assert_eq!(
+            wear_quest_costume(world, player, guid, AETHER_COSTUME),
+            Err(Retcode::COSTUME_AVATAR_ERROR)
+        );
+
+        unlock_costume(world, player, OTHER_COSTUME);
+        wear_quest_costume(world, player, guid, OTHER_COSTUME).unwrap();
+        assert_eq!(worn_costume(world, avatar), OTHER_COSTUME.0);
+        assert_eq!(
+            check_change_costume(world, player, guid, None).unwrap_err(),
+            Retcode::IS_IN_DUNGEON
+        );
     }
 
     #[test]

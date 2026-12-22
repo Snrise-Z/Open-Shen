@@ -176,7 +176,8 @@ the avatar save part and the avatar login notifies.
 - `skin/fashion.rs`: `CostumeId`, `unlock_costume` (official `addCostume`:
   `AvatarGainCostumeNotify`, the 7.2 `ByCostume` pictures), the `isDefaultUnlock` costumes unlocked
   the same way at each login (a fresh login drops their notify; the burst's `owned_costume_list`
-  carries them), `check_change_costume` and `change_costume` with the `AvatarChangeCostumeReq`
+  carries them), `wear_quest_costume` for matching earned outfits inside story dungeons,
+  `check_change_costume` and `change_costume` with the `AvatarChangeCostumeReq`
   handler (official `avatarChangeCostume` retcodes, refused in a dungeon and while the current
   avatar fights, 0 the default outfit, the head image following), the
   owned and worn costume readers; a successful change raises `CostumeChanged`, on which the game
@@ -210,5 +211,5 @@ the avatar save part and the avatar login notifies.
   `initTrialConfig`: a row with the seeded server columns takes its own weapon at the dynamic
   level, artifacts, talents, inherent proud skills and skill level, each list its template's when
   flagged; a row without them the template's and the avatar's initial weapon; the row's
-  `specifiedCostumeId` worn, else the avatar's replace costume row), and the `Spawned`
-  rebuild of saved trial avatars.
+  `specifiedCostumeId` worn, else the avatar's replace costume row), `listed_depot` (an absolute
+  skill depot or a one-based candidate), and the `Spawned` rebuild of saved trial avatars.

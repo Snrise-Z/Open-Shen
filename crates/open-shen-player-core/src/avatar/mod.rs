@@ -57,7 +57,7 @@ pub use skill::{
 };
 pub use skin::fashion::{
     CostumeId, CostumePlan, FlycloakId, FlycloakPlan, change_costume, check_change_costume,
-    check_wear_flycloak, unlock_costume, unlock_flycloak, wear_flycloak,
+    check_wear_flycloak, unlock_costume, unlock_flycloak, wear_flycloak, wear_quest_costume,
 };
 pub(crate) use skin::fashion::{owned_costumes, owned_flycloaks, worn_costume, worn_flycloak};
 pub use skin::{
