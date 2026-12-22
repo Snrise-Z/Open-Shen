@@ -38,7 +38,8 @@ authorities read.
   seam's `RegionalPlayVarHooks`, relayed only without them (`regional_play.rs`),
   `RequestEscoffierFood` emitting `AbilityCookRequested` for the target avatar or the target's
   top owner avatar (`cook.rs`), `CallPlayerSnezhnayaTrain` emitting `PlayerTrainCalled` for the
-  target avatar's player, with the invoke body's train state (`train.rs`), `CaptureAnimalByAvatar` emitting `AvatarCaptureRequested`
+  target avatar's player only when the invoke carries train state (`train.rs`),
+  `CaptureAnimalByAvatar` emitting `AvatarCaptureRequested`
   for an invoke on the sender's avatar or what it owns, aimed at a target (`capture.rs`), 7.2's
   `ChangePhlogiston` emitting `PhlogistonChanged` by its `value` for the mixin tick's player,
   `VehiclePhlogistonChanged` for its holder on target `Vehicle` (`phlogiston.rs`), skill

@@ -30,6 +30,15 @@ pub struct SnezhnayaTrain {
     pub caller: Option<Uid>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PlayerTrainArrived {
+    pub uid: Uid,
+    pub scene_id: SceneId,
+    pub train: Entity,
+}
+
+impl Event for PlayerTrainArrived {}
+
 /// `[game.world] station_train_state`, off: unknown if the client places a train by its state.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SnezhnayaTrainRules {
@@ -213,10 +222,21 @@ pub(crate) fn on_train_called(world: &mut World, event: &PlayerTrainCalled) {
         return;
     };
 
-    match callers_train(world, presence.scene, event.uid) {
-        Some(train) => move_train(world, train, pos, state),
-        None => spawn_train(world, presence.scene, pos, event.uid, state),
-    }
+    let train = match callers_train(world, presence.scene, event.uid) {
+        Some(train) => {
+            move_train(world, train, pos, state);
+            train
+        }
+        None => {
+            let Some(train) = spawn_train(world, presence.scene, pos, event.uid, state) else {
+                return;
+            };
+            train
+        }
+    };
+
+    let arrival = PlayerTrainArrived { uid: event.uid, scene_id: presence.scene_id, train };
+    emit(world, arrival);
 }
 
 /// The call's place on its curve, else the caller's avatar.
@@ -243,7 +263,7 @@ fn call_place(
     world.get::<Transform>(avatar).map(|at| at.pos)
 }
 
-fn callers_train(world: &mut World, scene: Entity, caller: Uid) -> Option<Entity> {
+pub fn callers_train(world: &mut World, scene: Entity, caller: Uid) -> Option<Entity> {
     let mut trains = world.query::<(Entity, &SnezhnayaTrain, &InScene)>();
     trains
         .iter(world)
@@ -286,11 +306,11 @@ fn spawn_train(
     pos: Vec3,
     caller: Uid,
     state: SnezhnayaTrainState,
-) {
+) -> Option<Entity> {
     let data = &world.resource::<GameData>().0;
     let Some(gadget_id) = data.gadget().snezhnaya_trains.player_train() else {
         debug!("{caller}: the pack has no player train");
-        return;
+        return None;
     };
 
     let train = SnezhnayaTrain { state, caller: Some(caller) };
@@ -315,7 +335,10 @@ fn spawn_train(
             gadget_id.0
         );
         world.despawn(entity);
+        return None;
     }
+
+    Some(entity)
 }
 
 /// A caller's train leaves its scene with them: a scene change, a logout or a co-op exit.
@@ -542,6 +565,22 @@ mod tests {
             Some(Vec3::new(200.0, 0.0, 150.0))
         );
         assert_eq!(place_on(&points, 3, 0.0), None);
+    }
+
+    #[test]
+    fn only_a_spawned_or_moved_player_train_announces_its_arrival() {
+        let mut harness = entered();
+        call(&mut harness, OWNER, None);
+        call(&mut harness, OWNER, Some(requested(TRAIN_PATH, 0, -1.0)));
+        assert!(harness.events::<PlayerTrainArrived>().is_empty());
+
+        call(&mut harness, OWNER, Some(requested(TRAIN_PATH, 0, 0.5)));
+        let train = trains(&mut harness)[0].0;
+        let arrival = PlayerTrainArrived { uid: OWNER, scene_id: SceneId(3), train };
+        assert_eq!(harness.events::<PlayerTrainArrived>(), [arrival]);
+
+        call(&mut harness, OWNER, Some(requested(TRAIN_PATH, 1, 0.5)));
+        assert_eq!(harness.events::<PlayerTrainArrived>(), [arrival, arrival]);
     }
 
     #[test]

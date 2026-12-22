@@ -344,6 +344,7 @@ const TEST_PLUGIN: Plugin = Plugin {
         r.on_event(record::<open_shen_world_combat::WatchedReaction>);
         r.on_event(record::<open_shen_world_ability::AvatarSkillStarted>);
         r.on_event(record::<open_shen_world_ability::PlayerTrainCalled>);
+        r.on_event(record::<crate::snezhnaya_train::PlayerTrainArrived>);
 
         r.init_world(|world, _| {
             let mut hooks = world.resource_mut::<VehicleExitHooks>();

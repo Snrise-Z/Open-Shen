@@ -35,12 +35,14 @@ pub(super) fn call_player_snezhnaya_train(
         return Ok(());
     };
 
-    let state = match ctx.payload {
-        AbilityData::AbilityActionCallPlayerSnezhnayaTrain(call) => call.train_state.clone(),
-        _ => None,
+    let AbilityData::AbilityActionCallPlayerSnezhnayaTrain(call) = ctx.payload else {
+        return Ok(());
+    };
+    let Some(state) = &call.train_state else {
+        return Ok(());
     };
 
-    emit(world, PlayerTrainCalled { uid, state });
+    emit(world, PlayerTrainCalled { uid, state: Some(state.clone()) });
 
     Ok(())
 }
@@ -76,14 +78,11 @@ mod tests {
     }
 
     #[test]
-    fn a_train_call_on_an_avatar_names_its_player() {
+    fn a_train_call_without_a_state_cannot_impersonate_a_console_call() {
         let mut stage = Stage::new(&[]);
         let avatar = stage.avatar;
 
-        let called = called(&mut stage, avatar, None);
-
-        let expected = PlayerTrainCalled { uid: OWNER, state: None };
-        assert_eq!(called, [expected]);
+        assert!(called(&mut stage, avatar, None).is_empty());
     }
 
     #[test]

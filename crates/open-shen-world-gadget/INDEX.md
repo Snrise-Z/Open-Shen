@@ -460,7 +460,8 @@ monster weapons and the monster death pipeline.
   world-ability's `PlayerTrainCalled` with its state unless the call is refused) and the
   `PlayerTrainCalled` answer: the caller's train spawned at the call point (on the pack's train
   curve, else at the caller) or moved there, server position included, with
-  `SnezhnayaTrainStateNotify` to its viewers; `LeftScene` despawns the caller's train.
+  `SnezhnayaTrainStateNotify` to its viewers; `PlayerTrainArrived` after a successful spawn or
+  move, `callers_train` by scene and owner. `LeftScene` despawns the caller's train.
 - `src/spawn/amber_wind.rs`: Official `getAmberWindNewGadgetId`: a group `AmberWind` gadget in a
   group with an area spawns as the id its city's reached statue level names (`new_gadget_id`), the
   level read through `CityLevelRead`, which the game installs.
