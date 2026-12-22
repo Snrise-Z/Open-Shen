@@ -11,12 +11,14 @@ pub mod item;
 pub mod proto;
 pub mod scene_progress;
 pub mod team;
+mod veteran;
 
-use open_shen_ecs::plugin::{Plugin, Registrar};
+use open_shen_ecs::plugin::{PlayerPhase, Plugin, Registrar};
 
 pub const PLUGIN: Plugin = Plugin { name: "player-core", api: 1, build };
 
 fn build(registrar: &mut Registrar) {
+    registrar.on_player(PlayerPhase::Login, veteran::on_login);
     basic::register(registrar);
     item::register(registrar);
     avatar::register(registrar);
