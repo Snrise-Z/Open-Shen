@@ -4,7 +4,7 @@ use open_shen_types::QuestId;
 use serde::Deserialize;
 
 use crate::{
-    LogicType, PackError, QuestCondType, QuestContentType, QuestExecType, QuestShowType,
+    LogicType, PackError, QuestCond, QuestCondType, QuestContentType, QuestExecType, QuestShowType,
     QuestTables, SubQuestRow,
 };
 
@@ -28,6 +28,93 @@ pub(crate) struct Review {
 pub(crate) struct Support {
     pub dormant: BTreeSet<QuestId>,
     pub companions: BTreeSet<QuestId>,
+    pub transitions: BTreeSet<QuestId>,
+}
+
+pub(crate) const TRANSITIONS: &str = "Server/QuestTransition.json";
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct Transition {
+    sub_id: QuestId,
+    next_id: QuestId,
+    accept_cond_comb: LogicType,
+    accept_cond: Vec<QuestCond>,
+}
+
+pub(crate) fn transitions(
+    tables: &QuestTables,
+    reviews: Vec<Transition>,
+) -> Result<BTreeSet<QuestId>, PackError> {
+    let mut ids = BTreeSet::new();
+    for (row, review) in reviews.into_iter().enumerate() {
+        if !review.matches(tables) {
+            return Err(PackError::Invalid {
+                path: TRANSITIONS.to_owned(),
+                row,
+                message: format!("quest {}: entry guard or successor changed", review.sub_id),
+            });
+        }
+        if !ids.insert(review.sub_id) {
+            return Err(PackError::DuplicateKey {
+                path: TRANSITIONS.to_owned(),
+                row,
+                key: review.sub_id.to_string(),
+            });
+        }
+    }
+
+    Ok(ids)
+}
+
+impl Transition {
+    fn matches(&self, tables: &QuestTables) -> bool {
+        let Some(step) = tables.subs.get(self.sub_id) else {
+            return false;
+        };
+        let Some(next) = tables.subs.get(self.next_id) else {
+            return false;
+        };
+        let Some(accept) = &step.accept else {
+            return false;
+        };
+
+        !tables.is_inactive_step(step.id)
+            && !tables.is_companion(step.id)
+            && super::inactive_tail::no_effects(step)
+            && step.finish_cond.is_empty()
+            && accept.begin_exec.is_empty()
+            && accept.conds == self.accept_cond
+            && accept.cond_comb == self.accept_cond_comb
+            && self.has_entry_guard()
+            && next.main == step.main
+            && next.order > step.order
+            && !next.finish_cond.is_empty()
+            && requires(next, step.id, FINISHED)
+    }
+
+    fn has_entry_guard(&self) -> bool {
+        use QuestCondType::{ActivityCond, ActivityEnd, PlayerEnterRegion, StateEqual};
+
+        let valid = |cond: &QuestCond, kind| {
+            cond.kind.known() == Some(kind) && cond.params.first().is_some_and(|&id| id > 0)
+        };
+        match (self.accept_cond_comb, self.accept_cond.as_slice()) {
+            (LogicType::Or, regions) if !regions.is_empty() => regions.iter().all(|cond| {
+                valid(cond, PlayerEnterRegion) && cond.params.get(1).is_some_and(|&id| id > 0)
+            }),
+            (LogicType::AOrBOrEtcAnd, [a, b, ended, quests @ ..]) => {
+                valid(a, ActivityCond)
+                    && valid(b, ActivityCond)
+                    && valid(ended, ActivityEnd)
+                    && !quests.is_empty()
+                    && quests.iter().all(|cond| {
+                        valid(cond, StateEqual) && cond.params.get(1) == Some(&FINISHED)
+                    })
+            }
+            _ => false,
+        }
+    }
 }
 
 pub(crate) fn validate(tables: &QuestTables, reviews: Vec<Review>) -> Result<Support, PackError> {
@@ -71,7 +158,10 @@ impl Review {
             || !step.fail_cond.is_empty()
             || !step.gain_items.is_empty()
             || tables.is_inactive_tail(step.id)
-            || tables.coop.quest_points.contains_key(&step.id)
+            || tables.coop.point_of_accept_quest(step.id).is_some()
+            || tables.coop.point_of_end_quest(step.id).is_some()
+            || (tables.coop.quest_points.contains_key(&step.id)
+                && (prior.id != UNUSED_END || step.is_rewind || step.finish_parent))
         {
             return Err("expected an unclaimed step without objectives or rewards");
         }

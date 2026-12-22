@@ -1,10 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use open_shen_types::QuestId;
+use open_shen_types::{QuestId, TalkId};
 use serde::Deserialize;
 
-use crate::{PackError, QuestCondType, QuestContentType, QuestTables, SubQuestRow};
+use crate::{
+    LogicType, PackError, QuestCondType, QuestContentType, QuestTables, SubQuestRow, TalkRow,
+};
 
+const STATE_UNFINISHED: i64 = 2;
 const STATE_FINISHED: i64 = 3;
 
 pub(crate) const PATH: &str = "Server/QuestInactiveTail.json";
@@ -14,7 +17,9 @@ pub(crate) const PATH: &str = "Server/QuestInactiveTail.json";
 pub(crate) struct InactiveTail {
     sub_id: QuestId,
     finish_id: QuestId,
-    accept_after: QuestId,
+    accept_after: Option<QuestId>,
+    inactive_talk: Option<TalkId>,
+    discarded_desc_hash: Option<u32>,
 }
 
 pub(crate) fn validate(
@@ -72,15 +77,25 @@ impl InactiveTail {
         {
             return Err("not after every terminal");
         }
-        if !self.matches_trigger(step) {
-            return Err("accept trigger changed");
+        if !no_effects(step) || referenced(tables, step.id, self.inactive_talk) {
+            return Err("step has effects, rewards, occupancy or external readers");
         }
-        self.check_links(tables, tails, step)?;
-        if !empty_step(step) {
-            return Err("step has objectives, effects, rewards or occupancy");
-        }
-        if referenced(tables, step.id) {
-            return Err("a quest, chapter or talk depends on this step");
+
+        match (self.accept_after, self.discarded_desc_hash) {
+            (Some(prior), None) => {
+                if !step.finish_cond.is_empty() || !Self::matches_trigger(step, prior) {
+                    return Err("objective or accept trigger changed");
+                }
+                self.check_links(tables, tails, step, prior)?;
+                if let Some(id) = self.inactive_talk {
+                    let talk = tables.talk.talks.get(id).ok_or("missing leaf talk")?;
+                    self.check_leaf(talk, tables, step)?;
+                }
+            }
+            (None, Some(hash)) if self.inactive_talk.is_none() => {
+                check_discarded(tables, step, hash)?;
+            }
+            _ => return Err("expected either a trigger or a discarded label"),
         }
 
         Ok(())
@@ -91,11 +106,9 @@ impl InactiveTail {
         tables: &QuestTables,
         tails: &BTreeMap<QuestId, &Self>,
         step: &SubQuestRow,
+        prior: QuestId,
     ) -> Result<(), &'static str> {
-        let previous = tables
-            .subs
-            .get(self.accept_after)
-            .ok_or("missing trigger")?;
+        let previous = tables.subs.get(prior).ok_or("missing trigger")?;
         let readers = tables.post_quests(step.id);
         if readers.iter().any(|id| !tails.contains_key(id)) {
             return Err("an active step depends on this tail");
@@ -107,7 +120,7 @@ impl InactiveTail {
                 return Err("tail chain cycles or crosses terminals");
             }
         } else if previous.id != self.finish_id
-            && (previous.main == step.main || !readers.is_empty())
+            && (previous.main == step.main || !readers.is_empty() || self.inactive_talk.is_some())
         {
             return Err("tail chain must start at the parent terminal");
         }
@@ -115,7 +128,7 @@ impl InactiveTail {
         Ok(())
     }
 
-    fn matches_trigger(&self, step: &SubQuestRow) -> bool {
+    fn matches_trigger(step: &SubQuestRow, prior: QuestId) -> bool {
         let Some(accept) = &step.accept else {
             return false;
         };
@@ -126,13 +139,85 @@ impl InactiveTail {
             && cond.kind.known() == Some(QuestCondType::StateEqual)
             && cond
                 .params
-                .starts_with(&[i64::from(self.accept_after.0), STATE_FINISHED])
+                .starts_with(&[i64::from(prior.0), STATE_FINISHED])
+    }
+
+    fn check_leaf(
+        &self,
+        talk: &TalkRow,
+        tables: &QuestTables,
+        step: &SubQuestRow,
+    ) -> Result<(), &'static str> {
+        let id = talk.id;
+        let [guard] = talk.begin_cond.as_slice() else {
+            return Err("leaf talk must require only this step");
+        };
+        let key = i64::from(id.0);
+        if talk.quest_id != step.main
+            || !matches!(talk.begin_cond_comb, LogicType::None | LogicType::And)
+            || guard.kind.known() != Some(QuestCondType::StateEqual)
+            || guard.number(0) != Some(i64::from(self.sub_id.0))
+            || guard.number(1) != Some(STATE_UNFINISHED)
+            || !talk.finish_exec.is_empty()
+            || !talk.next_talks.is_empty()
+            || !tables.talk.led_from(id).is_empty()
+            || !tables
+                .accept_candidates(QuestCondType::CompleteTalk, key)
+                .is_empty()
+            || !tables
+                .content_candidates(QuestContentType::CompleteTalk, key)
+                .is_empty()
+        {
+            return Err("talk is not an isolated reader of this inactive step");
+        }
+
+        // COMPLETE_ANY_TALK keeps the IDs in a string outside the numeric content index.
+        for row in tables.subs.iter() {
+            for goal in row.finish_cond.iter().chain(&row.fail_cond) {
+                if goal.kind.known() == Some(QuestContentType::CompleteAnyTalk)
+                    && goal
+                        .param_str
+                        .split(',')
+                        .any(|s| s.trim().parse() == Ok(id.0))
+                {
+                    return Err("a multi-talk objective names the leaf");
+                }
+            }
+        }
+
+        Ok(())
     }
 }
 
-fn empty_step(step: &SubQuestRow) -> bool {
-    step.finish_cond.is_empty()
-        && step.fail_cond.is_empty()
+fn check_discarded(
+    tables: &QuestTables,
+    step: &SubQuestRow,
+    hash: u32,
+) -> Result<(), &'static str> {
+    let [goal] = step.finish_cond.as_slice() else {
+        return Err("expected one discarded objective");
+    };
+    if step.accept.is_some()
+        || hash == 0
+        || step.desc_text_map_hash != hash
+        || !tables.post_quests(step.id).is_empty()
+        || !matches!(
+            goal.kind.known(),
+            Some(QuestContentType::CompleteTalk | QuestContentType::FinishPlot)
+        )
+        || goal.params.first() != Some(&i64::from(step.id.0))
+        || goal.params.iter().skip(1).any(|&p| p != 0)
+        || !goal.param_str.is_empty()
+        || goal.count > 1
+    {
+        return Err("discarded objective or label changed");
+    }
+
+    Ok(())
+}
+
+pub(super) fn no_effects(step: &SubQuestRow) -> bool {
+    step.fail_cond.is_empty()
         && !step.finish_parent
         && !step.fail_parent
         && step.finish_exec.is_empty()
@@ -146,7 +231,7 @@ fn empty_step(step: &SubQuestRow) -> bool {
         && step.ban_type.is_none()
 }
 
-fn referenced(tables: &QuestTables, id: QuestId) -> bool {
+fn referenced(tables: &QuestTables, id: QuestId, leaf: Option<TalkId>) -> bool {
     let key = i64::from(id.0);
     let content = [
         QuestContentType::QuestStateEqual,
@@ -183,6 +268,7 @@ fn referenced(tables: &QuestTables, id: QuestId) -> bool {
         .talk
         .talks
         .iter()
+        .filter(|talk| Some(talk.id) != leaf)
         .flat_map(|t| &t.begin_cond)
         .any(|c| match c.kind.known() {
             Some(QuestCondType::StateInterval) => {
@@ -191,7 +277,8 @@ fn referenced(tables: &QuestTables, id: QuestId) -> bool {
             Some(
                 QuestCondType::StateEqual
                 | QuestCondType::StateNotEqual
-                | QuestCondType::QuestStateNotEqual,
+                | QuestCondType::QuestStateNotEqual
+                | QuestCondType::QuestServerCondValid,
             ) => c.number(0) == Some(key),
             _ => false,
         })

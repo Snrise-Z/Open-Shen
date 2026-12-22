@@ -775,8 +775,8 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
 - `server/quest/inactive_tail.rs`: `Server/QuestInactiveTail.json` checks for unused steps and
   closed chains after the parent ends, retained in `subs` but excluded from acceptance.
 - `server/quest/mod.rs`: Quest overlay module list.
-- `server/quest/support.rs`: `QuestSupport.json` anchors disabled branches to the unreachable
-  prologue failure and validates hidden companions that run until a different step ends the parent.
+- `server/quest/support.rs`: `QuestSupport.json` checks disabled branches and hidden companions.
+  `QuestTransition.json` binds region and chapter handoffs to the full guard and the next objective.
 - `server/quest/video_key.rs`: The optional `Server/QuestVideoKey.json` overlay (`parentQuestId`,
   the `videoKey` u64 as a decimal string, an optional `aesKey` string), written onto
   `MainQuestRow::video_key` and `aes_key`; a main the excel lacks, or one keyed twice, fails

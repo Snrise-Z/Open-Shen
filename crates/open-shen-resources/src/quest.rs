@@ -212,11 +212,17 @@ impl QuestTables {
         self.support.companions.contains(&id)
     }
 
+    pub fn is_transition(&self, id: QuestId) -> bool {
+        self.support.transitions.contains(&id)
+    }
+
     fn read_reviewed_steps(&mut self, pack: &PackDir) -> Result<(), PackError> {
         let tails = read_rows(pack, inactive_tail::PATH, Presence::Optional)?;
         let reviews = read_rows(pack, support::PATH, Presence::Optional)?;
+        let transitions = read_rows(pack, support::TRANSITIONS, Presence::Optional)?;
         self.inactive_tails = inactive_tail::validate(self, tails)?;
         self.support = support::validate(self, reviews)?;
+        self.support.transitions = support::transitions(self, transitions)?;
         if self.inactive_tails.is_empty() && self.support.dormant.is_empty() {
             return Ok(());
         }
@@ -1101,6 +1107,91 @@ mod tests {
         );
     }
 
+    #[test]
+    fn only_the_reviewed_dead_end_talk_may_watch_an_inactive_tail() {
+        let review = r#"[{"subId":102,"finishId":101,"acceptAfter":101,"inactiveTalk":105}]"#;
+        let check = |owner: u32, state: u32, alternatives: &str| {
+            let mut quests = tail_case(|end, _| {
+                end.finish_cond.push(QuestContent {
+                    kind: TypeName::Known(QuestContentType::CompleteAnyTalk),
+                    param_str: alternatives.into(),
+                    ..QuestContent::default()
+                });
+            });
+            let talk = crate::TalkRow {
+                id: open_shen_types::TalkId(105),
+                quest_id: MainQuestId(owner),
+                begin_cond: vec![crate::TalkCond {
+                    kind: TypeName::Known(QuestCondType::StateEqual),
+                    params: vec!["102".into(), state.to_string().into()],
+                }],
+                ..crate::TalkRow::default()
+            };
+            quests.talk = TalkTables::new(Table::from_rows("talks", vec![talk]).unwrap());
+            assert!(classify(&quests).is_err());
+            inactive_tail::validate(&quests, serde_json::from_str(review).unwrap())
+        };
+
+        assert!(check(1, 2, "104,1050").is_ok());
+        assert!(check(1, 3, "104").is_err());
+        assert!(check(2, 2, "104").is_err());
+        assert!(check(1, 2, "104, 105").is_err());
+    }
+
+    #[test]
+    fn a_discarded_plot_must_still_be_rowless_and_match_its_label() {
+        let review = r#"[{"subId":102,"finishId":101,"discardedDescHash":1234}]"#;
+        let check = |hash, rowless, effect| {
+            let quests = tail_case(|_, step| {
+                if rowless {
+                    step.accept = None;
+                }
+                step.desc_text_map_hash = hash;
+                step.finish_cond.push(QuestContent {
+                    kind: TypeName::Known(QuestContentType::FinishPlot),
+                    params: vec![102, 0],
+                    ..QuestContent::default()
+                });
+                if effect {
+                    step.finish_exec.push(QuestExec::default());
+                }
+            });
+            inactive_tail::validate(&quests, serde_json::from_str(review).unwrap())
+        };
+
+        assert!(check(1234, true, false).is_ok());
+        assert!(check(1235, true, false).is_err());
+        assert!(check(1234, false, false).is_err());
+        assert!(check(1234, true, true).is_err());
+    }
+
+    #[test]
+    fn an_entry_transition_requires_the_reviewed_region_and_a_real_successor() {
+        let review = r#"[{"subId":101,"nextId":102,"acceptCondComb":"LOGIC_OR",
+            "acceptCond":[{"type":"QUEST_COND_PLAYER_ENTER_REGION","param":[700,4]}]}]"#;
+        let check = |region, required_state, reward| {
+            let guard = cond(QuestCondType::PlayerEnterRegion, &[700, region, 0, 0, 0]);
+            let mut entry = sub(101, 1, 1, vec![guard]);
+            entry.accept.as_mut().unwrap().cond_comb = LogicType::Or;
+            entry.finish_parent = reward;
+
+            let after = cond(QuestCondType::StateEqual, &[101, required_state]);
+            let mut next = sub(102, 1, 2, vec![after]);
+            next.finish_cond.push(QuestContent {
+                kind: TypeName::Known(QuestContentType::CompleteTalk),
+                params: vec![103],
+                ..QuestContent::default()
+            });
+            let quests = tables(vec![entry, next], vec![]);
+            support::transitions(&quests, serde_json::from_str(review).unwrap())
+        };
+
+        assert!(check(4, 3, false).unwrap().contains(&QuestId(101)));
+        assert!(check(5, 3, false).is_err());
+        assert!(check(4, 2, false).is_err());
+        assert!(check(4, 3, true).is_err());
+    }
+
     fn support_case(change: impl FnOnce(&mut SubQuestRow)) -> QuestTables {
         let mut quests = tail_case(|_, step| {
             step.show_type = crate::QuestShowType::Hidden;
@@ -1174,9 +1265,18 @@ mod tests {
             let reviews =
                 serde_json::from_str(r#"[{"subId":102,"finishId":101,"acceptAfter":99902}]"#)
                     .unwrap();
-            support::validate(&tables(rows, vec![]), reviews)
+            let mut quests = tables(rows, vec![]);
+            quests.coop.quest_points.insert(QuestId(102), vec![10]);
+            support::validate(&quests, reviews)
         };
         assert!(check(rows.clone()).unwrap().dormant.contains(&QuestId(102)));
+        let mut rewind = rows.clone();
+        rewind
+            .iter_mut()
+            .find(|s| s.id == QuestId(102))
+            .unwrap()
+            .is_rewind = true;
+        assert!(check(rewind).is_err());
         let step = rows.iter_mut().find(|s| s.id == QuestId(102)).unwrap();
         let accept = step.accept.as_mut().unwrap();
         accept.cond_comb = crate::LogicType::Or;
