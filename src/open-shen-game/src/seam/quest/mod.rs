@@ -273,12 +273,13 @@ fn to_owner(world: &mut World, quest_trigger: QuestTrigger) {
     to_player(world, owner, quest_trigger);
 }
 
-/// Only the owner's own big world, room or home is theirs.
-fn enter_trigger(event: &EnteredScene) -> QuestTrigger {
+/// A story dungeon is its own destination, never a return to the big world.
+fn enter_trigger(event: &EnteredScene, in_dungeon: bool) -> QuestTrigger {
     let own = event.owner_uid == event.uid;
     let kind = match event.kind {
         SceneKind::BigWorld if own => Entered::MyWorld,
         SceneKind::Room if own => Entered::MyRoom,
+        SceneKind::Dungeon if own && in_dungeon && enters_dungeon(event) => Entered::MyDungeon,
         SceneKind::HomeWorld if own => Entered::MyHomeWorld,
         _ => Entered::Other,
     };
@@ -296,8 +297,18 @@ fn entered_scene(world: &mut World, event: &EnteredScene) {
     let Some(player) = world.resource::<PlayerIndex>().get(event.uid) else {
         return;
     };
+    let dungeon = if enters_dungeon(event) {
+        cur_dungeon(world, player)
+    } else {
+        None
+    };
+    let in_dungeon = dungeon.is_some()
+        && world
+            .get::<ScenePresence>(player)
+            .is_some_and(|at| at.scene_id == event.scene_id);
 
-    if let Some(dungeon_id) = cur_dungeon(world, player) {
+    trigger(world, player, enter_trigger(event, in_dungeon));
+    if let Some(dungeon_id) = dungeon {
         trigger(world, player, QuestTrigger::EnterDungeon { dungeon_id });
     }
 }
@@ -738,10 +749,27 @@ mod tests {
     }
 
     fn kind_of(event: &EnteredScene) -> Entered {
-        let QuestTrigger::EnterScene { kind, .. } = enter_trigger(event) else {
+        let QuestTrigger::EnterScene { kind, .. } = enter_trigger(event, true) else {
             panic!("not an enter trigger");
         };
         kind
+    }
+
+    #[test]
+    fn only_a_real_entry_to_the_owners_dungeon_counts_as_their_dungeon() {
+        let entry = EnteredScene {
+            enter_type: EnterType::ENTER_DUNGEON,
+            ..entered(SceneKind::Dungeon, 10001)
+        };
+        assert_eq!(kind_of(&entry), Entered::MyDungeon);
+        assert!(matches!(
+            enter_trigger(&entry, false),
+            QuestTrigger::EnterScene { kind: Entered::Other, .. }
+        ));
+        assert_eq!(kind_of(&entered(SceneKind::Dungeon, 10001)), Entered::Other);
+
+        let guest = EnteredScene { owner_uid: Uid(10002), ..entry };
+        assert_eq!(kind_of(&guest), Entered::Other);
     }
 
     #[test]

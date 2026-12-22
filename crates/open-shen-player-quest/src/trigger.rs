@@ -233,6 +233,7 @@ pub enum IrodoriKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Entered {
     MyWorld,
+    MyDungeon,
     MyRoom,
     MyHomeWorld,
     Other,

@@ -196,7 +196,8 @@ pub(in crate::content) fn enter_my_world_scene(
     event: &ContentEvent,
 ) -> Option<Step> {
     let (scene_id, kind) = entered(event)?;
-    (kind == Entered::MyWorld && first_is(content, scene_id.0)).then_some(Step::Add(1))
+    let own = matches!(kind, Entered::MyWorld | Entered::MyDungeon);
+    (own && first_is(content, scene_id.0)).then_some(Step::Add(1))
 }
 
 pub(in crate::content) fn enter_room(
@@ -687,6 +688,20 @@ mod tests {
         assert_eq!(got(enter(3, Entered::MyWorld)), Some(Step::Add(1)));
         assert_eq!(got(enter(5, Entered::MyWorld)), None);
         assert_eq!(got(enter(3, Entered::Other)), None);
+    }
+
+    #[test]
+    fn a_story_dungeon_satisfies_only_its_named_scene_not_a_return_to_the_world() {
+        let harness = Harness::new();
+        let stage = content(QuestContentType::EnterMyWorldScene, &[20274, 0]);
+        let home = content(QuestContentType::EnterMyWorld, &[3, 0]);
+        let arrival = enter(20274, Entered::MyDungeon);
+        let got = |event| enter_my_world_scene(&cx(&harness), &stage, &event);
+
+        assert_eq!(enter_my_world(&cx(&harness), &home, &arrival), None);
+        assert_eq!(got(enter(20274, Entered::Other)), None);
+        assert_eq!(got(enter(20273, Entered::MyDungeon)), None);
+        assert_eq!(got(arrival), Some(Step::Add(1)));
     }
 
     #[test]
