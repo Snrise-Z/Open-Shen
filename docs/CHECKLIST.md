@@ -445,7 +445,7 @@ Setup batches first, then the rest by sub-area.
 - [ ] **ACC 1.3** Leaving, saving and offline grants (3 tests): ACC-37, ACC-39, ACC-40
 - [ ] **ACC 1.5** Game server startup and configuration (1 test): ACC-52
 - [ ] **ACC 1.6** Profile: nickname, signature, birthday, name cards and pictures (1 test): ACC-57
-- [ ] **ACC 1.8** Player props, stamina and open states (4 tests): ACC-66, ACC-67, ACC-69
+- [ ] **ACC 1.8** Player props, stamina and open states (6 tests): ACC-66, ACC-67, ACC-69, ACC-393
 - [ ] **ACC 1.9** Adventure rank and world level (1 test): ACC-75
 - [ ] **ACC 1.12** The bag: granting items (1 test): ACC-337, ACC-344
 - [ ] **ACC 1.13** Bag limits and overflow (6 tests): ACC-95, ACC-97, ACC-98, ACC-99, ACC-101
@@ -464,7 +464,7 @@ Setup batches first, then the rest by sub-area.
 - [ ] **ACC 1.30** Renames and recommendations (3 tests): ACC-174, ACC-176, ACC-177
 - [ ] **ACC 1.31** Party setup (2 tests): ACC-178, ACC-179
 - [ ] **ACC 1.34** Elemental resonance and team counters (6 tests): ACC-190, ACC-191, ACC-298
-- [ ] **ACC 1.35** Waypoints, areas, world scenes and forces (7 tests): ACC-193, ACC-195, ACC-392
+- [ ] **ACC 1.35** Waypoints, areas, world scenes and forces (9 tests): ACC-193, ACC-195, ACC-392, ACC-394
 - [ ] **ACC 1.36** Map pins and map areas (2 tests): ACC-290, ACC-293
 - [ ] **ACC 1.39** Consoles, targets and permissions (9 tests): ACC-208, ACC-209, ACC-210, ACC-211, ACC-212, ACC-214, ACC-347, ACC-349, ACC-350, ACC-351, ACC-363, ACC-386
 - [ ] **ACC 1.40** Item, prop and character commands (5 tests): ACC-216, ACC-217, ACC-218, ACC-219, ACC-220, ACC-272, ACC-326, ACC-346
@@ -552,13 +552,13 @@ Setup batches first, then the rest by sub-area.
 - [ ] **QST 9.4** Quest objectives (contents) (6 tests): QST-42, QST-44, QST-47, QST-50, QST-212, QST-54, QST-55, QST-248, QST-216
 - [ ] **QST 9.5** Quest effects (execs) (15 tests): QST-217, QST-62, QST-219, QST-64, QST-68, QST-69, QST-70, QST-74, QST-75, QST-222, QST-77, QST-71
 - [ ] **QST 9.6** Quest entities, quest teleports and world routes (6 tests): QST-79, QST-81, QST-82, QST-84
-- [ ] **QST 9.7** The startability gate and quest accept data (135 tests): QST-85, QST-316, QST-317, QST-318, QST-319, QST-320, QST-321, QST-322, QST-323, QST-324, QST-325, QST-326, QST-327, QST-328, QST-329, QST-330, QST-331, QST-332, QST-333, QST-334, QST-87, QST-88, QST-224, QST-225, QST-286, QST-91, QST-92, QST-93, QST-94, QST-276, QST-278, QST-280, QST-284, QST-285, QST-299
+- [ ] **QST 9.7** The startability gate and quest accept data (143 tests): QST-85, QST-316, QST-317, QST-318, QST-319, QST-320, QST-321, QST-322, QST-323, QST-324, QST-325, QST-326, QST-327, QST-328, QST-329, QST-330, QST-331, QST-332, QST-333, QST-334, QST-335, QST-336, QST-337, QST-87, QST-88, QST-224, QST-225, QST-286, QST-91, QST-92, QST-93, QST-94, QST-276, QST-278, QST-280, QST-284, QST-285, QST-299
 - [ ] **QST 9.8** NPC talks (4 tests): QST-97, QST-99, QST-100, QST-257, QST-294
 - [ ] **QST 9.9** Bargains (3 tests): QST-103, QST-104, QST-105
 - [ ] **QST 9.10** Item giving (4 tests): QST-106, QST-107, QST-108
 - [ ] **QST 9.11** Sumeru deduction pages (2 tests): QST-110, QST-111
 - [ ] **QST 9.12** Quest renames (1 test): QST-112
-- [ ] **QST 9.13** Daily commissions (3 tests): QST-117, QST-120, QST-275
+- [ ] **QST 9.13** Daily commissions (7 tests): QST-117, QST-120, QST-275, QST-338, QST-339
 - [ ] **QST 9.16** Story co-op (hangouts) (7 tests): QST-130, QST-135, QST-232, QST-134, QST-298
 - [ ] **QST 9.14** Encounter points (4 tests): QST-123, QST-125, QST-231
 - [ ] **QST 9.15** Random tasks (2 tests): QST-128
@@ -582,7 +582,7 @@ Setup batches first, then the rest by sub-area.
 - [ ] **FEA 10.19** The activity calendar and the events menu (1 test): FEA-240
 - [ ] **FEA 10.21** Activity domains: effigy, slab loop, char amusement and mist trial (5 tests): FEA-250, FEA-254, FEA-367, FEA-368
 - [ ] **FEA 10.22** Open-world activities (29 tests): FEA-257, FEA-265, FEA-273, FEA-281, FEA-356, FEA-359, FEA-362, FEA-365, FEA-285
-- [ ] **HOM 11.1** Unlocking the pot and choosing the first realm (1 test): HOM-110
+- [ ] **HOM 11.1** Unlocking the pot and choosing the first realm (3 tests): HOM-110, HOM-112
 - [ ] **HOM 11.3** Realm layouts, rooms and scenes (1 test): HOM-20
 - [ ] **HOM 11.7** Companions, animals and the teapot spirit (1 test): HOM-109
 - [ ] **HOM 11.8** Gardening (1 test): HOM-46

@@ -399,6 +399,10 @@ Crates: player-core (`basic/props.rs`, `basic/open_state.rs`, `basic/cond.rs`, `
   - plan: 089
   - [ ] **In-game:** play a streamed video from the client; the gate trace shows 27510 answered on 1249 with `retcode` 142 and the id echoed, the client shows it cannot play, and nothing hangs.
     - waiting: client recovery (a runtime read of the 7.2 client: which page plays a video through `MonoCriwareNetworkStreamingVideoUIPlayer` and sends 27510, 089 12-09)
+- [x] **ACC-393** The optional `VeteranStart` login profile opens selected features and supplies missing starter tools once.
+  - unit-tested: player-core `returning_players_keep_nonbinary_states_and_receive_tools_only_once`
+  - [ ] **In-game:** start a fresh profile, open the handbook and deck editor, glide and dive in an eligible area. Check that the beach story and the adventure rank are unchanged.
+  - [ ] **In-game:** consume one starter bait, then relog. The bait stays spent, the remaining tools have not doubled and the active quest is still at the same step.
 
 ### 1.9 Adventure rank and world level
 Crates: player-core (`basic/level.rs`). Plans: 054. Milestones: M2, M4.
@@ -1398,6 +1402,10 @@ Crates: player-core (`scene_progress/mod.rs`), game (seam `scene/mod.rs`, `facts
 - [x] **ACC-392** At each login, a recorded point an activity cond locks again on expiry is locked again unless an activity listing one of those conds is open or one of them is met: an earlier `unlockmap` left it open outside its event.
   - unit-tested: player-core `a_recorded_event_point_is_relocked_unless_one_of_its_conds_is_held`; resources `expiring_points_are_the_points_an_expire_exec_locks_in_the_main_world_or_its_scene`
   - [ ] **In-game:** on an account that ran `unlockmap` before this change (scene 3 point 216 recorded), log in again; the map shows no icon at Starfell Valley's Unreconciled Stars spot and `GetScenePointRsp` for scene 3 no longer lists point 216.
+- [x] **ACC-394** Veteran maps include permanent waypoints and statues, not expired event points or quest doors.
+  - unit-tested: player-core `charting_worlds_opens_their_statues_and_areas_without_synthetic_discoveries`
+  - [ ] **In-game:** inspect a fresh veteran map and teleport to a distant statue and an underground waypoint. Return after relogging and check that temporary points and a locked story door stayed closed.
+  - [ ] **In-game:** walk the opening beach route with the waypoint already open. The statue scene and skill lessons should still play and lead to Amber.
 - [x] **ACC-196** World scenes are unlocked and locked per player (`unlockPlayerWorldScene`, the main world never locked) and forces set per scene; the seam publishes both as the world's unlock facts (the in-game map check is WLD's seam scene item).
   - unit-tested: player-core `lock_scene_emits_scene_locked`, `the_main_world_scene_cannot_be_locked`, `set_force_twice_with_one_state_emits_once`
   - see also: WLD-77, WLD-78
@@ -10322,6 +10330,18 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** recover all four beacons in 70104, including both frozen ones, then place four and report back. Check the individual and overall counts after relogging.
 - [x] **QST-334** Reviewed hidden steps and discarded tails no longer prevent their live story from starting.
   - [ ] **In-game:** take 74012, check the third-floor guide and return after a relog. Its support steps must not award progress or skip the investigation.
+- [x] **QST-335** Regional story entries can open at their own adventure ranks without finishing the previous region.
+  - plan: 104
+  - [ ] **In-game:** compare saves on either side of ranks 18, 23, 28, 30, 35 and 40 without prior regions cleared. Track each available opener and play its first scene. No other region should receive credit.
+  - [ ] **In-game:** start Fontaine separately, return to Caribert and finish it. Relog and check that the Fontaine conversation did not restart or pay twice.
+- [x] **QST-336** Alternate conversations, key reminders and archived steps preserve the active route.
+  - [ ] **In-game:** in 15019 interview the three witnesses in different orders on separate saves. Each needs one conversation, and the group objective needs all three witnesses.
+  - [ ] **In-game:** take the key in 72266 before and after the conversation on separate runs. Relog with the early key. The reminder must not open the door or replace its interaction.
+  - [ ] **In-game:** at the ends of 16019 and 16020 check the final conversations and rewards after a relog. The retired steps must not start.
+- [x] **QST-337** Scene encounters and interactions advance only their matching objectives.
+  - [ ] **In-game:** clear the two waves in 76003 and the encounter in 602310. Leaving one enemy alive must hold the step, and allies must not have to die.
+  - [ ] **In-game:** in 600310 and 701713 reach the boss phase change. Check that entering the room does not finish the encounter and the matching phase advances it once.
+  - [ ] **In-game:** with the corresponding steps active, try both luggage searches in 73294, the devices in 7410418 and 7609921 and the door in 701224. Check that the wrong object never counts and both luggage items are needed.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).
@@ -10900,6 +10920,14 @@ Crates: player-quest (`daily/mod.rs`, `daily/refresh.rs`), game (seam `quest/mod
   - [ ] **In-game:** run `dailytask set @s 43211`, then relog; step 2402101 of main 24021 stays in the quest log and Chalmet offers talk 2402101.
   - [ ] **In-game:** with the day's commissions finished (`dailytask set @<uid>` with four ids, then `quest finish` each one's steps), run `dailytask claim @<uid>`; the reply names the claim, the gate trace shows `DailyTaskScoreRewardNotify` (26619) and the reward in the bag, and a second `dailytask claim @<uid>` is refused with `RET_DAILY_TAKS_HAS_TAKEN`.
   - [ ] **In-game:** run `dailytask set @<uid> <id>` for a task whose quest or scene writes a var, play it until its `TaskVarNotify` shows a non-zero var, then run `dailytask resetvar @<uid> <id>`; the reply names the reset, the gate trace shows `TaskVarNotify` with the task's list all 0, and after a relog the burst's `TaskVarNotify` still lists it at 0.
+- [x] **QST-338** The veteran profile can open commission cities without granting their prerequisite quests.
+  - unit-tested: player-quest `opening_commission_cities_does_not_finish_their_quests`
+  - [ ] **In-game:** pick Liyue in the handbook with the city quests unplayed. Check that the selection survives relogging and the next reset respects it.
+  - [ ] **In-game:** play the restored Liyue commissions. Check that the two searches and turn-in precede the follow-up, and that each combat choice leads only to its own report.
+  - [ ] **In-game:** choose training in 21036. Step on the plate, fail the timed challenge, then restart it on the plate and succeed. Only success should open the report.
+- [x] **QST-339** The quiz draws distinct questions without changing the score.
+  - unit-tested: player-quest `the_quiz_draws_distinct_questions_from_the_whole_closed_interval`, `an_impossible_question_draw_does_not_write_a_partial_result`
+  - [ ] **In-game:** play 25036 and answer one question incorrectly. All three questions should differ and only the correct answers should score.
 
 ### 9.14 Encounter points
 Crates: player-quest (`daily/mod.rs`, `daily/attendance.rs`), game (seam `quest/mod.rs`). Plans: 060. Milestone: M8.
@@ -15655,6 +15683,10 @@ Crates: feature-home (`unlock.rs`, `enter.rs`, `lib.rs`, `persist.rs`), game sea
 - [x] **HOM-7** Using the pot (`TryEnterHomeReq`) checks the entry open state, a chosen realm, the pot open state for a friend's home and that the player is not already in that home, answered here; anything else goes to the home entry.
   - unit-tested: feature-home `entering_needs_the_entry_open_state_and_a_chosen_realm`, `a_friends_home_needs_the_pot_open_state_too`, `entering_the_home_already_stood_in_is_refused`
   - [x] **In-game:** on an account past `quest accept @<uid> 1100801 force` but before sub quest 1100811 opens state 1502, press F at the placed pot; the 7.2 'Realm Layout Preview' page opens with no realm chosen, no `TryEnterHomeReq` is sent (only `WidgetDoBagReq`) and no loading screen shows. The client's realm choice hides the server's `HOME_STATE_NOT_OPEN` answer.
+- [x] **HOM-112** The veteran profile can choose one free starting realm without replacing an existing layout.
+  - unit-tested: feature-home `a_veteran_starts_with_one_free_realm_and_keeps_the_existing_choice`
+  - [ ] **In-game:** enter a fresh veteran's teapot, then check a returning player who chose a different layout. Each keeps the same realm and furnishings after a relog.
+  - [ ] **In-game:** with 71654 active, enter your own ninth layout. Check that 7165428 opens there and that both conversations are needed before the parent ends.
 
 ### 11.2 Entering, leaving and hosting the realm
 Crates: game (`coop/home/entry.rs`, `coop/home/mod.rs`, `coop/home/save.rs`, seam `home/world.rs`), world-home (`visitors.rs`, `scenes/mod.rs`), node. Plans: 033, 052, 075, 028, 031. Milestone: M8.

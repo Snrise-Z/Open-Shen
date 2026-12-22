@@ -100,3 +100,36 @@ These are isolated checks with external events assumed, not cleared chapters.
 - Format, workspace Clippy and the workspace tests passed (20,109 passed, 57 ignored). The
   expanded pack passed 91 quest tests, four Lua checks and the quest, cycle and craft goldens.
   The ten route probes and six scene-script cases ran offline. No in-game check was ticked.
+
+[12-22-2026] (12:55:35) The veteran profile and the independent story entries are separate pack
+choices. The new regional policy supersedes the earlier restriction on opening Fontaine. It keeps
+801212 as a handoff and adds the chapter's rank as an independent route. It never credits an
+upstream quest. Removing `Server/VeteranStart.json` stops the login grants, not the regional
+accept rules, and does not undo progress already saved.
+
+- A fresh login with the profile supplied 634 feature and guide states, 873 permanent waypoints
+  and 84 statues in 12 world scenes, one free realm, a deck and 11 starter item types. A spent
+  bait stayed spent after a save and restore. The beach, statue and skill sequence reached Amber.
+  Packs without the profile retained the regular city and opening checks.
+- The regional replay used 14 ranks from 1 to 60 with the historical activity ended. It checked
+  eight first steps in seven regions, a restore at rank 40 and live level changes at 18 and 23.
+  At rank 35 the last Caribert talk left Fontaine waiting for its chapter rank. At 60 the entry
+  was already available, but still required its own conversation.
+- The six restored Liyue commissions were drawn by the normal refresh from saves with and without
+  the required variables. Only the eligible saves drew them. Both deliveries used the actual
+  item-giving handler. Separate assigned cases covered the other combat choices, a failed timed
+  run followed by a retry, and three distinct quiz questions. No quest was forced to finish.
+- Variants sharing an initial dialogue or incompatible conditions were checked separately from
+  conversations that change their own conditions. In 15019 all six witness orders still required
+  three interviews. The two luggage orders in 73294 consumed both bags and the sketchbook, but
+  the test started partway through that parent. The earlier entrance is still unverified.
+- Of the 73 previously blocked or stalled cases with an unassisted comparison path, 13 received
+  changes, 23 kept their existing behavior and 37 lacked enough evidence to change. The broader
+  pass included other parents with matching battle events or mutually exclusive talks.
+- Of 4,572 parents, 3,503 pass the gate (up seven) and 2,790 pass it and reach an isolated end
+  (up eleven). Neither set lost a parent. Blocking shape findings fell from 77 to 71, with 1,366
+  broken group actions unchanged. The 256 Archon parents still have 15 gate refusals and 182
+  passing both checks. Independent entries do not repair the 98 missing accepts in 7033 to 7037.
+- The server passed format, workspace Clippy and 20,118 tests, with 57 ignored. The 22 offline
+  route cases and 22 controlled Lua cases cover state changes and event matching, not live combat,
+  movement, cutscenes or UI. ACC-393, ACC-394, QST-335 to QST-339 and HOM-112 are pending.
