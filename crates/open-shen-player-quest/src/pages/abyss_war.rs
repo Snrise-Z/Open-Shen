@@ -2,7 +2,9 @@
 
 use open_shen_ecs::prelude::*;
 use open_shen_proto::game as wire;
-use open_shen_resources::AbyssWarLevelRow;
+use open_shen_resources::{
+    AbyssWarLevelRow, LogicType, QuestCondType, QuestContent, QuestContentType,
+};
 use open_shen_types::{Retcode, Uid};
 use tracing::debug;
 
@@ -10,11 +12,63 @@ use crate::exec::state::{
     ABYSS_WAR_STARTED, AbyssWar, AbyssWarMap, ExecState, set_abyss_war_state,
 };
 use crate::notify::{audience, uid};
-use crate::tables;
+use crate::state::QuestState;
+use crate::{api, tables};
 
-/// The 7.2 map asks only for a level not running.
-///
-/// Any listed level runs, finished or not.
+fn running_option(content: &QuestContent) -> Option<u32> {
+    let [option, want, ..] = content.params[..] else {
+        return None;
+    };
+    if content.kind.known() != Some(QuestContentType::AbyssWarLevelStateEqual)
+        || want != i64::from(ABYSS_WAR_STARTED)
+    {
+        return None;
+    }
+
+    u32::try_from(option).ok()
+}
+
+/// A second map request may arrive before the first quest update drains.
+fn can_select(world: &World, player: Entity, level: u32) -> bool {
+    let data = tables(world);
+    let quests = data.quest();
+    let param = i64::from(level);
+    let readers = quests.accept_candidates(QuestCondType::AbyssWarLevelStateEqual, param);
+    if readers.is_empty() {
+        return true;
+    }
+
+    let kind = QuestContentType::AbyssWarLevelStateEqual;
+    let held = world.get::<ExecState>(player);
+    let mut guarded = false;
+    for &id in quests.content_candidates(kind, param) {
+        let Some(row) = quests.subs.get(id) else {
+            continue;
+        };
+        if row.finish_cond_comb != LogicType::Or || row.finish_cond.len() < 2 {
+            continue;
+        }
+
+        let mut options = row.finish_cond.iter().filter_map(running_option);
+        if options.clone().count() != row.finish_cond.len()
+            || !options.clone().any(|option| option == level)
+        {
+            continue;
+        }
+
+        guarded = true;
+        if api::state(world, player, id) == QuestState::Unfinished {
+            return !options.any(|option| {
+                held.and_then(|state| state.abyss_war.levels.get(&option))
+                    == Some(&ABYSS_WAR_STARTED)
+            });
+        }
+    }
+
+    !guarded
+}
+
+/// Levels that select a story branch can only start while the map is asking for that choice.
 pub(crate) fn on_start_level(
     world: &mut World,
     ctx: &HandlerCtx,
@@ -23,6 +77,10 @@ pub(crate) fn on_start_level(
     let level = req.level_id;
     if tables(world).quest().abyss_war_levels.get(level).is_none() {
         debug!("Abyss war level {level} has no row, not started");
+        return;
+    }
+    if !can_select(world, ctx.player, level) {
+        debug!("Abyss war level {level} is not an open map choice");
         return;
     }
 

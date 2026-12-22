@@ -26,8 +26,8 @@ deduction pages, the quest notifies and the quest save part.
   `InferenceWordBin`, `ChapterBin`, `TalkCompBin`, `GivingCompBin`, `GivingRecordBin`; pinned by
   `proto/schema.lock`.
 - `src/`: The crate source, indexed in `src/INDEX.md`.
-- `tests/pack.rs`: Against the real pack (`OPEN_SHEN_TEST_PACK`): TPS traveler ownership,
-  train plugin requirements,
+- `tests/pack.rs`: Against the real pack (`OPEN_SHEN_TEST_PACK`): exclusive war map selections,
+  TPS traveler ownership, train plugin requirements,
   commission city availability,
   inactive tails, Ganyu's disabled
   ending, Vanarana and Yoimiya across save and restore, and the chain check that walks every

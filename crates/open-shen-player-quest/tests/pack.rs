@@ -898,6 +898,74 @@ fn the_bargain_main_is_startable() {
 }
 
 #[test]
+fn only_the_selected_first_rescue_opens_until_the_next_map_choice() {
+    use open_shen_proto::Command;
+    use open_shen_proto::game::QuestAbyssWarStartLevelReq;
+    use open_shen_types::{ClientSeq, SceneId};
+
+    let Some(data) = real_pack() else {
+        return;
+    };
+    let north = QuestId(501202);
+    let south = QuestId(501205);
+    let north_level = 11;
+    let south_level = 12;
+    let guard = QuestCondType::AbyssWarLevelStateEqual;
+    if data.quest().accept_candidates_of(guard).is_empty() {
+        return;
+    }
+    assert_eq!(
+        data.quest().accept_candidates(guard, north_level.into()),
+        [north]
+    );
+    assert_eq!(
+        data.quest().accept_candidates(guard, south_level.into()),
+        [south]
+    );
+    let (registry, mut world, mut react) = server(data);
+    let save = story_save(&[(5011, 501131)]);
+    let player = registry
+        .restore_player(&mut world, UID, &save, WorldRole::Owner)
+        .unwrap();
+    set_prop(&mut world, player, PlayerProp::PlayerLevel, 60);
+    let mut reads = WorldReads::of(&world);
+    reads.cur_scene = |_, _| Some(SceneId(20238));
+    world.insert_resource(reads);
+
+    let Some(Handler::Notify(start)) = registry.handler(QuestAbyssWarStartLevelReq::KIND) else {
+        panic!("missing war map handler");
+    };
+    let ctx = HandlerCtx {
+        uid: UID,
+        player,
+        client_seq: ClientSeq(1),
+        sent_ms: None,
+    };
+    let select = |world: &mut World, level_id| {
+        let req = QuestAbyssWarStartLevelReq { level_id, ..Default::default() };
+        start(world, &ctx, req.into());
+    };
+
+    let choice = QuestId(501201);
+    select(&mut world, north_level);
+    settled(&mut world, &registry, &mut react);
+    accept(&mut world, player, QuestId(501249), AcceptSource::Cond).unwrap();
+    let entered = QuestTrigger::TransferFinished { scene_id: SceneId(20238) };
+    trigger(&mut world, player, entered);
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(state(&world, player, choice), QuestState::Unfinished);
+
+    select(&mut world, south_level);
+    select(&mut world, north_level);
+    settled(&mut world, &registry, &mut react);
+    select(&mut world, north_level);
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(state(&world, player, choice), QuestState::Finished);
+    assert_eq!(state(&world, player, south), QuestState::Unfinished);
+    assert_eq!(state(&world, player, north), QuestState::None);
+}
+
+#[test]
 fn the_festival_opens_before_its_free_roam_listeners() {
     use open_shen_types::SceneId;
 

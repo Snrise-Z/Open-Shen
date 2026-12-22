@@ -85,7 +85,8 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   mirror avatars count when `params[2]` is positive, fallen team members when `params[3]` is).
 - `cond/state.rs`: `STATE_EQUAL`, `STATE_NOT_EQUAL` (a quest never accepted reads `None`; the
   recovered `QUEST_STATE_NOT_EQUAL` runs it too) and the recovered `STATE_INTERVAL` (`params[0]`
-  started or finished, `params[1]` not finished or failed).
+  started or finished, `params[1]` not finished or failed). `ABYSS_WAR_LEVEL_STATE_EQUAL` reads the
+  saved level state, not the limit region.
 - `cond/vars.rs`: `QUEST_VAR_*` on the accepting quest's parent, `QUEST_GLOBAL_VAR_*`, the
   recovered `_NOT_EQUAL` of each included.
 - `config.rs`: `QuestConfig` (`[game.quest]`, inserted by the game): `strict_unsupported_cond`,
@@ -420,7 +421,7 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   op drain cap (cleared and logged past it, where official asserts) and a warning once a drain
   passes 10,000.
 - `pages/abyss_war.rs`: The 7.2 Abyss war map: `on_start_level` (`QuestAbyssWarStartLevelReq`, a
-  level with a level row to state 3, assumed), `on_set_limit_region`
+  listed level to state 3, guarded alternatives only while their map choice is open), `on_set_limit_region`
   (`QuestAbyssWarSetLimitRegionReq`, a region a level row names to state 3, assumed; 0 does
   nothing), `on_account` (`QuestAbyssWarAccountReq`, the account values in
   `QuestAbyssWarAccountRsp`), and `QuestAbyssWarDataNotify` with the state and account lists whole,

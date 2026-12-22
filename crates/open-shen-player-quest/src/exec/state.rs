@@ -4,14 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use open_shen_ecs::prelude::*;
 use open_shen_protobuf::Message;
-use open_shen_resources::QuestExecType;
+use open_shen_resources::{QuestCondType, QuestExecType};
 use open_shen_types::{DungeonId, MainQuestId, QuestId, SceneId};
 use tracing::warn;
 
 use crate::content::ContentEvent;
 use crate::proto::{EventsItemBin, ExecStateBin, HeldExecBin, SceneVarBin, SceneryBin};
 use crate::state::QuestState;
-use crate::trigger::update;
+use crate::trigger::{accept_by_cond, update};
 
 pub const EXEC_STATE: PersistEntry = PersistEntry {
     tag: "player-quest/exec-state",
@@ -115,6 +115,9 @@ pub fn set_abyss_war_state(
 
     crate::pages::abyss_war::notify_changed(world, player);
     update(world, player, ContentEvent::ExecState);
+    if map == AbyssWarMap::Level {
+        accept_by_cond(world, player, QuestCondType::AbyssWarLevelStateEqual, None);
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
