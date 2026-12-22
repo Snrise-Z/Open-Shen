@@ -65,16 +65,16 @@ pub(crate) fn generate(input: &GenerateInput, below: &mut dyn FnMut(u32) -> u32)
     generated
 }
 
-/// The cities the common pool picks from: open quest finished, the filter honoured.
+/// The cities the common pool picks from, respecting the player's filter.
 pub(crate) fn open_cities<'a>(
     cities: &'a [CityTaskOpenRow],
     filter: u32,
-    finished: &dyn Fn(QuestId) -> bool,
+    available: &dyn Fn(QuestId) -> bool,
 ) -> Vec<&'a CityTaskOpenRow> {
     let wanted = |city: &&CityTaskOpenRow| filter == 0 || city.city_id == filter;
     let open = cities.iter().filter(wanted);
 
-    open.filter(|city| finished(city.quest_id)).collect()
+    open.filter(|city| available(city.quest_id)).collect()
 }
 
 /// Each list sorted at load.

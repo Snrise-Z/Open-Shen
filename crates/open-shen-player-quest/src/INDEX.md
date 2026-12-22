@@ -180,6 +180,7 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   and 3 exquisite, 4 precious, 5 luxurious; any other common), `Rules`, the reached and
   claimable stages (shared with finished commissions), `take`, `spend_resin` and `new_day`.
 - `daily/mod.rs`: Daily commissions after official `PlayerDailyTaskComp`: `DailyTasks`,
+  `city_open` (the opening quest or the pack's `openCommissionCities` option),
   `try_refresh` (same-day check, at `DailyRefresh`, `Login`, a city's open quest, the score talk and
   before each progress event), the clear, generation (the common pool over `DailyTaskTables::pool`,
   its conds read as official `isDailyTaskSatisfiedCondition`, the activity type cond false)

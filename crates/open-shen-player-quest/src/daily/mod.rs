@@ -338,14 +338,20 @@ fn cancel_quest_task(world: &mut World, player: Entity, row: &DailyTaskRow) {
     push(world, player, QuestOp::CancelParent { main });
 }
 
-/// Some city's open quest is finished.
+fn city_open(world: &World, player: Entity, quest: QuestId) -> bool {
+    let data = &world.resource::<GameData>().0;
+    data.veteran_start()
+        .is_some_and(|start| start.open_commission_cities)
+        || is_quest_finished(world, player, quest)
+}
+
 fn is_open(world: &World, player: Entity) -> bool {
     let data = tables(world);
     let cities = &data.quest().daily.cities;
 
     cities
         .iter()
-        .any(|city| is_quest_finished(world, player, city.quest_id))
+        .any(|city| city_open(world, player, city.quest_id))
 }
 
 /// `false` when nothing was issued.
@@ -368,8 +374,8 @@ fn draw_tasks(world: &mut World, player: Entity) -> Option<Generated> {
     let sure = held.sure_pool.clone();
     let possible = held.possible_pools.front().cloned();
     let spent = cycle_spent(&daily.tasks, &daily.finish_execs, &held.cycle_counts);
-    let finished = |quest| is_quest_finished(world, player, quest);
-    let cities = open_cities(&daily.cities, filter, &finished);
+    let available = |quest| city_open(world, player, quest);
+    let cities = open_cities(&daily.cities, filter, &available);
     let satisfied = satisfied_tasks(world, player, &daily.pool);
     let common = (!daily.pool.is_empty()).then(|| CommonPool {
         cities: &cities,
@@ -1416,7 +1422,7 @@ pub fn filter_city(world: &mut World, player: Entity, city: u32) -> Result<(), R
             .city(city)
             .ok_or(Retcode::NOT_FOUND_CONFIG)?;
 
-        if !is_quest_finished(world, player, row.quest_id) {
+        if !city_open(world, player, row.quest_id) {
             return Err(Retcode::DAILY_TASK_FILTER_CITY_NOT_OPEN);
         }
     }
@@ -1443,7 +1449,7 @@ fn repair_filter(world: &mut World, player: Entity) {
 
     let data = tables(world);
     let city = data.quest().daily.city(filter);
-    if city.is_some_and(|city| is_quest_finished(world, player, city.quest_id)) {
+    if city.is_some_and(|city| city_open(world, player, city.quest_id)) {
         return;
     }
 
@@ -1562,7 +1568,7 @@ fn notify_cities(world: &mut World, player: Entity) {
 
     let data = tables(world);
     let cities = data.quest().daily.cities.iter();
-    let unlocked = cities.filter(|city| is_quest_finished(world, player, city.quest_id));
+    let unlocked = cities.filter(|city| city_open(world, player, city.quest_id));
     let notify = wire::DailyTaskUnlockedCitiesNotify {
         unlocked_city_list: unlocked.map(|city| city.city_id).collect(),
         ..Default::default()

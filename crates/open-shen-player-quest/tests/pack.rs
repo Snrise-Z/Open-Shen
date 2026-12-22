@@ -426,6 +426,29 @@ fn settled(world: &mut World, registry: &Registry, react: &mut Schedule) {
 }
 
 #[test]
+fn opening_commission_cities_does_not_finish_their_quests() {
+    use open_shen_player_quest::daily::filter_city;
+
+    let Some(data) = real_pack() else {
+        return;
+    };
+    let (registry, mut world, _) = server(data.clone());
+    let player = registry
+        .restore_player(&mut world, UID, &SaveEnvelope::default(), WorldRole::Owner)
+        .unwrap();
+    let open = data
+        .veteran_start()
+        .is_some_and(|start| start.open_commission_cities);
+
+    for city in &data.quest().daily.cities {
+        assert_eq!(filter_city(&mut world, player, city.city_id).is_ok(), open);
+        assert_eq!(state(&world, player, city.quest_id), QuestState::None);
+    }
+
+    assert!(filter_city(&mut world, player, u32::MAX).is_err());
+}
+
+#[test]
 fn a_new_player_keeps_the_opening_quest_from_the_first_login_through_the_born_step() {
     let Some(data) = real_pack() else {
         return;
