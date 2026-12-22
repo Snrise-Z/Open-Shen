@@ -7253,3 +7253,23 @@ another agent's entry except to add a dated line under it. Keep it to what such 
 - **Recoverable:** partial. The observed transitions can bound the stage windows, not recover the
   original scripts or prove every failure path.
 - **Recorded:** `[12-22-2026]` plan 104.
+
+### Story devices, flight curves and encounter rosters
+
+- **Plans:** `104_QUEST_PARITY.md`, world-group and player-quest.
+- **Missing:** exact spotlight switch positions and IDs, the whale's interior arrival, the
+  lift's intermediate motion, the trial curves, ally scoring and the assignments of repeated
+  enemy rosters to waves. Current placements and routes are inferred from local actors,
+  quest guides, level data, ability callbacks and observed play.
+- **Why server-side:** the client has the models and some state transitions, but not the suite
+  selection, actor bindings or the script emitting each objective key.
+- **Packets:** compare `SceneEntityAppearNotify` group/config, position, rotation and worktop
+  options with `SelectWorktopOptionReq`, its result, `GadgetStateNotify`, `LifeStateChangeNotify`,
+  gallery start/stop and the first subsequent `QuestProgressUpdateNotify`. For movement compare
+  the route point IDs, speeds and final transform with the next region and objective changes.
+- **Derivation:** record two orders of switch selection, both outcomes of the contest, both orders
+  of shield loss and enemy defeat, each flight interrupted and resumed, and a fresh visit after
+  leaving the scene. Keep the stage before the event, not just the final group in a login dump.
+- **Recoverable:** partial. Compare semantic fields by version; a matching counter alone does not
+  distinguish a completed route from an externally supplied quest event.
+- **Recorded:** `[12-22-2026]` plan 104.

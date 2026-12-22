@@ -10384,6 +10384,29 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** use the chess piece and the two temple entries in 3035 and 3036. Check that approaching without interacting does not count.
   - [ ] **In-game:** play the country trials in two orders. Only the chosen route should start, including after a relog. Check the five door operators, the second Knights visit and each return landing.
   - [ ] **In-game:** enter the temple, palace, dream and throne scenes with their quest points, then resume from 702804. Check for falls, missing actors and duplicate rewards.
+- [x] **QST-351** Abyss war branch conditions read the saved level, not the region.
+  - unit-tested: player-quest `a_war_level_reads_only_its_own_saved_state`, `only_the_selected_first_rescue_opens_until_the_next_map_choice`
+  - [ ] **In-game:** in 5011 choose different combinations of 6 or 7 and 8 or 9. Check the balloon, each region and its own fight before level 10.
+  - [ ] **In-game:** start each rescue first in 5012, relog, then visit the other after level 13. Check that a second click never opens both rescues at once.
+  - [ ] **In-game:** break a gate before and after defeating its guards. Include the second canyon visit, the allied wave and the first 502408 encounter.
+- [x] **QST-352** Story scenes bind travel, spotlight and battle events to their current objective.
+  - [ ] **In-game:** travel on the Navia line with locked and already discovered stations, then use the office lift to the restricted area in 4010.
+  - [ ] **In-game:** close three different lights in 4024, changing the order on retry. Check the two guards, the effects, the counter and the next cutscene.
+  - [ ] **In-game:** let the story whale swallow the party, fight the phantom and return. Check that the weekly encounter never moves the story.
+- [x] **QST-353** Shrine trials and the laboratory require distinct actor events.
+  - [ ] **In-game:** release the trapped bird with the droplet, cross the shrine platforms and insert the crystal. Reload before and after insertion.
+  - [ ] **In-game:** win and lose the shrine contest. Check both dialogues, four moonstone sockets, the exit and the final boss with the ally alive.
+  - [ ] **In-game:** collect batteries before and after defeating the guards. Deliver ten to the cargo terminal once and check the inventory on re-entry.
+  - [ ] **In-game:** clear the hunt and four town defense sites in order, then activate each memory shard with the required attack and follow the first guide.
+- [x] **QST-354** The desert, cabin and cave use their own switches and enemy groups.
+  - [ ] **In-game:** clear each city ambush, open the inner door and deactivate three distinct portals. Revisit one before the last. Check the later port fight separately.
+  - [ ] **In-game:** open the cabin door and the cave door in their own phases. Use the mind portal, checking that its button cannot finish the dungeon or the conversation.
+- [x] **QST-355** The palace operates its lift and experiment rounds in separate phases.
+  - [ ] **In-game:** use the opera door in 7008, visit the palace and fight three experiment rounds. Confirm no early enemies and retry after leaving the second round.
+  - [ ] **In-game:** use the mirror and archive lift destinations, waiting between them. Interrupt one transfer and verify the floor and plot are both required.
+- [x] **QST-356** Trial flights and the late mirror use their own scene placements.
+  - [ ] **In-game:** fly through both phase gates and all four wind segments. Check interrupted launches, altitude, the summit and manual transport rollback.
+  - [ ] **In-game:** enter the race scene, check the course actors, then separately verify the 703606 mirror entry, NPC and exit.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).

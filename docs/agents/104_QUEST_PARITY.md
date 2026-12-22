@@ -204,3 +204,34 @@ source and from a client sequence the isolated walker cannot reproduce.
   probes passed 58 route cases, 59 controlled script cases and three game-plugin checks.
   Eleven invalid overlays were rejected. QST-345 through QST-350 record 16 new client checks.
   None were run against a client.
+
+[12-22-2026] (20:59:08) Story scenes and war map choices:
+
+- The missing accept handler for `ABYSS_WAR_LEVEL_STATE_EQUAL` reads the persisted level map.
+  A limit region with the same number cannot satisfy it. For choices with guarded successors,
+  an early or repeated map request cannot start a competing option. Levels outside these choices
+  retain their old behaviour. The map and story overlays need to ship together.
+- A fresh engine replay covered all eight combinations of three binary selections, including
+  a relog during the first rescue, the other rescue after level 13 and the later shared talks.
+  This exercised the real map handlers. Enemy defeats and the balloon landing were supplied
+  inputs in that replay. The old observation of plot before talk still explains the four early
+  shape findings. No content was dropped or accepted by wildcard to silence them.
+- An isolated game world ran actual worktop requests, three experiment groups, the shrine
+  gallery, the first two opponents of 502408, shield and enemy objectives, the three spotlights
+  and their two guards, and ten battery pickups followed by delivery. Scripted event inputs
+  included damage, gadget states, landing callbacks and region crossings. The tests do not
+  establish physical movement, client ability delivery, enemy AI or visual placement.
+- Across 508 direct Lua finish conditions, 312 had a literal call and a block and registration
+  candidate before the changes, 365 afterwards. This is a source inventory, not a count of
+  working quests. Dynamic calls can hide a sender and an indexed group can still fail to fire.
+  See [scene evidence](079_SERVER_DATA.md#story-devices-flight-curves-and-encounter-rosters).
+- The updated overlay changes 99 rows across 28 parents. The 256 direct parents retain their
+  original objectives. Admission stayed at 256, isolated finishes rose from 195 to 207 and
+  finishes without broken group references from 169 to 175. No previous finish was lost. The
+  49 remaining stalls include 37 spent inputs, seven unmet content predicates, four talks and
+  one cycle. There are still 185 broken group actions.
+- The workspace passed 20,137 tests with 57 ignored. Independent checks passed 65 route cases,
+  133 controlled script cases and 16 game-plugin cases. Two more plugin comparisons reproduced
+  the missing cave operator and prison room group on the previous pack. Both responded to the
+  correct menu choice on the new pack. QST-351 through QST-356 add 16 client checks. All are
+  pending. The eight late-stage signals above remain external to the ending replay.
