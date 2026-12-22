@@ -1221,6 +1221,48 @@ mod tests {
     }
 
     #[test]
+    fn a_live_reminder_needs_the_reviewed_item_and_cannot_be_a_finish_trigger() {
+        let row = r#"[{"subId":102,"finishId":101,"acceptAfter":100,"duringItem":50}]"#;
+        let check = |item, state| {
+            let quests = support_case(|step| {
+                step.accept.as_mut().unwrap().conds = vec![
+                    cond(QuestCondType::PackHaveItem, &[item, 1]),
+                    cond(QuestCondType::StateEqual, &[100, state]),
+                ];
+            });
+            support::validate(&quests, serde_json::from_str(row).unwrap())
+        };
+
+        assert!(check(50, 2).unwrap().companions.contains(&QuestId(102)));
+        assert!(check(51, 2).is_err());
+        assert!(check(50, 3).is_err());
+    }
+
+    #[test]
+    fn a_retired_chain_cannot_gain_an_unreviewed_plot_or_an_effect() {
+        let row = r#"[{"subId":102,"finishId":101,"acceptAfter":101,"archived":{"descHash":123,
+            "finish":[{"type":"QUEST_CONTENT_FINISH_PLOT","param":[102,0]}],"fail":[],"mpBlock":false}}]"#;
+        let check = |plot, effect| {
+            let quests = tail_case(|_, step| {
+                step.desc_text_map_hash = 123;
+                step.finish_cond.push(QuestContent {
+                    kind: TypeName::Known(QuestContentType::FinishPlot),
+                    params: vec![plot, 0],
+                    ..QuestContent::default()
+                });
+                if effect {
+                    step.finish_exec.push(QuestExec::default());
+                }
+            });
+            inactive_tail::validate(&quests, serde_json::from_str(row).unwrap())
+        };
+
+        assert!(check(102, false).is_ok());
+        assert!(check(103, false).is_err());
+        assert!(check(102, true).is_err());
+    }
+
+    #[test]
     fn a_companion_keeps_its_accept_trigger_without_settling_the_parent() {
         let quests = support_case(|_| {});
         let reviews = support_review(&quests).unwrap();

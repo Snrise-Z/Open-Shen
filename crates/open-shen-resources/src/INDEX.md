@@ -773,9 +773,10 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   optional `Server/GroupQuestVarWriter.json` (a server resource holding group var writes) read as
   `QuestTables::group_var_writers` by group; a stray `param` or `configId` fails the load.
 - `server/quest/inactive_tail.rs`: `Server/QuestInactiveTail.json` checks for unused steps and
-  closed chains after the parent ends, retained in `subs` but excluded from acceptance.
+  closed chains after the parent ends, including archived objective and failure conditions.
 - `server/quest/mod.rs`: Quest overlay module list.
-- `server/quest/support.rs`: `QuestSupport.json` checks disabled branches and hidden companions.
+- `server/quest/support.rs`: `QuestSupport.json` checks disabled branches, hidden companions
+  and item reminders tied to an active step.
   `QuestTransition.json` binds region and chapter handoffs to the full guard and the next objective.
 - `server/quest/video_key.rs`: The optional `Server/QuestVideoKey.json` overlay (`parentQuestId`,
   the `videoKey` u64 as a decimal string, an optional `aesKey` string), written onto

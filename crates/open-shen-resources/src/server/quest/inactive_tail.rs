@@ -4,7 +4,8 @@ use open_shen_types::{QuestId, TalkId};
 use serde::Deserialize;
 
 use crate::{
-    LogicType, PackError, QuestCondType, QuestContentType, QuestTables, SubQuestRow, TalkRow,
+    LogicType, PackError, QuestCondType, QuestContent, QuestContentType, QuestTables, SubQuestRow,
+    TalkRow,
 };
 
 const STATE_UNFINISHED: i64 = 2;
@@ -20,6 +21,27 @@ pub(crate) struct InactiveTail {
     accept_after: Option<QuestId>,
     inactive_talk: Option<TalkId>,
     discarded_desc_hash: Option<u32>,
+    archived: Option<ArchivedStep>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ArchivedStep {
+    desc_hash: u32,
+    finish: Vec<QuestContent>,
+    fail: Vec<QuestContent>,
+    mp_block: bool,
+}
+
+impl ArchivedStep {
+    fn matches(&self, step: &SubQuestRow) -> bool {
+        self.desc_hash != 0
+            && self.desc_hash == step.desc_text_map_hash
+            && self.finish == step.finish_cond
+            && self.fail == step.fail_cond
+            && self.mp_block == step.is_mp_block
+            && no_writes(step)
+    }
 }
 
 pub(crate) fn validate(
@@ -77,8 +99,27 @@ impl InactiveTail {
         {
             return Err("not after every terminal");
         }
-        if !no_effects(step) || referenced(tables, step.id, self.inactive_talk) {
-            return Err("step has effects, rewards, occupancy or external readers");
+        if referenced(tables, step.id, self.inactive_talk) {
+            return Err("step has external readers");
+        }
+
+        if let Some(archived) = &self.archived {
+            let prior = self.accept_after.ok_or("missing archive anchor")?;
+            if self.discarded_desc_hash.is_some()
+                || self.inactive_talk.is_some()
+                || !archived.matches(step)
+                || !Self::matches_trigger(step, prior)
+                || !tables
+                    .subs
+                    .get(prior)
+                    .is_some_and(|row| row.main == step.main)
+            {
+                return Err("archived objective or trigger changed");
+            }
+            return self.check_links(tables, tails, step, prior);
+        }
+        if !no_effects(step) {
+            return Err("step has effects, rewards or occupancy");
         }
 
         match (self.accept_after, self.discarded_desc_hash) {
@@ -217,8 +258,11 @@ fn check_discarded(
 }
 
 pub(super) fn no_effects(step: &SubQuestRow) -> bool {
-    step.fail_cond.is_empty()
-        && !step.finish_parent
+    step.fail_cond.is_empty() && !step.is_mp_block && no_writes(step)
+}
+
+fn no_writes(step: &SubQuestRow) -> bool {
+    !step.finish_parent
         && !step.fail_parent
         && step.finish_exec.is_empty()
         && step.fail_exec.is_empty()
@@ -227,7 +271,6 @@ pub(super) fn no_effects(step: &SubQuestRow) -> bool {
         && step.shared_npc_list.is_empty()
         && step.exclusive_place_list.is_empty()
         && step.sub_id_set == 0
-        && !step.is_mp_block
         && step.ban_type.is_none()
 }
 

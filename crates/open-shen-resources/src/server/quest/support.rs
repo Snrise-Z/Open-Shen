@@ -8,6 +8,7 @@ use crate::{
     QuestTables, SubQuestRow,
 };
 
+const UNFINISHED: i64 = 2;
 const FAILED: i64 = 4;
 const FINISHED: i64 = 3;
 const PROLOGUE: QuestId = QuestId(35724);
@@ -22,6 +23,7 @@ pub(crate) struct Review {
     sub_id: QuestId,
     finish_id: QuestId,
     accept_after: QuestId,
+    during_item: Option<u32>,
 }
 
 #[derive(Debug, Default)]
@@ -165,8 +167,29 @@ impl Review {
         {
             return Err("expected an unclaimed step without objectives or rewards");
         }
-        if !requires(step, prior.id, FINISHED) {
-            return Err("the reviewed prerequisite is no longer required");
+        if let Some(item) = self.during_item {
+            if prior.id == UNUSED_END
+                || item == 0
+                || !item_guard(step, item)
+                || !requires(step, prior.id, UNFINISHED)
+            {
+                return Err("live reminder lost its item or active step");
+            }
+            for &next in tables.post_quests(step.id) {
+                let reader = tables.subs.get(next).ok_or("missing reminder reader")?;
+                if reader.main != step.main
+                    || reader.order <= step.order
+                    || !requires(reader, step.id, UNFINISHED)
+                    || !requires(reader, prior.id, FINISHED)
+                    || !item_guard(reader, item)
+                {
+                    return Err("a step outside the reminder pair reads this step");
+                }
+            }
+        } else if !requires(step, prior.id, FINISHED)
+            || (prior.id != UNUSED_END && !tables.post_quests(step.id).is_empty())
+        {
+            return Err("the reviewed prerequisite or its readers changed");
         }
         if prior.id == UNUSED_END {
             return check_unused_route(tables, prior);
@@ -185,7 +208,6 @@ impl Review {
             || !step.exclusive_npc_list.is_empty()
             || !step.shared_npc_list.is_empty()
             || !step.exclusive_place_list.is_empty()
-            || !tables.post_quests(step.id).is_empty()
             || !tables
                 .content_candidates(QuestContentType::QuestStateEqual, i64::from(step.id.0))
                 .is_empty()
@@ -203,6 +225,18 @@ impl Review {
         }
         Ok(())
     }
+}
+
+fn item_guard(step: &SubQuestRow, item: u32) -> bool {
+    let Some(accept) = &step.accept else {
+        return false;
+    };
+    matches!(accept.cond_comb, LogicType::None | LogicType::And)
+        && accept.begin_exec.is_empty()
+        && accept.conds.iter().any(|cond| {
+            cond.kind.known() == Some(QuestCondType::PackHaveItem)
+                && cond.params.starts_with(&[i64::from(item), 1])
+        })
 }
 
 fn requires(step: &SubQuestRow, prior: QuestId, state: i64) -> bool {
