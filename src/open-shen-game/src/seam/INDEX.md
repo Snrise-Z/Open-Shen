@@ -120,6 +120,7 @@ and info hooks, and the moderation callout.
   with their unlock and lock notifies on a step's accept and finish and a parent quest's end.
   world-ability's `AbilityCookRequested` is not routed: the cook request answers Escoffier's dish
   alone, with `FAIL` until its 7.2 rule is recovered.
+- `dungeon/battlefield.rs`: Matching beast tide checkpoints and their one-way stage entrances.
 - `dungeon/entry.rs`: The `DungeonEntryInfoReq` handler (official `onDungeonEntryInfoReq`): a
   third request within a second is `FREQUENT`, scene 0 is the main scene, and these and a scene
   not live carry no `point_id`; world-dungeon's `enter::entry::entrance_list` (the owner's
@@ -136,7 +137,9 @@ and info hooks, and the moderation callout.
   entrances in player-core; a level up or a finished quest releases each
   `enter::entry::newly_explorable` one, sends `DungeonEntryToBeExploreNotify` and feeds the player
   `DungeonEntryToBeExplored` (official `onTriggerDungeonEntryEvent`).
-- `dungeon/mod.rs`: With world-dungeon, the `PlayerEnterDungeonReq` handler (first official's
+- `dungeon/mirror.rs`: Active mirror room doors, scene goals and share config arrival positions.
+- `dungeon/mod.rs`: Solo story crossings use `continue_solo` with the current door and original exit.
+  With world-dungeon, the `PlayerEnterDungeonReq` handler (first official's
   `NOT_IN_SELF_SCENE` without a scene and `FAIL` for a dungeon without a row, then world-dungeon's
   `enter::entry::dungeon_exists`, official `checkDungeonExists`, on the requester's scene and own
   quests, its roster leg from player-core's `dungeon_records::roster_dungeons`, then a named

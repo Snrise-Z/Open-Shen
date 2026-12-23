@@ -1,6 +1,8 @@
 //! The dungeon crossings: `PlayerEnterDungeonReq`, `EnterDungeon`, the settle and team notifies.
 
+mod battlefield;
 pub(super) mod entry;
+mod mirror;
 #[cfg(feature = "feature-tower")]
 pub(super) mod tower;
 
@@ -14,6 +16,7 @@ use open_shen_player_core::basic::daily::DailyRules;
 use open_shen_player_core::dungeon_records::{self, RunMode, roster_dungeons};
 use open_shen_player_core::event::{PlayerEvent, PlayerEventKind};
 use open_shen_player_core::intent::EnterDungeon;
+use open_shen_player_core::scene_progress::is_point_unlocked;
 use open_shen_player_core::team::facts::WorldFacts;
 use open_shen_player_core::team::lock;
 use open_shen_player_quest::QuestScripts;
@@ -27,17 +30,18 @@ use open_shen_proto::game::{
     DungeonEnterPosInfo, DungeonSettleNotify, ParamList, PlayerEnterDungeonReq,
     PlayerEnterDungeonRsp, StrengthenPointData,
 };
-use open_shen_resources::{ItemUse, ItemUseOp};
-use open_shen_types::{DungeonId, Guid, PointId, QuestId, Retcode, Uid, Vec3};
+use open_shen_resources::{ItemUse, ItemUseOp, QuestExec, QuestExecType};
+use open_shen_types::{DungeonId, Guid, PointId, QuestId, Retcode, SceneId, Uid, Vec3};
 use open_shen_world_dungeon::combat_end::{self, CombatEnd};
-use open_shen_world_dungeon::def::{DungeonKind, SettleShow};
+use open_shen_world_dungeon::def::{DungeonKind, Involve, SettleShow};
 use open_shen_world_dungeon::enter::candidate::{self, MATCH_TYPE_REQUEST, MemberState};
+use open_shen_world_dungeon::enter::continue_solo;
 use open_shen_world_dungeon::enter::entry::dungeon_exists;
 use open_shen_world_dungeon::instance::persistent::reset_scene;
 use open_shen_world_dungeon::{
-    CandidateTeam, CandidateTeamChanged, DungeonLeft, DungeonOutcome, DungeonScene, DungeonSettled,
-    EnterPlan, EntryLead, PassInput, PlayerStats, RestartReason, TowerRun, check_enter_led,
-    dungeon_of, enter_led, pass_input, relax_time, restart, set_exit_point,
+    CandidateTeam, CandidateTeamChanged, DungeonDef, DungeonLeft, DungeonOutcome, DungeonScene,
+    DungeonSettled, EnterPlan, EntryLead, PassInput, PlayerStats, RestartReason, TowerRun,
+    check_enter_led, dungeon_of, enter_led, pass_input, relax_time, restart, set_exit_point,
 };
 use open_shen_world_group::challenge::StrengthenAdviceHook;
 use open_shen_world_scene::enter::{Entering, ScenePresence};
@@ -95,6 +99,18 @@ fn player_enter_dungeon(
         .and_then(|()| quest_arrival(world, ctx.player, dungeon_id, req.enter_pos_info.as_ref()))
         .and_then(|arrival| {
             plan.arrival = arrival;
+            let requested = req
+                .enter_pos_info
+                .as_ref()
+                .map(|info| QuestId(info.quest_id));
+            if let Some(crossing) = story_crossing(world, ctx.player, &plan, requested) {
+                if let Crossing::At(point) = crossing {
+                    plan.arrival = Some((point.pos, point.rot));
+                }
+
+                return continue_checked(world, ctx.player, plan);
+            }
+
             enter_checked(world, ctx.player, plan, EntryLead::Owner)
         });
 
@@ -117,6 +133,82 @@ fn player_enter_dungeon(
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Door {
+    scene: SceneId,
+    point: PointId,
+}
+
+impl Door {
+    fn paired(open: &QuestExec, close: &QuestExec) -> Option<Self> {
+        let [scene, point] = &open.params[..] else {
+            return None;
+        };
+        if open.kind.known() != Some(QuestExecType::UnlockPoint)
+            || close.kind.known() != Some(QuestExecType::LockPoint)
+            || close.params != open.params
+        {
+            return None;
+        }
+
+        Some(Self {
+            scene: SceneId(scene.parse().ok()?),
+            point: PointId(point.parse().ok()?),
+        })
+    }
+}
+
+enum Crossing {
+    Entrance,
+    At(Placement),
+}
+
+fn story_crossing(
+    world: &World,
+    player: Entity,
+    plan: &EnterPlan,
+    requested: Option<QuestId>,
+) -> Option<Crossing> {
+    let (origin, point) = plan.entry_point?;
+    let run = world.get::<DungeonScene>(dungeon_of(world, player)?)?;
+    if run.def.involve != Involve::OnlySingle
+        || run.def.scene_id != origin
+        || !is_point_unlocked(world, player, origin, point)
+    {
+        return None;
+    }
+
+    let destination = DungeonDef::resolve(world.resource::<GameData>(), plan.dungeon_id).ok()?;
+    if destination.involve != Involve::OnlySingle || origin == destination.scene_id {
+        return None;
+    }
+
+    if plan.arrival.is_none() {
+        let trial = destination.kind == DungeonKind::Plot
+            && super::quest::trial_signal(world, player, &destination, (origin, point)).is_some();
+        if trial || battlefield::between(&run.def, &destination) {
+            return Some(Crossing::Entrance);
+        }
+    }
+
+    if !mirror::story_room(&run.def.kind) || !mirror::story_room(&destination.kind) {
+        return None;
+    }
+
+    mirror::crossing(world, player, plan, &destination, requested)
+}
+
+fn continue_checked(world: &mut World, player: Entity, plan: EnterPlan) -> Result<Entity, Retcode> {
+    dungeon_records::check_enter(world, player, plan.dungeon_id).map_err(|code| Retcode(code.0))?;
+    let team =
+        candidate::team_players(world, player, plan.dungeon_id).map_err(|code| Retcode(code.0))?;
+    if team.is_some() {
+        return Err(Retcode::DUNGEON_ENTER_FAIL);
+    }
+
+    continue_solo(world, player, plan).map_err(|error| error.retcode())
+}
+
 /// The player must be in a scene, and the dungeon row and its entrance must exist.
 fn check_exists(
     world: &World,
@@ -128,8 +220,16 @@ fn check_exists(
         .get::<ScenePresence>(player)
         .ok_or(Retcode::NOT_IN_SELF_SCENE)?;
     let data = &world.resource::<GameData>().0;
-    if data.dungeon().dungeons.get(dungeon_id).is_none() {
-        return Err(Retcode::FAIL);
+    let row = data
+        .dungeon()
+        .dungeons
+        .get(dungeon_id)
+        .ok_or(Retcode::FAIL)?;
+    if row.dungeon_type == battlefield::BEAST_TIDE {
+        let door = Door { scene: presence.scene_id, point: point_id };
+        if !battlefield::admits(world, player, door, dungeon_id) {
+            return Err(Retcode::DUNGEON_ENTER_FAIL);
+        }
     }
 
     let now = world.resource::<WallClock>().now();
