@@ -7352,3 +7352,23 @@ another agent's entry except to add a dated line under it. Keep it to what such 
   with a local midpoint and speed. Two mutually exclusive rescues share a signal. The survivor
   refresh of group 026 places the corresponding fight with 027 rather than 089 by inference.
 - **Recorded:** `[12-23-2026]` plan 104.
+
+### Spring rest and nested room controls
+
+- **Plans:** `106_LIVE_HANDOFFS.md`, game and the 7.3 resource pack.
+- **Missing:** the bath trigger's original location, duration and exit input, and the controllers
+  for non-interactive or remote panels inside a running mirror. The memory and cave objectives
+  name entries absent from their source rooms. Sea monster trial 1126 names a world point 461
+  absent from the pack, including the return position.
+- **Why server-side:** the guide and room point files do not identify which player input the
+  controller accepts, or where it places a separate usable switch.
+- **Packets:** record `SceneEntityAppearNotify`, `WorktopOptionNotify`, `PlayerEnterSceneNotify`
+  and `QuestListUpdateNotify` down, `SelectWorktopOptionReq` and `PlayerEnterDungeonReq` up.
+  Compare successful, early and interrupted visits using scene, position, group, config, option,
+  quest and order only. These commands are unmapped here for 7.2.
+- **Derivation:** compare the first and last prompt with the change to 500203, not the clothes
+  conversation. Match each source panel to the next room and the exit after an interruption.
+- **Recoverable:** partial. The local five-second rest and manual controls are reconstructions.
+  The five interior entries use the next scene's born pose. Point 461 uses the current quest's
+  named guide as its return position and lists no dungeon outside the active visit.
+- **Recorded:** `[12-23-2026]` plan 106.

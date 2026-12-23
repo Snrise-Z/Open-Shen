@@ -1,0 +1,45 @@
+# Human - High Level Summary
+
+除了废弃任务，把余下的卡点修复完
+
+---
+
+# Agent - High Level Summary
+
+Recheck active objectives in the 55 Archon chapters, including the routes not exercised by a replay that starts in the destination. Leave discarded objectives alone. Scope: up to 70 pack paths and 20 code and documentation paths, a few hundred lines per feature plus placement and acceptance data. No grants, fake plot replies, altered goals, reward edits, save edits or automatic travel on login.
+
+## Travel
+
+Derive each interior crossing from the source scene's existing `DungeonEntry`, the active quest, and a destination in its own guide or share script. Pair the original panel's unlock and lock around the actual objective. Keep the outside route available. Check actual entry requests, arrival handshake, rejection outside the active step and the original return point. Where the original placement is absent use the same scene's quest guide or the explicitly named arrival. Do not make revive markers into arbitrary teleport points.
+
+The original pack rejects 38 tested source-room requests. `ScenePoint.remove_entity_if_locked` identifies the older single-destination quest doors. `story_room` must recognize the story chess room, not other galleries. `allows` keeps multi-destination panels subject to a single matching arrival goal. `manual_route(row, group)` checks for a matching dynamic group registration and removal before an unlocked, paired door. `use_story_panel(world, &WorktopSelected)` uses the validated selected option, matching quest config id, owner and current dungeon. Six doors with disabled interaction and the distant throne door get local transport buttons; these are not completion signals. A request through an old actor, another party member or while a transfer is pending must not change the run. Unit-test the data and predicates before the in-process scene replays.
+
+The 60219 return is a room, not a second dungeon. Only the successful, single-owner board that started at its matching room may take the paired return door. Use the existing dungeon quit path and saved return point. Check mismatched origin and unsuccessful state; verify that a valid room arrival does not create another dungeon.
+
+The panel scan also needs the inverse check: look up the source room of every active `ENTER_DUNGEON` objective even when that room has no matching point. For the three memory changes and both cave entries, test the request from the running instance. If the point is absent, add a server-only disabled entry using the objective's point and dungeon, place a temporary travel control at the preceding dialogue, region or cave guide and use the next scene's born pose. Never replace another point. Keep the real exterior route. Test hidden exterior panels for a recorded unlock during the right stage, actual entry, and cleanup. The original sea-monster request fails with `NOT_FOUND_CONFIG`: the live goal lists dungeon 1126 but the return-position lookup has no point 461. Add a quest-only point at its named guide, with no public dungeon IDs. `quest_only_entry(panel, door, row)` accepts only a single exact entry goal with a matching point and scene. A local solo owner can operate the corresponding travel control only during that step. Both routes must use regular admission. Verify rejection before the talk, the actual trial party, all three opponents and the return. Check that empty, unrelated or daily entrance lists cannot admit another dungeon.
+
+## Hot spring
+
+`500203` is an active optional Lua objective, not the changing talk `500204`. Use a local interaction at the artificial spring named by the preceding talk and its place record. A solo owner must begin resting there, stay through the interval, and explicitly leave. The server verifies the active step, live worktop, proximity and timeout. Leaving early, entering the area, changing clothes and an old timer cannot credit it. Test these through the real group and worktop handlers. The location, rest interval and prompts are local choices, not recovered timing. See 079#story-travel-and-the-northern-battlefield.
+
+The 5002 exit requires a second fix. The exported data gives 500219 either the cleanup plot or talk 500217. Its ordering of 500220 after 500218 does not work with this pack: the party already closes the parent, so the exit would never be reachable. Keep the exit after 500216 and its actual departure from 20227. Remove only its `finishParent` marker. Both next parents require the outdoor party, so 500218 alone should settle the visit. Replay both event orders and a departure before the party. For an old save with that specific wrong exit, offer only the pending party conversation; do not repeat rewards, visits, item grants or the parent count. A different exit, missing prerequisite or already credited party must not be rewritten.
+
+## Conversations and recovery
+
+Check both arrival orders of the four paired replies in 1014, 1015 and 2009, including a cold login across the non-rewind plot after the repair. Keep the original talk and plot inputs mandatory. Exercise the three original zero-valued plot goals as actual requests. Distinguish one-shot client input from unresolved effects and from optional hidden listeners that do not gate the active exit. Compare static and runtime results with the deployed pack and keep mobile observations separate in the catalogue.
+
+`QuestTables::plot_reply(QuestId) -> Option<TalkId>` reverses only a validated `reply_plot` link. Hold the real plot progress if the corresponding talk is late, leaving its original unfinished guard open. Recheck the plot on that exact reply. On cold login keep the single pending input, including the paid machine repair with a non-rewind plot, but never count an input that did not happen. A manual rollback is a new attempt. The chain walker must actually play the guard-bound talk before the plot; keep the gate visible and classify it as handled only for such a link.
+
+Check the gap directly after the repair, before either input, and old saves with an already finished plot and its hidden reply still waiting. The completed repair must not be offered again. On login, preserve the live non-rewind plot following a finished checkpoint. If the previous server closed the guard, use the recorded single plot input and the unfinished, matching successor to reopen only the talk window. Repeated delivery of that one-goal plot is still one received input. Never count a missing talk, skip a required plot, or replay the repair cost. Test the login hook with both save shapes and require the next real step.
+
+## Other live gates
+
+For 303110 require the departure and either an owner-world return or the specific room 1075. `enter_my_world_scene` must accept the named room of the owner only. Check unrelated rooms and guest arrivals. Exercise the existing alternative conversation, travel and plot callbacks at 400606, 400809, 401023, 401908, 402115, 500103, 500217, 501003, 502821 and 600803 without injecting a team death or entering a room behind a locked door. Check the 6020 introduction before the 602020 worktop and the real admission to 20286 before 602005. Respect both boss phases. Keep unrelated combined goals intact, especially the six runes, fights and physical movement gates.
+
+## Checks on 2026-12-23
+
+The missing point 461 reproduced `NOT_FOUND_CONFIG` after the real conversation. With the quest-only return position both the original request and the worktop reached the trial. The three opponents had to die for 1101502. The exterior pass also found two academy controls still locked after option 787 and after talk 302220. All 19 exterior steps, the 38 existing interior panels, the five missing interior connections and the sea trial were exercised from their source scenes. Some replays supply the initial quest, position, combat or story inputs. They are not a client playthrough.
+
+The paid repair repeated if the player disconnected before either input. An old plot-only save lost its reply window; repeated plot delivery also lost the input across a rewind. Test both sides of all four pairs, the paid repair with no later input and the old exit with and without a credited party. Keep the four guard diagnostics. The 177 missing group actions occur after a finish (168) or failure (9). None of the active chapter goals or admissions directly names those 91 groups. That does not establish what their missing effects would have done in later scenes. Leave those diagnostics visible.
+
+The workspace passed formatting, strict Clippy and 20,165 tests with 57 ignored. The 7.3 pack passed all 101 quest tests. Controlled replays covered 104 save routes and 243 scene cases, including a return from the sea fight after trial 35 was removed. Both prison runs reached 401802 on ten paid shifts. All 256 direct mains remain startable. Independent walks reached 236, gaining 1014, 1015, 2009, 5002 and 6017 without losing another route. Of the 20 first stops, 103024 is discarded. The others still need context beyond the single-main walk. The client checks in QST-391 through QST-394 and the revised 400809 check in QST-286 remain open.

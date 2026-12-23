@@ -10535,6 +10535,27 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
 - [x] **QST-390** Story opponents are replaced after non-combat loss and only their own phase or combat defeat counts.
   - [ ] **In-game:** in the companion competition, both memories and both boss rooms, leave one opponent and retry. Verify the full score, no ally credit and the original phase conversations.
   - [ ] **In-game:** interrupt the solo and allied defense and miss a shooting wave. Retry and defeat every opponent. Check aiming, dismount and the separate plot response before moving on to the next battle.
+- [x] **QST-391** The active story panel can continue a solo run, including the board's return to the room it came from.
+  - unit-tested: game `the_chess_story_room_is_not_an_arbitrary_activity_room`, `an_older_hidden_door_needs_a_single_fixed_destination`, `a_manual_transfer_needs_matching_group_and_door_lifetimes`, `a_quest_only_worktop_requires_the_single_named_entrance`
+  - [ ] **In-game:** after the Jade Chamber conversation enter the sea monster trial at the guide. Check the loan, defeat all three opponents and return to the guide. Verify the control is absent before and after the visit.
+  - [ ] **In-game:** try the hidden entrances for the bell, the moon, both armory trips, the palace and the final matrix. Check that the initial conversation, actual destination and any required plot are still necessary.
+  - [ ] **In-game:** operate the academy entrance, return from the palace, continue the tree visit and both memories, and enter each of the two caves from inside the mirror. Check the retry after leaving early.
+  - [ ] **In-game:** enter the witch trial from headquarters, finish both boards and the last talk, then return to the original lobby. Verify no extra dungeon starts.
+  - [ ] **In-game:** travel between the academy, theater, sanctuary, desert chambers, World Tree and both caves using the active doors. Check the landing, return route and an inactive door.
+  - [ ] **In-game:** try the local travel buttons after the dragon, on the blessing road, outside the lab, on the defense return, in the theater and at the throne guide. Check a second press during transfer.
+  - [ ] **In-game:** continue through the chess memory, unknown spaces, festival departure, palace and refuge. Quit one visit midway, retry from the original entrance and check the next speaker.
+- [x] **QST-392** The optional spring visit uses a separate rest prompt and the mirror exit preserves the outdoor party.
+  - unit-tested: player-quest `a_paid_mirror_exit_reopens_the_party_without_repeating_the_parent_reward`
+  - [ ] **In-game:** near the introduction at the artificial spring, begin resting, walk away and return. Rest again for five seconds and explicitly leave. Verify changing clothes still needs its own conversation.
+  - [ ] **In-game:** leave the mirror after talk 500217, with and without watching the cleanup plot. Complete the party outside. Repeat on a save previously closed by the exit and check both follow-ups and the single parent reward.
+- [x] **QST-393** A guarded conversation remains available until both it and its associated plot have been received.
+  - unit-tested: player-quest `login_never_reopens_the_paid_repair_while_the_ballista_reply_is_missing`, `login_keeps_an_early_reply_only_for_the_same_unfinished_plot`
+  - [ ] **In-game:** at both offerings, the repaired ballista and the camp wall, disconnect once after the conversation and once after the cutscene. Check the old blocked reply and a disconnect immediately after paying for the repair. Finish the missing input and check the next task and material count.
+- [x] **QST-394** The chase, indoor returns and invitations accept their own real progress events.
+  - unit-tested: player-quest `a_story_return_to_a_named_room_rejects_other_rooms_and_visits`
+  - [ ] **In-game:** exit the memory into the palace and the open world on separate runs. Return to the opera surface, finish the chase without a wipe, leave the hotel and resume the prison investigation.
+  - [ ] **In-game:** speak to the tournament official, finish the inn conversation, and answer the invitation to the dragon fight. Check that the entrance opens after each conversation and actual arrival is still required.
+  - [ ] **In-game:** visit the Silvermoon Court, follow the hunter invitation, operate the challenge control and enter. Complete both combat phases, retry after leaving and speak to Nefer.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).
@@ -10705,7 +10726,7 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [x] **In-game:** `QUEST_CONTENT_SCENE_LEVEL_TAG_EQ`: `quest accept @<uid> 7301715 force` (main 73017, Slumbering Roots) and play to the step that switches level tag 55; 7301715 finishes as the tag turns on.
   - [x] **In-game:** `QUEST_CONTENT_SHOP_SELL_OUT`: `quest accept @<uid> 7411101 force` (main 74111) and buy shop 1103 out; 7411101 finishes.
   - [x] **In-game:** `QUEST_CONTENT_SKILL`: `quest accept @<uid> 35302 force` (main 353, Unexpected Power) and cast skill 10067; the client sends `EvtDoSkillSuccNotify` and 35302 finishes, a normal attack never.
-  - [x] **In-game:** `QUEST_CONTENT_TEAM_DEAD`: `quest accept @<uid> 400809 force` (main 4008, The Truth Shrouded in Shadow) and let the whole team fall; the client sends `AvatarDieAnimationEndReq` and 400809's progress becomes [0,1,1] (the second counter is the team wipe). 400809 stays open and only plot 400809 finishes it, as its three contents are ANDed: the list has no `finishCondComb`, which reads AND as official 3.4 (079 "Quest accept data").
+  - [ ] **In-game:** `QUEST_CONTENT_TEAM_DEAD`: at 400809 in the chase, let the team fall and check the wipe input from `AvatarDieAnimationEndReq`. On another run finish the chase plot without a wipe. In the 7.3 pack each alternative should open 400810 without waiting for the others.
   - [ ] **In-game:** `QUEST_CONTENT_TIME_VAR_PASS_REFRESH_POLICY`: `quest accept @<uid> 7604603 force` (main 76046) and wait out refresh policy 990210; 7604603 finishes.
     - waiting: server data (079 "Post-3.4 quest, talk and watcher server types": refresh policies 990210, 200004 and 200005)
   - [x] **In-game:** `QUEST_CONTENT_TRIGGER_FIRE`: `quest accept @<uid> 45101 force` (main 451, Wolves' Territory) and walk into the trigger region the marker points at; trigger 1051 fires and 45101 finishes.

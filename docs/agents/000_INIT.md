@@ -123,3 +123,4 @@ A plan's "Open questions" are for the human. Do not answer them by guessing; ask
 | `103_STORY_EVIDENCE.md` | `open-shen-proto`, `open-shen-resources`, the resource pack | Story wire mappings, checked scene indexes, quest entrances and closed tail chains |
 | `104_QUEST_PARITY.md` | `open-shen-resources`, `open-shen-player-quest`, the resource pack | Unassisted route comparison, disabled records and companion objectives |
 | `105_ARCHON_PATHS.md` | `open-shen-resources`, `open-shen-player-quest`, the resource pack | Archon checkpoint recovery, combat, trial parties and repeatable work |
+| `106_LIVE_HANDOFFS.md` | `open-shen-game`, `open-shen-player-quest`, `open-shen-resources`, the resource pack | Active story doors, missed party recovery and paired replies |
