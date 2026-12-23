@@ -1169,7 +1169,11 @@ mod tests {
             quests.mains = Table::from_rows("mains", vec![main]).unwrap();
             quests.talk = TalkTables::new(Table::from_rows("talks", vec![reply]).unwrap());
 
-            quests.reply_plot(talk)
+            let anchor = quests.reply_plot(talk);
+            assert_eq!(quests.plot_reply(QuestId(101)), anchor.map(|_| talk));
+            assert_eq!(quests.plot_reply(QuestId(102)), None);
+
+            anchor
         };
 
         assert_eq!(link(|_, _, _| {}), Some(QuestId(101)));

@@ -134,7 +134,8 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   `BinOutput/Scene/SceneNpcBorn/scene<N>_npcborn.json`, read into `SceneTables::npc_born` when
   present.
 - `binout/scene/point.rs`: `ScenePoints`, `ScenePoint` (area, `exploreRatio`, gadget, `unlocked`,
-  `forbidSimpleUnlock`, `is_single_entry_for` for fixed destinations, `titleTextID` and `entry_quest` for named panels,
+  `forbidSimpleUnlock`, `removeEntityIfLocked`, `is_single_entry_for` for fixed destinations,
+  `titleTextID` and `entry_quest` for named panels,
   a statue's `maxSpringVolume`, `isForbidAvatarRevive` and
   `isForbidAvatarAutoUseSpring`, an entrance's `dungeonIds`, `dungeonRandomList` and `dungeonRosterList`, an exit's `entryPointId`, a dungeon way or slip revive point's `groupIds`), `dungeon_entrances` (each dungeon of the entry an exit names, at that entry), `ScenePointKind` (`$type` with dungeon way and slip revive points,
   `Other` for the rest, `is_trans_point` for the official `SceneTransPoint` classes) and `TransPointType` (`type`) from
@@ -780,7 +781,8 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   `RetiredBranch` pins isolated old objectives to the surviving exit and its external flag reader.
 - `server/quest/mod.rs`: Quest overlay module list.
 - `server/quest/support.rs`: `QuestSupport.json` checks disabled branches, hidden companions
-  and item reminders tied to an active step. `reply_plot` matches a single hidden reply to its live Archon plot.
+  and item reminders tied to an active step. `reply_plot` and `plot_reply` match a single hidden
+  reply and its live Archon plot in both directions.
   `QuestTransition.json` binds region and chapter handoffs to the full guard and the next objective.
   `QuestPlotChoice.json` checks the global flag shared by a selection plot and its decision windows.
 - `server/quest/video_key.rs`: The optional `Server/QuestVideoKey.json` overlay (`parentQuestId`,

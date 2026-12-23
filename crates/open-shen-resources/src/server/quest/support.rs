@@ -155,6 +155,30 @@ impl QuestTables {
             .then_some(plot.id)
     }
 
+    /// The reply whose client guard would close if the plot finished first.
+    pub fn plot_reply(&self, plot: QuestId) -> Option<TalkId> {
+        let row = self.subs.get(plot)?;
+        if !row.ends_on_own_plot() || !row.fail_cond.is_empty() {
+            return None;
+        }
+
+        let mut replies = self.post_quests(plot).iter().filter_map(|&id| {
+            let next = self.subs.get(id)?;
+            let [goal] = next.finish_cond.as_slice() else {
+                return None;
+            };
+            if goal.kind.known() != Some(QuestContentType::CompleteTalk) {
+                return None;
+            }
+
+            let talk = TalkId(u32::try_from(*goal.params.first()?).ok()?);
+            (self.reply_plot(talk) == Some(plot)).then_some(talk)
+        });
+        let first = replies.next()?;
+
+        replies.next().is_none().then_some(first)
+    }
+
     pub(crate) fn checked_plot_windows(
         &self,
         reviews: Vec<PlotChoice>,
