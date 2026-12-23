@@ -249,10 +249,27 @@ fn begins_with_grant(world: &World, quest: QuestId, trial_id: TrialId) -> bool {
         .and_then(|row| row.accept.as_ref())
         .map_or(&[][..], |accept| &accept.begin_exec);
 
-    begin.iter().any(|exec| {
-        exec.kind.known() == Some(QuestExecType::GrantTrialAvatar)
-            && ExecParams::of(exec).u32(0).ok() == Some(trial_id.0)
-    })
+    begin.iter().any(|exec| grants(exec, trial_id))
+}
+
+fn grants(exec: &QuestExec, trial_id: TrialId) -> bool {
+    let params = ExecParams::of(exec);
+    let kind = exec.kind.known();
+    let batch = match kind {
+        Some(QuestExecType::GrantTrialAvatar | QuestExecType::GrantTrialAvatarAndLockTeam) => {
+            return params.u32(0).ok() == Some(trial_id.0);
+        }
+        Some(QuestExecType::GrantTrialAvatarAndLockTeamV2) => {
+            return params.u32(1).ok() == Some(trial_id.0);
+        }
+        Some(QuestExecType::GrantTrialAvatarBatchAndLockTeam) => 0,
+        Some(QuestExecType::GrantTrialAvatarBatchAndLockTeamV2) => 1,
+        _ => return mirror::lends(exec, trial_id),
+    };
+
+    params
+        .list(batch, &[','])
+        .is_ok_and(|ids| ids.contains(&trial_id.0))
 }
 
 #[cfg(test)]
@@ -639,6 +656,52 @@ mod tests {
         let sent = kinds(&harness.sent());
         assert!(sent.contains(&MessageKind::AvatarTeamUpdateNotify));
         assert!(sent.contains(&MessageKind::AvatarDelNotify));
+    }
+
+    fn loan(kind: QuestExecType, params: &[&str]) -> QuestExec {
+        QuestExec {
+            kind: open_shen_resources::TypeName::Known(kind),
+            params: params.iter().copied().map(Into::into).collect(),
+        }
+    }
+
+    #[test]
+    fn locked_grants_keep_the_named_trial_but_not_the_force_flag_or_v2_prefix() {
+        let single = loan(QuestExecType::GrantTrialAvatarAndLockTeam, &["56", "1"]);
+        let batch = loan(QuestExecType::GrantTrialAvatarBatchAndLockTeam, &["40,41"]);
+        let v2 = loan(QuestExecType::GrantTrialAvatarAndLockTeamV2, &["2", "68"]);
+        let list = loan(
+            QuestExecType::GrantTrialAvatarBatchAndLockTeamV2,
+            &["2", "77,80"],
+        );
+
+        assert!(grants(&single, TrialId(56)));
+        assert!(!grants(&single, TrialId(1)));
+        assert!(grants(&batch, TrialId(41)));
+        assert!(grants(&v2, TrialId(68)));
+        assert!(!grants(&v2, TrialId(2)));
+        assert!(grants(&list, TrialId(77)));
+        assert!(!grants(&list, TrialId(2)));
+    }
+
+    #[test]
+    fn a_mirror_lends_only_trials_in_its_roster_not_the_dungeon_id() {
+        let world = loan(
+            QuestExecType::LockMirrorAvatarTeam,
+            &["10513", "1", "1", "3"],
+        );
+        let room = loan(
+            QuestExecType::LockDungeonMirrorAvatarTeam,
+            &["240,241;242,243", "1", "1", "3", "1366"],
+        );
+        let current = loan(QuestExecType::LockMirrorAvatarTeam, &["0"]);
+        let release = loan(QuestExecType::RemoveTrialAvatar, &["10513"]);
+
+        assert!(grants(&world, TrialId(10513)));
+        assert!(grants(&room, TrialId(243)));
+        assert!(!grants(&room, TrialId(1366)));
+        assert!(!grants(&current, TrialId(10513)));
+        assert!(!grants(&release, TrialId(10513)));
     }
 
     #[test]

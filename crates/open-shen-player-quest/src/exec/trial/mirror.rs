@@ -276,7 +276,7 @@ fn lent_by_mirror(world: &World, trial: TrialAvatar) -> bool {
     execs.any(|exec| lends(exec, trial.trial_id))
 }
 
-fn lends(exec: &QuestExec, trial_id: TrialId) -> bool {
+pub(super) fn lends(exec: &QuestExec, trial_id: TrialId) -> bool {
     if !matches!(
         exec.kind.known(),
         Some(QuestExecType::LockMirrorAvatarTeam | QuestExecType::LockDungeonMirrorAvatarTeam)
