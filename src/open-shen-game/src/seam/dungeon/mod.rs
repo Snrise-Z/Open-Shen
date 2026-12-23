@@ -64,6 +64,7 @@ pub(super) fn register(r: &mut Registrar) {
 }
 
 pub(super) fn register_quest(r: &mut Registrar) {
+    r.on_event(mirror::use_story_panel);
     r.on_event(quest_finished);
     r.on_intent(reset_persistent_dungeon);
     r.on_intent(set_dungeon_exit_point);
@@ -111,7 +112,7 @@ fn player_enter_dungeon(
                 return continue_checked(world, ctx.player, plan);
             }
 
-            enter_checked(world, ctx.player, plan, EntryLead::Owner)
+            enter_checked(world, ctx.player, plan, EntryLead::Owner).map(|_| ())
         });
 
     let retcode = match entered {
@@ -198,7 +199,7 @@ fn story_crossing(
     mirror::crossing(world, player, plan, &destination, requested)
 }
 
-fn continue_checked(world: &mut World, player: Entity, plan: EnterPlan) -> Result<Entity, Retcode> {
+fn continue_checked(world: &mut World, player: Entity, plan: EnterPlan) -> Result<(), Retcode> {
     dungeon_records::check_enter(world, player, plan.dungeon_id).map_err(|code| Retcode(code.0))?;
     let team =
         candidate::team_players(world, player, plan.dungeon_id).map_err(|code| Retcode(code.0))?;
@@ -206,7 +207,13 @@ fn continue_checked(world: &mut World, player: Entity, plan: EnterPlan) -> Resul
         return Err(Retcode::DUNGEON_ENTER_FAIL);
     }
 
-    continue_solo(world, player, plan).map_err(|error| error.retcode())
+    if let Some(lobby) = mirror::return_room(world, plan.dungeon_id) {
+        return mirror::leave_for_room(world, player, lobby);
+    }
+
+    continue_solo(world, player, plan)
+        .map(|_| ())
+        .map_err(|error| error.retcode())
 }
 
 /// The player must be in a scene, and the dungeon row and its entrance must exist.
