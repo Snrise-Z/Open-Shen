@@ -777,6 +777,7 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   closed chains after the parent ends, including archived objectives, duplicate conversations
   and detached suffixes with a live handoff into another parent. `UnboundPlot` verifies a
   reader of the terminal flag before isolating a hidden plot with no effects or readers.
+  `RetiredBranch` pins isolated old objectives to the surviving exit and its external flag reader.
 - `server/quest/mod.rs`: Quest overlay module list.
 - `server/quest/support.rs`: `QuestSupport.json` checks disabled branches, hidden companions
   and item reminders tied to an active step. `reply_plot` matches a single hidden reply to its live Archon plot.

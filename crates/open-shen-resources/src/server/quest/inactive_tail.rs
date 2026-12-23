@@ -24,6 +24,100 @@ pub(crate) struct InactiveTail {
     archived: Option<ArchivedStep>,
     detached: Option<DetachedStep>,
     unbound_plot: Option<UnboundPlot>,
+    retired_branch: Option<RetiredBranch>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RetiredBranch {
+    reader_id: QuestId,
+    order: u32,
+    desc_hash: u32,
+    goal: QuestContent,
+    notify: Option<QuestExec>,
+    exit: bool,
+}
+
+impl RetiredBranch {
+    fn matches(
+        &self,
+        tables: &QuestTables,
+        tails: &BTreeMap<QuestId, &InactiveTail>,
+        step: &SubQuestRow,
+        end: &SubQuestRow,
+    ) -> bool {
+        if step.order != self.order
+            || self.desc_hash == 0
+            || step.desc_text_map_hash != self.desc_hash
+            || step.accept.is_some()
+            || step.finish_parent != self.exit
+            || step.finish_cond.as_slice() != std::slice::from_ref(&self.goal)
+            || step.finish_exec.as_slice() != self.notify.as_slice()
+            || !step.fail_cond.is_empty()
+            || !step.fail_exec.is_empty()
+            || step.is_mp_block
+            || !step.has_no_rewards_or_occupancy()
+            || !tables.post_quests(step.id).is_empty()
+        {
+            return false;
+        }
+
+        if let Some(action) = &self.notify
+            && action.kind.known() != Some(QuestExecType::NotifyGroupLua)
+        {
+            return false;
+        }
+
+        // A duplicate talk can precede the live exit, but only that exit owns the reply.
+        if step.order <= end.order
+            && (step.order == end.order
+                || self.exit
+                || self.goal.kind.known() != Some(QuestContentType::CompleteTalk)
+                || end.finish_cond_comb != LogicType::Or
+                || !end.finish_cond.contains(&self.goal))
+        {
+            return false;
+        }
+
+        self.has_live_exit(tables, tails, end)
+    }
+
+    fn has_live_exit(
+        &self,
+        tables: &QuestTables,
+        tails: &BTreeMap<QuestId, &InactiveTail>,
+        end: &SubQuestRow,
+    ) -> bool {
+        let Some(reader) = tables.subs.get(self.reader_id) else {
+            return false;
+        };
+        if reader.main == end.main
+            || reader.accept.is_none()
+            || end.accept.is_none()
+            || tails.contains_key(&reader.id)
+            || tails.contains_key(&end.id)
+            || !end
+                .finish_exec
+                .iter()
+                .any(|action| reader.global_handoff(action).is_some())
+        {
+            return false;
+        }
+
+        tables.subs_of(end.main).iter().all(|&id| {
+            if let Some(review) = tails.get(&id) {
+                return review.finish_id == end.id
+                    && review
+                        .retired_branch
+                        .as_ref()
+                        .is_some_and(|branch| branch.reader_id == reader.id);
+            }
+            id == end.id
+                || tables.subs.get(id).is_some_and(|row| {
+                    row.order < end.order && !row.finish_parent && row.accept.is_some()
+                })
+        })
+    }
 }
 
 /// The terminal hands control back to another quest through a flag, not a state edge.
@@ -332,10 +426,11 @@ pub(crate) fn validate(
         let begin = step.accept.iter().flat_map(|accept| &accept.begin_exec);
         let execs = begin.chain(&step.finish_exec).chain(&step.fail_exec);
         for target in execs.filter_map(rollback_target) {
-            if tails
-                .get(&target)
-                .is_some_and(|review| review.detached.is_some() || review.unbound_plot.is_some())
-            {
+            if tails.get(&target).is_some_and(|review| {
+                review.detached.is_some()
+                    || review.unbound_plot.is_some()
+                    || review.retired_branch.is_some()
+            }) {
                 return Err(PackError::Invalid {
                     path: PATH.to_owned(),
                     row: 0,
@@ -375,6 +470,53 @@ impl InactiveTail {
             return Err("expected a terminal of the same non-repeating parent");
         }
 
+        if let Some(branch) = &self.retired_branch {
+            if !branch.matches(tables, tails, step, end) {
+                return Err("retired branch or terminal flag handoff changed");
+            }
+            return self.check_branch_readers(tables, step, branch);
+        }
+
+        self.check_tail(tables, tails, step, end)
+    }
+
+    fn check_branch_readers(
+        &self,
+        tables: &QuestTables,
+        step: &SubQuestRow,
+        branch: &RetiredBranch,
+    ) -> Result<(), &'static str> {
+        if self.accept_after.is_some()
+            || self.discarded_desc_hash.is_some()
+            || self.archived.is_some()
+            || self.detached.is_some()
+            || self.unbound_plot.is_some()
+            || referenced(tables, step.id, self.inactive_talk)
+        {
+            return Err("retired branch has other readers or reviews");
+        }
+
+        if let Some(id) = self.inactive_talk {
+            if branch.goal.kind.known() != Some(QuestContentType::CompleteTalk)
+                || branch.goal.params.first() != Some(&i64::from(id.0))
+            {
+                return Err("retired talk must be the isolated step's own goal");
+            }
+
+            let talk = tables.talk.talks.get(id).ok_or("missing leaf talk")?;
+            self.check_leaf(talk, tables, step)?;
+        }
+
+        Ok(())
+    }
+
+    fn check_tail(
+        &self,
+        tables: &QuestTables,
+        tails: &BTreeMap<QuestId, &Self>,
+        step: &SubQuestRow,
+        end: &SubQuestRow,
+    ) -> Result<(), &'static str> {
         if let Some(plot) = &self.unbound_plot {
             if self.accept_after.is_some()
                 || self.inactive_talk.is_some()
@@ -522,9 +664,10 @@ impl InactiveTail {
             || !tables
                 .accept_candidates(QuestCondType::CompleteTalk, key)
                 .is_empty()
-            || !tables
+            || tables
                 .content_candidates(QuestContentType::CompleteTalk, key)
-                .is_empty()
+                .iter()
+                .any(|&quest| self.retired_branch.is_none() || quest != self.sub_id)
         {
             return Err("talk is not an isolated reader of this inactive step");
         }

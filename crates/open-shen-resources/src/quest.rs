@@ -1183,6 +1183,59 @@ mod tests {
     }
 
     #[test]
+    fn a_retired_branch_requires_an_isolated_goal_and_a_live_flag_handoff() {
+        let review = r#"[{"subId":102,"finishId":101,"retiredBranch":{
+            "order":2,"descHash":1234,"readerId":201,"exit":true,
+            "goal":{"type":"QUEST_CONTENT_COMPLETE_TALK","param":[102,0]},
+            "notify":{"type":"QUEST_EXEC_NOTIFY_GROUP_LUA","param":["3","42"]}}}]"#;
+        let check = |change: fn(&mut SubQuestRow, &mut SubQuestRow, &mut SubQuestRow)| {
+            let mut reader = sub(201, 2, 1, vec![]);
+            reader.finish_cond.push(QuestContent {
+                kind: TypeName::Known(QuestContentType::QuestGlobalVarEqual),
+                params: vec![501, 9],
+                ..Default::default()
+            });
+
+            let quests = tail_case(|end, retired| {
+                end.finish_exec = vec![exec(QuestExecType::SetQuestGlobalVar, ["501", "9"])];
+                retired.accept = None;
+                retired.finish_parent = true;
+                retired.desc_text_map_hash = 1234;
+                retired.finish_cond.push(QuestContent {
+                    kind: TypeName::Known(QuestContentType::CompleteTalk),
+                    params: vec![102, 0],
+                    ..Default::default()
+                });
+                retired.finish_exec = vec![exec(QuestExecType::NotifyGroupLua, ["3", "42"])];
+                change(end, retired, &mut reader);
+            });
+
+            let mut rows = quests.subs.iter().cloned().collect::<Vec<_>>();
+            rows.push(reader);
+            let subs = Table::from_rows("subs", rows).unwrap();
+            let quests = QuestTables::new(quests.mains, subs, Table::default(), Table::default());
+
+            inactive_tail::validate(&quests, serde_json::from_str(review).unwrap())
+        };
+
+        assert!(check(|_, _, _| {}).is_ok());
+        assert!(check(|end, row, _| row.accept.clone_from(&end.accept)).is_err());
+        assert!(check(|_, row, _| row.order = 1).is_err());
+        assert!(check(|_, row, _| row.desc_text_map_hash = 5).is_err());
+        assert!(check(|_, row, _| row.finish_exec.clear()).is_err());
+        assert!(check(|_, row, _| row.finish_cond[0].params[0] = 101).is_err());
+        assert!(check(|_, _, reader| reader.finish_cond[0].params[1] = 3).is_err());
+        assert!(check(|end, _, _| end.finish_exec.clear()).is_err());
+        assert!(
+            check(|_, _, reader| {
+                reader.accept.as_mut().unwrap().conds =
+                    vec![cond(QuestCondType::StateEqual, &[102, 3])];
+            })
+            .is_err()
+        );
+    }
+
+    #[test]
     fn an_unbound_plot_requires_a_live_cross_parent_flag_handoff() {
         let review = r#"[{"subId":102,"finishId":101,"unboundPlot":{
             "order":2,"readerId":201,"terminalActions":[
