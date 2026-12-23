@@ -296,8 +296,8 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   non-zero state opens), `MODIFY_CLIMATE_AREA` (`SetClimateArea`: scene, area, climate type), `SET_GAME_TIME` (`request_game_time`, shared with the talk exec; a bad
   hour is midnight), `ADD_CUR_AVATAR_ENERGY` (`FillCurAvatarEnergy`),
   `REFRESH_GROUP_MONSTER` (`RefreshGroupMonster`, the group in `params[0]`),
-  `REGISTER_DYNAMIC_GROUP` (scene and group lists paired, a dungeon or non-player scene ends
-  them), `REGISTER_DYNAMIC_GROUP_ONLY` and `UNREGISTER_DYNAMIC_GROUP` (the first group's scene,
+  `REGISTER_DYNAMIC_GROUP` (paired lists for worlds, rooms and the solo owner's current
+  dungeon), `REGISTER_DYNAMIC_GROUP_ONLY` and `UNREGISTER_DYNAMIC_GROUP` (the first group's scene,
   `params[1]` 1 leaving the group until out of range, a 7.2 third param ignored),
   `REFRESH_WORLD_QUEST_FLOW_GROUP_SUITE`, `OPTIONAL_REVIVAL_TEAM` (`ReviveTeam`, the revival type
   picking the refill), `CREATE_PATTERN_GROUP` (`CreatePatternGroup`, the pattern at a dummy point

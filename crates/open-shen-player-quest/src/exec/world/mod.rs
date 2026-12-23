@@ -5,6 +5,7 @@ pub(super) mod scene;
 pub(super) mod vehicle;
 
 use open_shen_ecs::prelude::*;
+use open_shen_player_core::team::facts::WorldFacts;
 use open_shen_resources::QuestExec;
 use open_shen_types::{GroupId, Retcode, SceneId, SceneType, Uid};
 use tracing::debug;
@@ -137,9 +138,15 @@ pub(super) fn remove_pattern_group(cx: &mut ExecCx, exec: &QuestExec) -> Result<
     Ok(())
 }
 
+fn current_solo_group(cx: &ExecCx, scene: SceneId, group: GroupId) -> bool {
+    let reads = WorldReads::of(cx.world);
+    (reads.own_world)(cx.world, cx.uid)
+        && !WorldFacts::of(cx.world, cx.player).in_mp()
+        && (reads.cur_scene)(cx.world, cx.player) == Some(scene)
+        && (reads.group_scene)(cx.world, group) == Some(scene)
+}
+
 /// `params[0]` scenes and `params[1]` groups, paired.
-///
-/// A dungeon or non-player scene ends the list.
 pub(super) fn register_dynamic_group(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), ExecError> {
     let params = ExecParams::of(exec);
     let scenes = params.trimmed_list(0, &[','])?;
@@ -164,14 +171,17 @@ pub(super) fn register_dynamic_group(cx: &mut ExecCx, exec: &QuestExec) -> Resul
             continue;
         };
 
-        if !is_player_scene(row.scene_type) {
+        let group_id = GroupId(group);
+        let dungeon =
+            row.scene_type == SceneType::Dungeon && current_solo_group(cx, scene_id, group_id);
+        if !is_player_scene(row.scene_type) && !dungeon {
             return Err(ExecError::Refused(Retcode::FAIL));
         }
 
         let register = RegisterDynamicGroup {
             uid: cx.uid,
             scene_id,
-            group_id: GroupId(group),
+            group_id,
             revise_level,
             suite: InitSuite::Refresh,
         };
@@ -593,6 +603,60 @@ mod tests {
         assert!(matches!(dungeon, Err(ExecError::Refused(Retcode::FAIL))));
         assert!(matches!(uneven, Err(ExecError::BadParam { index: 1, .. })));
         assert!(matches!(short, Err(ExecError::MissingParam { index: 1 })));
+    }
+
+    fn dungeon_registration() -> Harness {
+        let mut harness = with_group_scenes();
+        harness.world.resource_mut::<WorldReads>().cur_scene = |_, _| Some(SceneId(20299));
+
+        harness
+    }
+
+    #[test]
+    fn the_solo_owner_can_register_a_group_of_the_current_dungeon() {
+        let mut harness = dungeon_registration();
+        run_exec(
+            &mut harness,
+            QUEST,
+            MAIN,
+            register_dynamic_group,
+            &["20299", "220299001", "4"],
+        )
+        .unwrap();
+
+        assert_eq!(
+            harness.intents(),
+            [registered(20299, 220299001, 4, InitSuite::Refresh)]
+        );
+    }
+
+    #[test]
+    fn dungeon_registration_refuses_guests_co_op_and_unrelated_scenes() {
+        let refused = |mut harness: Harness, group: &str| {
+            let result = run_exec(
+                &mut harness,
+                QUEST,
+                MAIN,
+                register_dynamic_group,
+                &["20299", group],
+            );
+
+            assert!(matches!(result, Err(ExecError::Refused(Retcode::FAIL))));
+            assert!(harness.intents().is_empty());
+        };
+
+        let mut guest = dungeon_registration();
+        guest.world.resource_mut::<WorldReads>().own_world = |_, _| false;
+        let mut party = dungeon_registration();
+        party.set_players(2);
+        let mut elsewhere = dungeon_registration();
+        elsewhere.world.resource_mut::<WorldReads>().cur_scene = |_, _| Some(SceneId(3));
+
+        refused(guest, "220299001");
+        refused(party, "220299001");
+        refused(elsewhere, "220299001");
+        refused(dungeon_registration(), "133003134");
+        refused(dungeon_registration(), "404");
     }
 
     #[test]
