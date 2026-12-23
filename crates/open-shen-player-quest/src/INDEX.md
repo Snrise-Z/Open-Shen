@@ -164,7 +164,7 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   7.2 `param_str` carries, read by `placed_point`, or the scene dummy point it names),
   `LEAVE_SCENE_RANGE_AND_ROOM` with `room_range` (the dummy point, then the rooms that never
   count as leaving),
-  `ENTER_MY_WORLD`, `ENTER_MY_WORLD_SCENE` (including entry into the named owned dungeon),
+  `ENTER_MY_WORLD`, `ENTER_MY_WORLD_SCENE` (including the owner's named room or dungeon),
   `ENTER_ROOM`, `ANY_MANUAL_TRANSPORT`,
   `SCENE_LEVEL_TAG_EQ`, `GAME_TIME_TICK` (official `isGameTimeTickParamMatch`), and the recovered
   `PRESENT_AT_SPECIFIC_SCENE` (entering `params[0]`, a transfer finishing in it, or standing in it
@@ -385,6 +385,8 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   `start_all` (official `tryStartAllQuest`, at login and on every level-up), and
   `retry_start_rollbacks` (a step refused for its start rollback accepted again once its start
   would hold).
+- `lifecycle/party.rs`: Restore the missing outdoor party on login after a paid mirror exit.
+- `lifecycle/reply.rs`: Login recovery of a guarded plot and talk in either input order.
 - `lifecycle/reward.rs`: `grant`, official `ParentQuest::finish`'s reward: the main's
   `rewardIdList[reward_index]` through player-core's grant as `QUEST_REWARD`, after the finished
   parent update.

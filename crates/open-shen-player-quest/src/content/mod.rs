@@ -794,6 +794,10 @@ pub(crate) fn apply_update(world: &mut World, player: Entity, event: &ContentEve
             && let Some(live) = book.quests.get_mut(&plot)
         {
             live.early_talk = Some(talk);
+            if data.quest().plot_reply(plot) == Some(talk) {
+                check_state(world, player, quest);
+                continue;
+            }
         }
 
         let cx = ContentCx {

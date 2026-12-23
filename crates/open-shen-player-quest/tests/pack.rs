@@ -269,13 +269,131 @@ fn login_keeps_an_early_reply_only_for_the_same_unfinished_plot() {
 
         finish_plot(&mut world, player, plot.0);
         settled(&mut world, &registry, &mut react);
-        let expected = if answered {
-            QuestState::Finished
-        } else {
-            QuestState::Unfinished
-        };
-        assert_eq!(state(&world, player, successor), expected);
+        if !answered {
+            assert_eq!(state(&world, player, plot), QuestState::Unfinished);
+            assert_eq!(state(&world, player, successor), QuestState::None);
+            on_talk(&mut world, player, NPC, reply).unwrap();
+            settled(&mut world, &registry, &mut react);
+        }
+
+        assert_eq!(state(&world, player, successor), QuestState::Finished);
     }
+}
+
+#[test]
+fn login_never_reopens_the_paid_repair_while_the_ballista_reply_is_missing() {
+    use open_shen_player_quest::proto::SubQuestBin;
+    use open_shen_player_quest::trigger::finish_plot;
+
+    if !has_story_routes() {
+        return;
+    }
+
+    let data = real_pack().unwrap();
+    let repair = QuestId(101505);
+    let plot = QuestId(101506);
+    let reply = QuestId(101515);
+    let saved = |id: QuestId, state: QuestState| SubQuestBin {
+        quest_id: id.0,
+        state: state.code(),
+        finish_progress: vec![u32::from(state == QuestState::Finished)],
+        ..Default::default()
+    };
+
+    for plot_seen in [false, true] {
+        let mut quests = vec![
+            saved(QuestId(101504), QuestState::Finished),
+            saved(repair, QuestState::Finished),
+        ];
+        if plot_seen {
+            quests.push(saved(plot, QuestState::Finished));
+            quests.push(saved(reply, QuestState::Unfinished));
+        } else {
+            quests.push(saved(plot, QuestState::Unfinished));
+        }
+
+        let bin = QuestCompBin {
+            parents: vec![ParentQuestBin { main_id: 1015, ..Default::default() }],
+            quests,
+            ..Default::default()
+        };
+        let (registry, mut world, mut react) = server(data.clone());
+        let player = registry
+            .restore_player(&mut world, UID, &saved_book(bin), WorldRole::Owner)
+            .unwrap();
+        set_prop(&mut world, player, PlayerProp::PlayerLevel, 60);
+        registry.run_player_hooks(&mut world, PlayerPhase::Login, player);
+        settled(&mut world, &registry, &mut react);
+        assert_eq!(state(&world, player, repair), QuestState::Finished);
+        assert_eq!(state(&world, player, plot), QuestState::Unfinished);
+        assert_eq!(state(&world, player, reply), QuestState::None);
+
+        on_talk(&mut world, player, NPC, TalkId(plot.0)).unwrap();
+        settled(&mut world, &registry, &mut react);
+        if !plot_seen {
+            assert_eq!(state(&world, player, plot), QuestState::Unfinished);
+            finish_plot(&mut world, player, plot.0);
+            settled(&mut world, &registry, &mut react);
+        }
+
+        assert_eq!(state(&world, player, reply), QuestState::Finished);
+        assert_eq!(
+            state(&world, player, QuestId(101510)),
+            QuestState::Unfinished
+        );
+    }
+}
+
+#[test]
+fn a_paid_mirror_exit_reopens_the_party_without_repeating_the_parent_reward() {
+    use open_shen_player_core::item::count;
+
+    let Some(data) = real_pack() else {
+        return;
+    };
+    let party = QuestId(500218);
+    let exit = QuestId(500220);
+    if data
+        .quest()
+        .subs
+        .get(exit)
+        .is_none_or(|row| row.finish_parent)
+    {
+        return;
+    }
+    assert!(data.quest().post_quests(QuestId(500216)).contains(&exit));
+
+    let main = MainQuestId(5002);
+    let paid = ParentQuestBin {
+        main_id: main.0,
+        state: ParentQuestState::Finished.code(),
+        children: [500216, exit.0]
+            .map(|id| (id, QuestState::Finished.code()))
+            .into(),
+        total_finish_count: 1,
+        ..Default::default()
+    };
+    let save = saved_parents(vec![paid]);
+    let (registry, mut world, mut react) = server(data);
+    let player = registry
+        .restore_player(&mut world, UID, &save, WorldRole::Owner)
+        .unwrap();
+    set_prop(&mut world, player, PlayerProp::PlayerLevel, 60);
+    registry.run_player_hooks(&mut world, PlayerPhase::Login, player);
+    settled(&mut world, &registry, &mut react);
+    assert_eq!(state(&world, player, party), QuestState::Unfinished);
+    let next = QuestId(500301);
+    assert_eq!(state(&world, player, next), QuestState::None);
+
+    let primogems = ItemId(201);
+    let before = count(&world, player, primogems);
+    on_talk(&mut world, player, NPC, TalkId(party.0)).unwrap();
+    settled(&mut world, &registry, &mut react);
+    let book = world.get::<QuestBook>(player).unwrap();
+    assert_eq!(book.parent(main).unwrap().total_finish_count, 1);
+    assert_eq!(state(&world, player, party), QuestState::Finished);
+    assert_eq!(state(&world, player, next), QuestState::Unfinished);
+    assert_eq!(count(&world, player, primogems), before);
 }
 
 fn story_save(completed: &[(u32, u32)]) -> SaveEnvelope {
@@ -286,10 +404,14 @@ fn story_save(completed: &[(u32, u32)]) -> SaveEnvelope {
         total_finish_count: 1,
         ..ParentQuestBin::default()
     });
-    let bin = QuestCompBin {
-        parents: parents.collect(),
-        ..QuestCompBin::default()
-    };
+    saved_parents(parents.collect())
+}
+
+fn saved_parents(parents: Vec<ParentQuestBin>) -> SaveEnvelope {
+    saved_book(QuestCompBin { parents, ..QuestCompBin::default() })
+}
+
+fn saved_book(bin: QuestCompBin) -> SaveEnvelope {
     let blob = StoredBlob {
         schema: QUEST_BOOK.schema,
         data: bin.encode_to_vec().into(),

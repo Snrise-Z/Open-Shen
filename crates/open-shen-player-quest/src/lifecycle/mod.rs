@@ -1,5 +1,7 @@
 //! Accept, start, finish, fail, remove, parent ends and rollback.
 
+mod party;
+mod reply;
 mod reward;
 
 use std::collections::BTreeSet;
@@ -712,19 +714,25 @@ fn finish_parent(world: &mut World, player: Entity, main: MainQuestId) -> Result
         .get_mut(&main)
         .filter(|parent| parent.state == ParentQuestState::None)
         .ok_or(QuestError::ParentNotLive(main))?;
+    let paid = party::paid_early(parent);
     parent.state = ParentQuestState::Finished;
     parent.children.extend(children.iter().copied());
-    parent.total_finish_count = parent.total_finish_count.saturating_add(1);
-    parent.today_finish_count = parent.today_finish_count.saturating_add(1);
-    parent.last_finish_time_secs = now;
-    parent.quest_vars = ParentQuest::new(main).quest_vars;
-    inference::clear(parent);
+    if !paid {
+        parent.total_finish_count = parent.total_finish_count.saturating_add(1);
+        parent.today_finish_count = parent.today_finish_count.saturating_add(1);
+        parent.last_finish_time_secs = now;
+        parent.quest_vars = ParentQuest::new(main).quest_vars;
+        inference::clear(parent);
+        run_end_execs(world, player, main, ParentQuestState::Finished);
+    }
 
-    run_end_execs(world, player, main, ParentQuestState::Finished);
     notify::send_parent_update(world, player, main);
-    reward::grant(world, player, main);
-    unlock_picture(world, player, main);
-    emit_parent_state(world, player, main, ParentQuestState::Finished);
+    if !paid {
+        reward::grant(world, player, main);
+        unlock_picture(world, player, main);
+        emit_parent_state(world, player, main, ParentQuestState::Finished);
+    }
+
     open_state::recheck(world, player, CondKind::MainQuestFinished);
     let removes = config_children.into_iter().map(|quest| QuestOp::Remove {
         quest,
@@ -1038,9 +1046,11 @@ pub(crate) fn check_state(world: &mut World, player: Entity, quest: QuestId) {
     }
 
     match settle(&row, live) {
-        Settle::Finish => push(world, player, QuestOp::Finish { quest }),
+        Settle::Finish if !reply::waiting(data.quest(), live) => {
+            push(world, player, QuestOp::Finish { quest });
+        }
         Settle::Fail => push(world, player, QuestOp::Fail { quest }),
-        Settle::Stay => {}
+        Settle::Finish | Settle::Stay => {}
     }
 }
 
@@ -1091,6 +1101,10 @@ pub(crate) fn refresh_on_login(world: &mut World, player: Entity) {
 
     coop::repair_point(world, player);
     rollback_all(world, player);
+    if let Err(error) = party::resume(world, player) {
+        warn!("could not resume the outdoor party: {error}");
+    }
+
     accept_by_cond(world, player);
     crate::cond::meet::check_all(world, player);
     start_all(world, player);
@@ -1121,21 +1135,17 @@ fn rollback_all(world: &mut World, player: Entity) {
         let Some(to) = last_live_rewind(data.quest(), book, main) else {
             continue;
         };
-        let reply = book
-            .quest(to)
-            .filter(|live| live.state == QuestState::Unfinished)
-            .and_then(|live| live.early_talk)
-            .filter(|&talk| data.quest().reply_plot(talk) == Some(to));
-
-        push(world, player, QuestOp::LoginRollback { main, to });
-
-        // Login recreates the anchor, but the client need not repeat its earlier reply.
-        if let Some(talk) = reply
-            && let Some(mut book) = world.get_mut::<QuestBook>(player)
-            && let Some(live) = book.quests.get_mut(&to)
-            && live.state == QuestState::Unfinished
+        if let Some(window) = reply::Window::at(data.quest(), book, to)
+            && check_rollback(world, player, main, to).is_ok()
         {
-            live.early_talk.get_or_insert(talk);
+            window.resume(world, player);
+            continue;
+        }
+
+        let pending = reply::Pending::at(data.quest(), book, to);
+        push(world, player, QuestOp::LoginRollback { main, to });
+        if let Some(pending) = pending {
+            pending.restore(world, player, to);
         }
     }
 }
