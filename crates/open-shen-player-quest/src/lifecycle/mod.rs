@@ -1115,11 +1115,27 @@ fn rollback_all(world: &mut World, player: Entity) {
     let data = tables(world);
 
     for main in mains {
-        let to = world
-            .get::<QuestBook>(player)
-            .and_then(|book| last_live_rewind(data.quest(), book, main));
-        if let Some(to) = to {
-            push(world, player, QuestOp::LoginRollback { main, to });
+        let Some(book) = world.get::<QuestBook>(player) else {
+            break;
+        };
+        let Some(to) = last_live_rewind(data.quest(), book, main) else {
+            continue;
+        };
+        let reply = book
+            .quest(to)
+            .filter(|live| live.state == QuestState::Unfinished)
+            .and_then(|live| live.early_talk)
+            .filter(|&talk| data.quest().reply_plot(talk) == Some(to));
+
+        push(world, player, QuestOp::LoginRollback { main, to });
+
+        // Login recreates the anchor, but the client need not repeat its earlier reply.
+        if let Some(talk) = reply
+            && let Some(mut book) = world.get_mut::<QuestBook>(player)
+            && let Some(live) = book.quests.get_mut(&to)
+            && live.state == QuestState::Unfinished
+        {
+            live.early_talk.get_or_insert(talk);
         }
     }
 }

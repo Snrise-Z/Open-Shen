@@ -230,6 +230,54 @@ fn a_talk_offer_waits_for_the_named_conversation_and_counts_it_once() {
     );
 }
 
+#[test]
+fn login_keeps_an_early_reply_only_for_the_same_unfinished_plot() {
+    use open_shen_player_quest::trigger::finish_plot;
+
+    if !has_story_routes() {
+        return;
+    }
+
+    let data = real_pack().unwrap();
+    let plot = QuestId(101404);
+    let successor = QuestId(101407);
+    let reply = TalkId(101404);
+    for answered in [false, true] {
+        let (registry, mut world, mut react) = server(data.clone());
+        let player = registry
+            .restore_player(&mut world, UID, &SaveEnvelope::default(), WorldRole::Owner)
+            .unwrap();
+        set_prop(&mut world, player, PlayerProp::PlayerLevel, 60);
+        force_accept(&mut world, player, QuestId(101403), Gate::Honour).unwrap();
+        on_talk(&mut world, player, NPC, TalkId(101403)).unwrap();
+        settled(&mut world, &registry, &mut react);
+        assert_eq!(state(&world, player, plot), QuestState::Unfinished);
+        if answered {
+            on_talk(&mut world, player, NPC, reply).unwrap();
+            settled(&mut world, &registry, &mut react);
+        }
+
+        let save = registry.extract_player(&mut world, UID).unwrap();
+        let (registry, mut world, mut react) = server(data.clone());
+        let player = registry
+            .restore_player(&mut world, UID, &save, WorldRole::Owner)
+            .unwrap();
+        registry.run_player_hooks(&mut world, PlayerPhase::Login, player);
+        settled(&mut world, &registry, &mut react);
+        assert_eq!(state(&world, player, plot), QuestState::Unfinished);
+        assert_eq!(state(&world, player, successor), QuestState::None);
+
+        finish_plot(&mut world, player, plot.0);
+        settled(&mut world, &registry, &mut react);
+        let expected = if answered {
+            QuestState::Finished
+        } else {
+            QuestState::Unfinished
+        };
+        assert_eq!(state(&world, player, successor), expected);
+    }
+}
+
 fn story_save(completed: &[(u32, u32)]) -> SaveEnvelope {
     let parents = completed.iter().map(|&(main_id, step)| ParentQuestBin {
         main_id,
