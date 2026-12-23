@@ -947,6 +947,12 @@ impl<'a> Walk<'a> {
                 listed.into_iter().any(|talk| self.hear(step, talk))
             }
             Some(QuestContentType::FinishPlot) => {
+                if let Some(reply) = self.data.quest().plot_reply(step)
+                    && self.play(step, reply)
+                {
+                    return true;
+                }
+
                 let plot = content.params.first().copied().unwrap_or(0);
                 let plot = u32::try_from(plot).unwrap_or(0);
                 if plot == 0 || !self.spent.insert(Spent::Content(step, index)) {

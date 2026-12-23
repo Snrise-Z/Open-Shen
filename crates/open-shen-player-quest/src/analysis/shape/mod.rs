@@ -446,7 +446,12 @@ impl<'a> MainShape<'a> {
             for (index, content) in row.finish_cond.iter().enumerate() {
                 for anchor in self.talk_gate(step, content) {
                     let mut gate = self.finding(step, ShapeKind::TalkGate, anchor);
-                    gate.blocking = self.blocked_by(row, index);
+                    let paired = anchor
+                        .and_then(|plot| self.tables.plot_reply(plot))
+                        .is_some_and(|reply| {
+                            self.talk_of(content).is_some_and(|talk| talk.id == reply)
+                        });
+                    gate.blocking = !paired && self.blocked_by(row, index);
                     found.push(gate);
                 }
             }
