@@ -45,6 +45,8 @@ pub(crate) struct QuestAcceptRow {
     /// Server-only finish execs, run after the binout's own.
     #[serde(default, deserialize_with = "drop_padding")]
     pub finish_exec: Vec<QuestExec>,
+    #[serde(default, deserialize_with = "drop_padding")]
+    pub fail_exec: Vec<QuestExec>,
     /// Written onto the sub quest only while the binout's own comb is `LOGIC_NONE`.
     #[serde(default)]
     pub finish_cond_comb: LogicType,

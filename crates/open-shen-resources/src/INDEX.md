@@ -756,7 +756,7 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
 - `server/quest/accept.rs`: `AcceptData` and `OverlaySource` (`Curated` seen in game or
   maintainer-confirmed, `Inferred` hand-written and unchecked, `Extracted` server-only overlay
   rows), the optional
-  `Server/QuestAccept.json` overlay of accept conds, begin execs, finish execs (appended after
+  `Server/QuestAccept.json` overlay of accept conds, begin execs, finish and fail execs (appended after
   the binout's own), gain items (`{"itemId",
   "count"}`), the exclusive and shared NPC, exclusive place lists and priority (written only
   onto a sub quest listing none) and the finish and fail combs the 7.2 binout leaves

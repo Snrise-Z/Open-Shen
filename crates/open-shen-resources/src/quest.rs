@@ -885,6 +885,7 @@ fn attach_accept(subs: &mut [SubQuestRow], rows: Vec<QuestAcceptRow>) -> Result<
         let refresh_single_mode_only = accept.is_refresh_single_mode_only;
         let gain_items = accept.gain_items.iter().map(GainItem::to_count).collect();
         let finish_exec = mem::take(&mut accept.finish_exec);
+        let fail_exec = mem::take(&mut accept.fail_exec);
 
         if let Some(&index) = by_id.get(&accept.sub_id) {
             fill_npc_lists(&mut subs[index], &accept);
@@ -913,7 +914,8 @@ fn attach_accept(subs: &mut [SubQuestRow], rows: Vec<QuestAcceptRow>) -> Result<
 
         fill_comb(&mut sub.finish_cond_comb, finish_comb);
         fill_comb(&mut sub.fail_cond_comb, fail_comb);
-        append_finish_execs(&mut sub.finish_exec, finish_exec);
+        append_execs(&mut sub.finish_exec, finish_exec);
+        append_execs(&mut sub.fail_exec, fail_exec);
     }
 
     if orphans > 0 {
@@ -964,7 +966,7 @@ fn open_state_writes(exec: &QuestExec) -> Vec<(u32, u32)> {
 }
 
 /// After the binout's own, minus any it holds already, so a restated list never runs twice.
-fn append_finish_execs(own: &mut Vec<QuestExec>, overlay: Vec<QuestExec>) {
+fn append_execs(own: &mut Vec<QuestExec>, overlay: Vec<QuestExec>) {
     let binout = own.len();
     for exec in overlay {
         if !own[..binout].contains(&exec) {
@@ -1995,6 +1997,7 @@ mod tests {
             accept_cond: vec![cond(QuestCondType::StateEqual, &[1, 3])],
             begin_exec: Vec::new(),
             finish_exec: Vec::new(),
+            fail_exec: Vec::new(),
             finish_cond_comb: Default::default(),
             fail_cond_comb: Default::default(),
             gain_items: vec![GainItem { item_id: ItemId(1021), count: 1 }],
@@ -2032,6 +2035,7 @@ mod tests {
             accept_cond: Vec::new(),
             begin_exec: Vec::new(),
             finish_exec: Vec::new(),
+            fail_exec: Vec::new(),
             finish_cond_comb: Default::default(),
             fail_cond_comb: Default::default(),
             gain_items: vec![GainItem { item_id: ItemId(1021), count: 1 }],
@@ -2063,6 +2067,7 @@ mod tests {
             accept_cond: Vec::new(),
             begin_exec: Vec::new(),
             finish_exec: Vec::new(),
+            fail_exec: Vec::new(),
             finish_cond_comb: LogicType::Or,
             fail_cond_comb: LogicType::Or,
             gain_items: Vec::new(),
@@ -2095,6 +2100,7 @@ mod tests {
             accept_cond: Vec::new(),
             begin_exec: Vec::new(),
             finish_exec: Vec::new(),
+            fail_exec: Vec::new(),
             finish_cond_comb: Default::default(),
             fail_cond_comb: Default::default(),
             gain_items: Vec::new(),
@@ -2117,6 +2123,36 @@ mod tests {
     }
 
     #[test]
+    fn an_abort_rollback_follows_the_original_cleanup_without_repeating_it() {
+        let row: QuestAcceptRow = serde_json::from_str(
+            r#"{"subId":60017,"source":"Inferred","failExec":[
+                {"type":"QUEST_EXEC_UNREGISTER_DYNAMIC_GROUP","param":["133004154"]},
+                {},
+                {"type":"QUEST_EXEC_ROLLBACK_QUEST","param":["60020"]}
+            ]}"#,
+        )
+        .unwrap();
+        let cleanup = QuestExec {
+            kind: TypeName::Known(QuestExecType::UnregisterDynamicGroup),
+            params: vec!["133004154".into()],
+        };
+        let mut subs = [SubQuestRow {
+            id: row.sub_id,
+            fail_exec: vec![cleanup.clone()],
+            ..Default::default()
+        }];
+
+        attach_accept(&mut subs, vec![row]).unwrap();
+
+        let rollback = QuestExec {
+            kind: TypeName::Known(QuestExecType::RollbackQuest),
+            params: vec!["60020".into()],
+        };
+        assert_eq!(subs[0].fail_exec, [cleanup, rollback]);
+        assert!(subs[0].finish_exec.is_empty());
+    }
+
+    #[test]
     fn an_accept_row_s_finish_execs_follow_the_binout_s_own_and_skip_its_repeats() {
         let set = |var: &str| QuestExec {
             kind: TypeName::Known(QuestExecType::SetQuestGlobalVar),
@@ -2129,6 +2165,7 @@ mod tests {
             accept_cond: Vec::new(),
             begin_exec: Vec::new(),
             finish_exec: vec![set("9001"), set("9002"), set("9003"), set("9003")],
+            fail_exec: Vec::new(),
             finish_cond_comb: Default::default(),
             fail_cond_comb: Default::default(),
             gain_items: Vec::new(),
