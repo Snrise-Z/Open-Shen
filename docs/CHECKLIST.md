@@ -378,7 +378,9 @@ the suggested order of work, so put a new blocker where its fan-out puts it.
   data"), and the pack's groups newer than official 4.0 data carry members only, no triggers (079
   "Server group, block and scene Lua"). Workaround: `dynamicgroup reg`, then `quest finish` for a
   step a group would finish. The pack now carries 600404's register of 133507034 and the group's
-  monster death trigger (QST-71, run 2026-12-11); 600406 and 600407 still lack theirs.
+  monster death trigger (QST-71, run 2026-12-11). The 7.3 pack restores the furniture and the
+  borrowed workshop party for 600406 to 600409. Check the two cleanup prompts and return to the
+  previous team in the client (QST-389).
 - [ ] **C-55** Main 5000 stops at 500013: no group Lua in the pack sends its "500013" Lua notify
   (079 "Server group, block and scene Lua"). Past it, by console, the main completes. Tests:
   QST-91.
@@ -552,7 +554,7 @@ Setup batches first, then the rest by sub-area.
 - [ ] **QST 9.4** Quest objectives (contents) (8 tests): QST-42, QST-44, QST-47, QST-50, QST-212, QST-54, QST-55, QST-248, QST-216, QST-59
 - [ ] **QST 9.5** Quest effects (execs) (15 tests): QST-217, QST-62, QST-219, QST-64, QST-68, QST-69, QST-70, QST-74, QST-75, QST-222, QST-77, QST-71
 - [ ] **QST 9.6** Quest entities, quest teleports and world routes (6 tests): QST-79, QST-81, QST-82, QST-84
-- [ ] **QST 9.7** The startability gate and quest accept data (266 tests): QST-85, QST-316, QST-317, QST-318, QST-319, QST-320, QST-321, QST-322, QST-323, QST-324, QST-325, QST-326, QST-327, QST-328, QST-329, QST-330, QST-331, QST-332, QST-333, QST-334, QST-335, QST-336, QST-337, QST-340, QST-341, QST-342, QST-343, QST-344, QST-345, QST-346, QST-347, QST-348, QST-349, QST-350, QST-351, QST-352, QST-353, QST-354, QST-355, QST-356, QST-357, QST-358, QST-359, QST-360, QST-361, QST-362, QST-363, QST-364, QST-365, QST-366, QST-367, QST-368, QST-369, QST-370, QST-371, QST-372, QST-373, QST-374, QST-375, QST-376, QST-377, QST-378, QST-379, QST-380, QST-381, QST-382, QST-383, QST-384, QST-385, QST-87, QST-88, QST-224, QST-225, QST-286, QST-91, QST-92, QST-93, QST-94, QST-276, QST-278, QST-280, QST-284, QST-285, QST-299
+- [ ] **QST 9.7** The startability gate and quest accept data (278 tests): QST-85, QST-316, QST-317, QST-318, QST-319, QST-320, QST-321, QST-322, QST-323, QST-324, QST-325, QST-326, QST-327, QST-328, QST-329, QST-330, QST-331, QST-332, QST-333, QST-334, QST-335, QST-336, QST-337, QST-340, QST-341, QST-342, QST-343, QST-344, QST-345, QST-346, QST-347, QST-348, QST-349, QST-350, QST-351, QST-352, QST-353, QST-354, QST-355, QST-356, QST-357, QST-358, QST-359, QST-360, QST-361, QST-362, QST-363, QST-364, QST-365, QST-366, QST-367, QST-368, QST-369, QST-370, QST-371, QST-372, QST-373, QST-374, QST-375, QST-376, QST-377, QST-378, QST-379, QST-380, QST-381, QST-382, QST-383, QST-384, QST-385, QST-386, QST-387, QST-388, QST-389, QST-390, QST-87, QST-88, QST-224, QST-225, QST-286, QST-91, QST-92, QST-93, QST-94, QST-276, QST-278, QST-280, QST-284, QST-285, QST-299
 - [ ] **QST 9.8** NPC talks (4 tests): QST-97, QST-99, QST-100, QST-257, QST-294
 - [ ] **QST 9.9** Bargains (3 tests): QST-103, QST-104, QST-105
 - [ ] **QST 9.10** Item giving (4 tests): QST-106, QST-107, QST-108

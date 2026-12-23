@@ -10115,7 +10115,7 @@ Crates: player-quest (`exec/mod.rs`, `exec/`, `intent.rs`), game (seam `quest/ex
   - [x] **In-game:** `quest clear @<uid> 354` (35401 waits on 35505 finished), play to 35404 at `tp @<uid> 2291 213 -1124 3`; the airborne slime target spawns and killing it advances 35404.
   - [x] **In-game:** `quest clear @<uid> 360` far from Q360qq1 (36001 waits on 35403 finished), then `tp @<uid> 2193 216 -1129 3`; the hilichurl at 2187,-1149 is there and killing it finishes 36001.
   - [x] **In-game:** in Act III's 388, finish step 38801 (its plot after the 1062 trigger); the three monsters of group 133004015 (scene 3, near x 2318, z -71) appear, which its empty suite never spawned.
-- [x] **QST-71** Dynamic group execs (loading is WLD-114, the revise level WLD-375): `REGISTER_DYNAMIC_GROUP` (scene and group lists paired, a dungeon or non-player scene ending them; the group then refreshed to its init suite), `REGISTER_DYNAMIC_GROUP_ONLY` and `UNREGISTER_DYNAMIC_GROUP` (now, or once out of range when `params[1]` is 1), each with the quest's revise level; the owner's login clears dynamic saves its rollbacks unregistered.
+- [x] **QST-71** Dynamic group execs (loading is WLD-114, the revise level WLD-375): `REGISTER_DYNAMIC_GROUP` (scene and group lists paired, the group refreshed to its init suite; a dungeon group must belong to the solo owner's current scene), `REGISTER_DYNAMIC_GROUP_ONLY` and `UNREGISTER_DYNAMIC_GROUP` (now, or once out of range when `params[1]` is 1), each with the quest's revise level; the owner's login clears dynamic saves its rollbacks unregistered.
   - unit-tested: player-quest `register_dynamic_group_pairs_scenes_with_groups_and_stops_at_a_dungeon`, `register_dynamic_group_only_finds_the_scene_of_its_first_group`, `unregister_dynamic_group_waits_for_range_only_on_a_non_zero_params_1`
   - partial: the third param of 27 7.2 `UNREGISTER_DYNAMIC_GROUP` uses, a `QuestPlaceConfigData` place (059 open question, 12-01), is ignored / what the out-of-range unregister does with the place
   - waiting: server data (079 "Post-3.4 quest, talk and watcher server types": what the out-of-range unregister does with its quest place)
@@ -10515,6 +10515,26 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
 - [x] **QST-385** Final battle support and recovery follow committed boss phases.
   - [ ] **In-game:** select and use support actions in all four sectors. Reconnect during a transfer, collect one orb and reconnect again. Check the landing and remaining orbs without repeating the previous wave.
   - [ ] **In-game:** reach the loading cue, return to the manual conversation and approach the final form. Check targeting and support controls, then the last attack and original ending signal.
+- [x] **QST-386** Solo dungeon and rewind interactions remain available without advancing on arrival.
+  - unit-tested: player-quest `the_solo_owner_can_register_a_group_of_the_current_dungeon`, `dungeon_registration_refuses_guests_co_op_and_unrelated_scenes`
+  - [ ] **In-game:** collect three flames, check the stadium podium before and after paying all three, and continue through the award ceremony. Try again after a dungeon exit.
+  - [ ] **In-game:** resume at the cabin clues, the fire and each hunt marker on a cold login. Then take one water sample at the waterfall, leave and re-enter before handing it to Eide. Check for duplicates.
+  - [ ] **In-game:** finish the tower gate conversation and follow the marker. Clear the pot camp before the plot, return to fight the quest camp, and play the second squad encounter through both waves.
+- [x] **QST-387** Interrupted plots and early conversations keep their own checkpoint and clock window.
+  - unit-tested: resources `an_abort_rollback_follows_the_original_cleanup_without_repeating_it`, player-quest `login_keeps_an_early_reply_only_for_the_same_unfinished_plot`
+  - [ ] **In-game:** interrupt the city approach, statue check and contact disguise separately. Retry without logging out. The city marker, waypoint and contact conversation should each still be required.
+  - [ ] **In-game:** reconnect during the offerings and the wall repair with and without a reply. Try the banquet with and without skipping the plot and change the clock after the last conversation.
+  - [ ] **In-game:** retreat from the lab and re-enter. Repeat with the exit and the last plot in either order. Check that only the real retreat rewinds the encounter.
+- [x] **QST-388** The repeat shift can fund both the prison purchase and a later paid break.
+  - [ ] **In-game:** after boxing, earn coupons through the afternoon machine and its report. Purchase at 3300, try the unaffordable break, earn another wage and retry. Repeat at 3700. Confirm both clues, summaries and the next morning.
+- [x] **QST-389** Trial and mirror teams remain available for the granting step, including a resumed workshop.
+  - unit-tested: player-quest `locked_grants_keep_the_named_trial_but_not_the_force_flag_or_v2_prefix`, `a_mirror_lends_only_trials_in_its_roster_not_the_dungeon_id`
+  - [ ] **In-game:** play the dancer and the memory battle, then the harbor, dive, opera and fire journey. Check the portrait and skill controls on each entry and the original party on departure or failure.
+  - [ ] **In-game:** indwell the Qucusaur at the guide, leave before talking and retry. At the workshop inspect the furniture, operate both cleanup prompts as Ineffa, reconnect and finish the book conversation to restore the party.
+  - [ ] **In-game:** check the support characters in both war choices, the ruins, laboratory, northern encounters, armory, mirror and abyss battle. Verify the right kit survives a quest update and leaves at the original release.
+- [x] **QST-390** Story opponents are replaced after non-combat loss and only their own phase or combat defeat counts.
+  - [ ] **In-game:** in the companion competition, both memories and both boss rooms, leave one opponent and retry. Verify the full score, no ally credit and the original phase conversations.
+  - [ ] **In-game:** interrupt the solo and allied defense and miss a shooting wave. Retry and defeat every opponent. Check aiming, dismount and the separate plot response before moving on to the next battle.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).

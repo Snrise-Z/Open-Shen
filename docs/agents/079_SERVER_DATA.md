@@ -7325,6 +7325,10 @@ another agent's entry except to add a dated line under it. Keep it to what such 
   the ability calls. Committed sectors can recover missed native movement. Compare real blinks
   and delayed transfers, including an interruption before the talk and a return to the last form.
 - **Recorded:** `[12-23-2026]` plan 104.
+- `[12-23-2026]` plan 105: the two melee waves in 20400 and 20401 and the four targets in
+  20394 use local rosters. Compare `SceneEntityAppearNotify` positions and monster IDs with
+  `GalleryStartNotify`, `GalleryStopNotify` reasons and the separate plot reports for a clear
+  and an interruption. The three gun stage times describe reinforcement, not successful shots.
 
 ### Vault cards, the shooting lesson and festival rings
 
