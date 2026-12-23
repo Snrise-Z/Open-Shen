@@ -78,6 +78,7 @@ pub struct ScenePoint {
     /// Unlocked from the start, checked after the saved sets.
     pub unlocked: bool,
     pub forbid_simple_unlock: bool,
+    pub remove_entity_if_locked: bool,
     /// The client builds no door until a group unfreezes the point.
     pub group_limit: bool,
     #[serde(rename = "type")]
@@ -221,6 +222,18 @@ mod tests {
         },
         "IFNMLHIOCPN": {}
     }"#;
+
+    #[test]
+    fn a_door_hidden_while_locked_is_not_necessarily_a_forbidden_simple_unlock() {
+        let point: ScenePoint = serde_json::from_str(
+            r#"{"$type":"DungeonEntry","removeEntityIfLocked":true,"dungeonIds":[1177]}"#,
+        )
+        .unwrap();
+
+        assert!(point.remove_entity_if_locked);
+        assert!(!point.forbid_simple_unlock);
+        assert!(!ScenePoint::default().remove_entity_if_locked);
+    }
 
     #[test]
     fn a_single_dungeon_entry_excludes_rotating_destinations_even_without_a_title() {
