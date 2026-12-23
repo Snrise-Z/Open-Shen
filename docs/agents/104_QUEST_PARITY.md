@@ -314,3 +314,33 @@ source and from a client sequence the isolated walker cannot reproduce.
   unresolved group actions. No previous finish was lost. The remaining 27 first stops include
   cross-parent choices and hidden listeners. There are 179 unresolved group actions and four
   structural findings. These counts are not a mobile completion rate.
+
+[12-23-2026] (16:28:00) Story inputs and encounter recovery:
+
+- Reviewed the 4,267 children of 256 direct parents, including 508 Lua finish conditions.
+  A block file alone did not make 703007 playable. Scene 3 omitted block 3720. The conversation
+  now brings in the four partners and trial 235 separately from the nine actual attackers.
+  Forty single-wave objectives with 170 original enemies now start at the matching objective.
+  A live opponent's entity distinguishes a defeat from a stale or noncombat disappearance.
+- The vault talk removed up to two cards but did not check admission. The desk and cabinet
+  now give one each through their own completed pickups. The reader checks both objectives so
+  an older recorded desk interaction needs no fabricated item. The alarm starts its eleven
+  guards only after the conversation. Both pickup orders reached the following talk in replay.
+- The shooting traveler now takes the field without joining a preset. The original dungeon
+  release, leaving and defeat restore the team. Re-entry checks the recorded unlock and live
+  objective. Both drawings need their real chest interactions. Train doors return to a closed
+  state with a usable button. Opening the door is still a separate action.
+- The ferry and three guide worktops preserve the original plot and actual dungeon doors.
+  The race keeps the four gate pairs separate from its plot and reaches the underground talk
+  after the hidden listener fails. The festival replay used ten configured self-breaks and
+  the follow-up reply. It did not test a natural timeout. Three battlefield galleries recover
+  their controls without providing a tactical victory. The final gallery has its support
+  groups and a bounded landing recovery. See [remaining data](079_SERVER_DATA.md#vault-cards-the-shooting-lesson-and-festival-rings).
+- No original parent goal changed. All 256 still pass admission. Independent finishes rose
+  from 229 to 231 (4005 and 6027), 185 without missing groups. No previous pass was lost.
+  There are 25 first stops, four talk findings and 177 unresolved actions on 91 groups in
+  50 parents. All match finish or failure actions. A follow-up can still depend on them.
+- Workspace: 20,151 passed, 57 ignored. Pack checks: 98 quest, 21 game, four Lua, three load
+  and one share check. Separate runs passed 73 save and route cases, 166 game-plugin cases and
+  162 standalone Lua cases. Replays supply positions, combat inputs and plots. QST-380 through
+  QST-385 add 16 pending client checks. No mobile playthrough was run.

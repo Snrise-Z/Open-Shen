@@ -7312,12 +7312,39 @@ another agent's entry except to add a dated line under it. Keep it to what such 
   tactical escort's enemies. The 20402 chase uses four ordered traces plus the original plot.
   The sled stops for three timed worktop inputs and checks the rider on arrival. The wave size,
   trace placements, intermediate stops and prompts are reconstructions. Check the earlier
-  tactical escort, town shooting and allied defense separately. Their scripts are still missing.
+  tactical escort, town shooting and allied defense separately. The three gallery controllers
+  restore input and cleanup. The four board plots have manual talks. No recovered roster ties
+  the early combat phases to wave counts, positions or a server-issued victory.
 - **Movement limits:** the magnetic rail identifiers and the dream's ocean current are unknown.
   Local point arrays support a manual ride along the five rail actors and a moving deck between
   the two banks of polluted blocks. Neither supplies a client skill value, shot or QTE success.
   Verify the real attachment, aiming, collision and landing before treating them as equivalent.
 - **Last battle:** the training bomb fuse, sector waves, orb locations and charge per kill are
   local parameters. Check the actual bomb's lethal effect, sector transfers, support skill grants
-  and final form's combat-end event. Simulating the player position only tests the receiver.
+  and final form's combat-end event. The gallery now binds support and selection skills from
+  the ability calls. Committed sectors can recover missed native movement. Compare real blinks
+  and delayed transfers, including an interruption before the talk and a return to the last form.
+- **Recorded:** `[12-23-2026]` plan 104.
+
+### Vault cards, the shooting lesson and festival rings
+
+- **Plans:** `104_QUEST_PARITY.md`, player-quest, world-gadget and the 7.3 resource pack.
+- **Missing:** the desk item grant, the exact time of the shooting team swap, the festival's
+  timeout, path of the ferry between the two route markers and two rescue roster assignments.
+- **Why server-side:** the same pair of vault card models and take options appear at two places.
+  The bag limit and removal name two cards, but only the cabinet has an explicit grant. A saved
+  desk pickup can predate that grant. The end of a shooting lesson releases a dungeon team,
+  while granting a formal avatar by itself leaves the selected team on the field.
+- **Packets:** compare `QuestProgressUpdateNotify`, `StoreItemChangeNotify`, `AvatarAddNotify`,
+  `SceneTeamUpdateNotify`, `GalleryStartNotify`, `GalleryStopNotify`, `AbilityInvocationsNotify`
+  and actual landings. Record only step, actor, option, count, timing, phase and outcome.
+- **Derivation:** confirm each pickup order, the reader and separate guard talk. Compare the
+  current avatar before and after the shooting conversation and on the next entry. Record the
+  self-break ability of each toy. Distinguish cancellation, an actual time limit and the final
+  reply. The five seconds of preparation are not a playing deadline.
+- **Recoverable:** partial. One card per completed pickup and a temporary lock of the matching
+  owned traveler are local inferences. The ring challenge can recognize ten configured breaks
+  and a partial timeout but has no known playing duration. The ferry uses the two story points
+  with a local midpoint and speed. Two mutually exclusive rescues share a signal. The survivor
+  refresh of group 026 places the corresponding fight with 027 rather than 089 by inference.
 - **Recorded:** `[12-23-2026]` plan 104.

@@ -10493,6 +10493,28 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
 - [x] **QST-379** Training and the final encounter keep their original combat and dialogue handoffs.
   - [ ] **In-game:** watch the three fused bombs and deflect one into the training device. Check an early hit, a missed explosion, the next attempt and the combat source at destruction.
   - [ ] **In-game:** verify the four sector transfers, three separate orbs, exit and team loading. Talk before approaching the last form. Check support skills, charge from defeated enemies and the boss's own end signal.
+- [x] **QST-380** A story encounter waits for its objective and tracks each opponent's live entity.
+  - [ ] **In-game:** approach the four city fights before their respective talks. Enter each fight, leave one enemy alive and return. Check that only defeating the full roster moves the objective.
+  - [ ] **In-game:** do both rescue choices on separate saves. Check the fight near the survivor, the following talk, and all three material fights inside the mausoleum. Return after a partial clear.
+  - [ ] **In-game:** reach the northern front by train, finish the conversation, fight the nine attackers with the trial character and check the four partners do not count as enemies. Retry after leaving range.
+- [x] **QST-381** Two vault card pickups, presentation at the reader, opening and the alarm are separate actions.
+  - [ ] **In-game:** inspect the desk and take its card. Try the reader, take the other card and place both. Open the door, hear the alarm and clear the guards. The following conversation should remove both cards.
+  - [ ] **In-game:** take the cabinet card first. Repeat the pickup, try the reader and return to the desk. Verify that neither interaction grants a duplicate or substitutes for the other.
+  - [ ] **In-game:** resume after an older desk pickup, then during the guard fight. Check the available actions and the original post-battle conversation without an automatic item grant or completion.
+- [x] **QST-382** The shooting tutorial fields the owned traveler for the train lesson and restores the preset.
+  - [ ] **In-game:** play both traveler variants. Re-enter the train after a defeat and a reload, then leave and finish the last conversation on separate attempts. Verify actual weapon, ammunition, controls and team restoration.
+  - [ ] **In-game:** use each of the three carriage doors, break the barrels, remove the hook and collect both drawings. Try consuming a target before its step. Check that a retry is possible and both final fights wait for the player.
+- [x] **QST-383** The ferry and mirror guides take a passenger to the next interaction.
+  - [ ] **In-game:** board the Navia Line from the story marker, fall off before the midpoint, reboard and reach the island. Check deck collision, route, arrival plot and both previously unlocked station alternatives.
+  - [ ] **In-game:** use both distant light guides and the race guide. Check button visibility at the guide, arrival at the right panel, destination selection and actual entry. A remote or stale press must not move the player.
+  - [ ] **In-game:** mount the fire course, miss a gate, retry and cross all four gate pairs. Check the clock, reconnect, original plot and underground speaker before the light trial opens.
+- [x] **QST-384** Festival rings and battlefield galleries use their own interaction and stop events.
+  - [ ] **In-game:** accept the ring game, aim and release at all ten toys. Check the answer and album stamp. Try a partial result, interruption, another invitation and leaving the festival without playing.
+  - [ ] **In-game:** enter the first battlefield and allied defense. Check the trial roster, skill choice, assist controls, interruption and cleanup. Neither an arrival nor a timeout should finish a plot.
+  - [ ] **In-game:** enter the town camera, use the firing controls, let one attempt expire and return. Verify dismount, retry and the separate scene after the actual shooting plot.
+- [x] **QST-385** Final battle support and recovery follow committed boss phases.
+  - [ ] **In-game:** select and use support actions in all four sectors. Reconnect during a transfer, collect one orb and reconnect again. Check the landing and remaining orbs without repeating the previous wave.
+  - [ ] **In-game:** reach the loading cue, return to the manual conversation and approach the final form. Check targeting and support controls, then the last attack and original ending signal.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).
