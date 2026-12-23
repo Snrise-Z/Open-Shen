@@ -257,3 +257,26 @@ source and from a client sequence the isolated walker cannot reproduce.
   rotations, damage, actor state changes, skill calls and the dream QTE phase. No flight curve
   is recovered by setting that phase in a fixture. The end fight still lacks verified movement,
   level-bank callbacks and wave scheduling. QST-357 through QST-364 add 21 pending client checks.
+- [12-23-2026] Four early replies can now survive a save between the conversation and the end
+  of the plot. Only the next hidden step can use its own finished plot's saved reply. Earlier
+  saves without that evidence do not gain an invented conversation. Solo dungeon 164 can also
+  match the exact panel unlocked by the active step before departure would trigger a rewind.
+- The linked station quest 77134 now passes review. The pack identifies 27 retired steps by
+  their original goals, orders, description hashes and effects. A live exit still has to write
+  the precise flag the other parent reads. Five modified packs with mismatched or incomplete
+  reviews were rejected. The station plot, four battles, train investigation and final talk are
+  still separate. The actual terminal value survives saving and restoring the same player.
+- The resource changes cover 162 records across 46 parents including two linked world quests.
+  All 256 Archon parents remain admitted. Independent finishes rose from 220 to 228, those
+  without broken group actions from 180 to 183. No previous finish was lost. The 28 first stops
+  still include hidden listeners, cross-parent choices, inventory, plot zero, the four talk
+  guards and both kinds of solo panel. There are still four structural findings and 185 group
+  references to review. The counts do not measure how far a player can get on a phone.
+- Workspace: 20,143 passed, 57 ignored. Separate replays passed 73 quest and save cases, 84 game
+  cases plus the last lamp and bank desk, 44 controlled Lua cases and four pack compilation and
+  extraction checks. Advancing real platform timers while moving the owner reproduced unloading
+  of both the balloon and the shield. Both routes now finish with changing view anchors. The
+  replays supply positions, combat damage, ability and puzzle inputs, not client observations.
+- QST-365 through QST-374 add 27 unticked checks, three waiting on [northern battlefield data](079_SERVER_DATA.md#story-travel-and-the-northern-battlefield).
+  In particular 703316, 703330 and 703332 have no trustworthy encounter or chase controller.
+  No other arena's roster, finish marker or automatic success substitutes for those inputs.

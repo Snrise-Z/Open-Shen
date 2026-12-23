@@ -10436,6 +10436,46 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** try all three dream branches, inspect the knowledge fragment, focus the machine and place the next fragment in the fungi slot. Check flight, block removal and QTE input.
   - [ ] **In-game:** start the training device and dodge the laser and fan. Reflect a bomb, interrupt and retry. Only explosive destruction should advance.
   - [ ] **In-game:** play the matrix encounter through isolation, four sectors, return, duet and final form. Retry after a wipe and reconnect before the last attack. Check all parties and the intervening talk.
+- [x] **QST-365** A reply during an Archon plot can count for its next hidden step.
+  - [ ] **In-game:** finish the conversations during 101404, 101506 and 101511. With and without skipping the cutscene, the next objective should appear only after the plot ends.
+  - [ ] **In-game:** finish talk 200935 during 200904, reconnect before the plot ends and return. Check the handoff once, then retry without a reply and check it stays pending.
+- [x] **QST-366** The solo trial binds the departure point to the pass quest and separates both boards.
+  - [ ] **In-game:** leave 20261 without using the trial panel, retry and enter through point 1. Only the correct entry should keep the progress into 164.
+  - [ ] **In-game:** fight both pieces, cross to the second board and defeat the second pair. Retry after leaving each arena. Only the last talk should settle the trial.
+- [x] **QST-367** Arrival, interruption and alternate evidence use the original checkpoint or branch.
+  - [ ] **In-game:** fail a ruin dungeon, wipe at the city gate and leave the lift ride separately. Each action should return to its own checkpoint without a second failure.
+  - [ ] **In-game:** resume inside an already entered story room and instance, then outside. Only matching locations should restore arrival, without skipping the first objective.
+  - [ ] **In-game:** investigate both prison branches and try an incomplete set of clues. The extra evidence should be required only in its own branch.
+- [x] **QST-368** The linked station quest hands control back at each bureau milestone.
+  - [ ] **In-game:** reach the station from 7030, use its control and travel to the new city. The corresponding story objective should wait for the arrival scene.
+  - [ ] **In-game:** enter the bureau, fight all four groups and investigate the train. Check the intervening conversation and plot, then reconnect before the last dialogue.
+  - [ ] **In-game:** finish each of the two station endings on separate saves. Verify the return to the main story and a single settlement, including a return visit after the first threshold.
+- [x] **QST-369** The Natlan gathering and two gate encounters keep independent prerequisites.
+  - [ ] **In-game:** talk to two guests, revisit one and talk to a third. The party should become available only after three distinct replies and the venue interaction.
+  - [ ] **In-game:** attack the protected gate, fight both pairs, then break its shield. Check the door opens after the conversation, including after a failed attempt.
+  - [ ] **In-game:** clear the three saurians and reach the next chamber. Check the mimic's position, attack and defeat, then talk to Guthred with and without the earlier world quest.
+- [x] **QST-370** The escort, balloon and spiritways require separate movement evidence.
+  - [ ] **In-game:** let the shield get ahead, catch up and cross the fog. Resume at the fog and try both exit talks. Check the escort stays visible through its final stop.
+  - [ ] **In-game:** board the balloon, fall off, board again and stay on its deck to the destination. The balloon should remain visible and the next support area should unlock only on arrival.
+  - [ ] **In-game:** walk through each spiritway entrance, then use its totem and ride out. Check the actual vehicle, team value and guide update at both entrances.
+- [x] **QST-371** The ruins and passage module check the controls, enemies and actual landings.
+  - [ ] **In-game:** descend through both ruins, clear each floor, try an early console, then fire the cannon and cross the bridge. Check door collision and the investigation point.
+  - [ ] **In-game:** follow Ineffa, use the module on both trips and traverse the drain and lift. Retry a missed transfer. Distant controls and skipped landings should not count.
+- [x] **QST-372** Memory puzzles and the tree path use ordered actions and distinct encounters.
+  - [ ] **In-game:** play the six boards, exhaust the pawn's energy and restart at a checkpoint. Verify the conveyors, combat stops and reconnection mid-board.
+  - [ ] **In-game:** complete both academy encounters, follow the marker and walk the tree path. Skipping the intermediate stops should not open the end.
+  - [ ] **In-game:** clear each corruption cluster, miss a jump and retry the QTE. Check the landing and both exits before the following conversation.
+- [x] **QST-373** The dark fog, cable car and bank train verify progress along the route.
+  - [ ] **In-game:** escape the fog in both towers and through the lit platforms. Try a wrong lamp and a timeout, then finish from the reset point.
+  - [ ] **In-game:** board the cable car, miss its midpoint, then ride to the end. Verify the ordinary lift returns after leaving the story.
+  - [ ] **In-game:** take the bank train, leave it early and retry. Inspect the desk before collecting the card and check the inventory at the next door.
+- [ ] **QST-374** The northern battlefield, train blockade and sled pursuit lack verified encounter data.
+  - [ ] **In-game:** compare the tactical escort, town shooting and allied defense with their plot and actual enemy phases. Keep the tactical escort separate from the later blockade.
+    - waiting: server data (079 "Story travel and the northern battlefield")
+  - [ ] **In-game:** board at the station and reach the track obstruction. Record the actual attacking groups, retry behavior and transition to the next conversation.
+    - waiting: server data (079 "Story travel and the northern battlefield")
+  - [ ] **In-game:** follow the trail, hook the target and evade obstacles. Compare successful and missed prompts, a restart and the two separate pursuit endings.
+    - waiting: server data (079 "Story travel and the northern battlefield")
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).

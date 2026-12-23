@@ -7293,3 +7293,22 @@ another agent's entry except to add a dated line under it. Keep it to what such 
 - **Recoverable:** partial. Plugin tests can check event routing and refusal but not prove the
   client can produce a sequence or that a reconstructed position is reachable.
 - **Recorded:** `[12-22-2026]` plan 104.
+
+### Story travel and the northern battlefield
+
+- **Plans:** `104_QUEST_PARITY.md`, player-quest, game and the 7.3 resource pack.
+- **Missing:** the original balloon, cable car and bank train trajectories, fog timing, board
+  costs, gate and station spawn points, and the 20399 and 20402 battle and pursuit controllers.
+  The tactical escort, track obstruction and shooting gallery have different objectives.
+- **Why server-side:** the guide names a destination and the ability defines a possible effect.
+  Neither identifies who spawns the next wave, which input counts or when the ride can resume.
+- **Packets:** compare `QuestProgressUpdateNotify`, `PlayerEnterSceneNotify`, platform routes,
+  `ClientScriptEventNotify`, `AbilityInvocationsNotify`, `GadgetStateNotify` and combat deaths.
+  Record just stage, position, group, actor, action, order and result, including failed attempts.
+- **Derivation:** align arrivals with moving actors rather than the parked group's position.
+  For 703316 distinguish the train's arrival from the attackers' defeat. For 703330 record the
+  plot and chase separately, then compare missed and successful obstacle inputs for 703332.
+- **Recoverable:** partial. Story groups can bind existing actors, objectives and routes. The
+  7.3 pack lacks the actual 20399 and 20402 group definitions. A terminal marker, another
+  encounter's enemy count or an elapsed timer cannot establish victory.
+- **Recorded:** `[12-23-2026]` plan 104.
