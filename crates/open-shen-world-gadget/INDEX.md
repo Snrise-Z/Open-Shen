@@ -38,7 +38,8 @@ monster weapons and the monster death pipeline.
   after its `duration` on a wall timer, a living creature dies through `change_hp(SubKillSelf)`
   with its `kill_self_type` and its drop bans, then the target leaves with `VISION_DIE`, at once
   or, when it is dead, through `KillSelfLeave` queued behind the death pipeline, which leaves a
-  `Dying` target to that pipeline's own leave so its `OnDie` hooks run first.
+  `Dying` target to that pipeline's own leave so its `OnDie` hooks run first. An immediate
+  group gadget self-break can carry its invoked config ability without naming a killer.
 - `src/ability/mod.rs`: The gadget ability executors registered in `lib.rs`, official 3.4
   `AbilityComp` handlers: `CreateGadget` (`byServer` only, at the payload's pose and in its room,
   owned by the source or target, `AbilityGadget` filling `SceneGadgetInfo.ability_gadget`),

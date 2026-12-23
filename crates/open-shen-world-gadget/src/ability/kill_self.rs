@@ -1,13 +1,16 @@
 //! The `KillSelf` ability action.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use open_shen_ecs::prelude::*;
-use open_shen_resources::{ActionParams, ConfigAction, KillSelfParams, KillSelfType};
+use open_shen_resources::{
+    ActionParams, ConfigAbility, ConfigAction, KillSelfParams, KillSelfType,
+};
 use open_shen_types::LifeState;
-use open_shen_world_ability::{ExecCtx, ExecError};
+use open_shen_world_ability::{Abilities, ExecCtx, ExecError, Origin};
 use open_shen_world_combat::{FightProps, HpChange, HpOutcome, HpReason, Life, change_hp};
-use open_shen_world_group::group::FromGroup;
+use open_shen_world_group::group::{FromGroup, MemberKind};
 use open_shen_world_group::spawn::{RemoveMode, remove_member};
 use open_shen_world_scene::entity::despawn_entities;
 use open_shen_world_scene::ids::InScene;
@@ -43,7 +46,8 @@ pub(crate) fn kill_self(
     // Truncated to whole milliseconds, so a duration under 1 ms kills at once.
     let delay_ms = (params.duration * 1000.0) as i64;
     if params.duration <= 0.0 || delay_ms == 0 {
-        kill_now(world, ctx.target, params);
+        let ability = direct_gadget_ability(world, ctx);
+        kill_now(world, ctx.target, params, ability);
         return Ok(());
     }
 
@@ -63,8 +67,22 @@ pub(crate) fn kill_self(
     Ok(())
 }
 
+/// A gadget can break itself on a hit. Its ability names the cause, not the killer.
+fn direct_gadget_ability(world: &World, ctx: &ExecCtx) -> Option<Arc<ConfigAbility>> {
+    if ctx.sender.is_none() || ctx.entity != ctx.target || ctx.caster != ctx.target {
+        return None;
+    }
+
+    if world.get::<FromGroup>(ctx.target)?.kind != MemberKind::Gadget {
+        return None;
+    }
+
+    let instance = world.get::<Abilities>(ctx.caster)?.get(ctx.ability)?;
+    (instance.origin == Origin::Config).then(|| instance.config.clone())
+}
+
 fn on_timer(world: &mut World, fired: Fired) {
-    kill_now(world, fired.owner, &from_payload(fired.payload));
+    kill_now(world, fired.owner, &from_payload(fired.payload), None);
 }
 
 fn to_payload(params: &KillSelfParams) -> u64 {
@@ -106,7 +124,12 @@ impl Event for KillSelfLeave {}
 /// A living creature loses its HP.
 ///
 /// A dead target leaves behind its queued death, others at once.
-fn kill_now(world: &mut World, target: Entity, params: &KillSelfParams) {
+fn kill_now(
+    world: &mut World,
+    target: Entity,
+    params: &KillSelfParams,
+    ability: Option<Arc<ConfigAbility>>,
+) {
     if world.get_entity(target).is_err() {
         return;
     }
@@ -118,6 +141,7 @@ fn kill_now(world: &mut World, target: Entity, params: &KillSelfParams) {
                 .get::<FightProps>(target)
                 .map_or(0.0, FightProps::cur_hp);
             let change = HpChange {
+                ability,
                 kill_self_type: params.kill_self_type,
                 ban_drop: params.ban_drop || params.creature_ban_drop,
                 ban_hp_percentage_drop: params.ban_hp_percentage_drop,
@@ -233,6 +257,16 @@ mod tests {
     }
 
     fn act(harness: &mut Harness, target: Entity, params: KillSelfParams) {
+        invoke(harness, target, params, InstancedAbilityId(1), None);
+    }
+
+    fn invoke(
+        harness: &mut Harness,
+        target: Entity,
+        params: KillSelfParams,
+        ability: InstancedAbilityId,
+        sender: Option<open_shen_types::Uid>,
+    ) {
         let action = ConfigAction {
             kind: ActionKind::KillSelf,
             type_name: ConfigTypeName("KillSelf".into()),
@@ -245,12 +279,58 @@ mod tests {
             entity: target,
             caster: target,
             target,
-            ability: InstancedAbilityId(1),
+            ability,
             modifier: None,
             payload: &payload,
-            sender: None,
+            sender,
         };
         kill_self(&mut harness.world, &ctx, &action).unwrap();
+    }
+
+    #[test]
+    fn a_gadget_self_break_names_only_its_own_invoked_config() {
+        use open_shen_types::AbilityHash;
+        use open_shen_world_ability::{DEFAULT_OVERRIDE, Origin, add_ability};
+
+        use crate::testing::{WEAPON_ABILITY, weapon_ability_pack};
+
+        for (origin, sender) in [
+            (Origin::Config, None),
+            (Origin::Client, Some(OWNER)),
+            (Origin::Config, Some(OWNER)),
+        ] {
+            let source = camp();
+            let data = weapon_ability_pack(&[]);
+            let mut harness = Harness::with_data(&[(7, AT, source.as_str())], data);
+            let scene = harness.big_world();
+            harness.enter(OWNER, scene, AT);
+            let group = harness.group(scene, 7).unwrap();
+            let gadget = harness.gadget(group, 2).unwrap();
+            harness.give_hp(gadget, 50.0);
+            let ability = add_ability(
+                &mut harness.world,
+                gadget,
+                AbilityHash::of(WEAPON_ABILITY),
+                DEFAULT_OVERRIDE,
+                origin,
+            )
+            .unwrap();
+
+            invoke(
+                &mut harness,
+                gadget,
+                KillSelfParams::default(),
+                ability,
+                sender,
+            );
+            harness.settle();
+
+            let died = harness.events::<GadgetDied>();
+            let direct = origin == Origin::Config && sender.is_some();
+            assert_eq!(died.len(), 1);
+            assert_eq!(died[0].killer, None);
+            assert_eq!(died[0].ability.as_deref(), direct.then_some(WEAPON_ABILITY));
+        }
     }
 
     #[test]
