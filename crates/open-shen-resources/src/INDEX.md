@@ -779,7 +779,7 @@ The crate's modules. Everything is blocking file I/O; async callers use `spawn_b
   reader of the terminal flag before isolating a hidden plot with no effects or readers.
 - `server/quest/mod.rs`: Quest overlay module list.
 - `server/quest/support.rs`: `QuestSupport.json` checks disabled branches, hidden companions
-  and item reminders tied to an active step.
+  and item reminders tied to an active step. `reply_plot` matches a single hidden reply to its live Archon plot.
   `QuestTransition.json` binds region and chapter handoffs to the full guard and the next objective.
   `QuestPlotChoice.json` checks the global flag shared by a selection plot and its decision windows.
 - `server/quest/video_key.rs`: The optional `Server/QuestVideoKey.json` overlay (`parentQuestId`,

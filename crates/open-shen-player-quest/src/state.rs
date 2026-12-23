@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use open_shen_ecs::prelude::*;
-use open_shen_types::{ChapterId, DungeonId, MainQuestId, QuestId};
+use open_shen_types::{ChapterId, DungeonId, MainQuestId, QuestId, TalkId};
 
 /// The 7.2 client copies this many quest vars from every parent, where 3.4 kept 5.
 pub const QUEST_VAR_COUNT: usize = 40;
@@ -79,6 +79,8 @@ pub struct SubQuest {
     pub accept_time_secs: u32,
     pub start_time_secs: u32,
     pub start_game_minutes: u32,
+    /// The reply arrived before its plot ended. Rewinding the plot drops it too.
+    pub early_talk: Option<TalkId>,
     /// The row's `isMpBlock`, so the co-op checks walk the book without a table lookup.
     pub mp_block: bool,
     /// The row has a `banType`: the 7.2 client sends no `JoinPlayerSceneReq` while it runs.

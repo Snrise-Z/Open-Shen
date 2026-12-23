@@ -248,7 +248,11 @@ const fn official(
 /// Sorted by kind, the enum's declaration order, which a test keeps.
 pub(crate) static CONTENTS: &[ContentHandler] = &[
     official(QuestContentType::KillMonster, group::kill_monster, None),
-    official(QuestContentType::CompleteTalk, talk::complete_talk, None),
+    official(
+        QuestContentType::CompleteTalk,
+        talk::complete_talk,
+        Some(talk::early_reply),
+    ),
     official(QuestContentType::MonsterDie, group::monster_die, None),
     official(QuestContentType::FinishPlot, client::finish_plot, None),
     official(
@@ -764,6 +768,10 @@ pub(crate) fn apply_update(world: &mut World, player: Entity, event: &ContentEve
     let facts = WorldFacts::of(world, player);
     let data = tables(world);
     let handlers = Handlers::of(world);
+    let early_reply = match *event {
+        ContentEvent::Talk { talk } => data.quest().reply_plot(talk).map(|plot| (plot, talk)),
+        _ => None,
+    };
     let live = match readers(data.quest(), event) {
         Some(readers) => unfinished_of(world, player, &readers),
         None => unfinished(world, player),
@@ -778,6 +786,14 @@ pub(crate) fn apply_update(world: &mut World, player: Entity, event: &ContentEve
             && (!facts.in_own_world || is_single(world, player, data.quest(), row.main))
         {
             continue;
+        }
+
+        if let Some((plot, talk)) = early_reply
+            && plot == quest
+            && let Some(mut book) = world.get_mut::<QuestBook>(player)
+            && let Some(live) = book.quests.get_mut(&plot)
+        {
+            live.early_talk = Some(talk);
         }
 
         let cx = ContentCx {

@@ -1133,6 +1133,56 @@ mod tests {
     }
 
     #[test]
+    fn an_early_reply_belongs_only_to_the_hidden_step_immediately_after_its_plot() {
+        use open_shen_types::TalkId;
+
+        let talk = TalkId(105);
+        let link = |change: fn(&mut SubQuestRow, &mut SubQuestRow, &mut crate::TalkRow)| {
+            let mut plot = sub(101, 1, 1, vec![]);
+            plot.finish_cond.push(QuestContent {
+                kind: TypeName::Known(QuestContentType::FinishPlot),
+                params: vec![101, 0],
+                ..Default::default()
+            });
+            let mut next = sub(102, 1, 2, vec![cond(QuestCondType::StateEqual, &[101, 3])]);
+            next.show_type = crate::QuestShowType::Hidden;
+            next.finish_cond.push(QuestContent {
+                kind: TypeName::Known(QuestContentType::CompleteTalk),
+                params: vec![105, 0],
+                ..Default::default()
+            });
+            let mut reply = crate::TalkRow {
+                id: talk,
+                quest_id: plot.main,
+                begin_cond: vec![crate::TalkCond {
+                    kind: TypeName::Known(QuestCondType::StateEqual),
+                    params: vec!["101".into(), "2".into()],
+                }],
+                ..Default::default()
+            };
+            change(&mut plot, &mut next, &mut reply);
+
+            let mut quests = tables(vec![plot, next], vec![]);
+            let main = MainQuestRow { id: MainQuestId(1), ..Default::default() };
+            quests.mains = Table::from_rows("mains", vec![main]).unwrap();
+            quests.talk = TalkTables::new(Table::from_rows("talks", vec![reply]).unwrap());
+
+            quests.reply_plot(talk)
+        };
+
+        assert_eq!(link(|_, _, _| {}), Some(QuestId(101)));
+        assert_eq!(link(|_, next, _| next.order = 3), None);
+        assert_eq!(
+            link(|_, next, _| next.show_type = crate::QuestShowType::Show),
+            None
+        );
+        assert_eq!(link(|plot, _, _| plot.finish_cond[0].params[0] = 0), None);
+        assert_eq!(link(|_, _, reply| reply.begin_cond.clear()), None);
+        assert_eq!(link(|_, _, reply| reply.quest_id = MainQuestId(2)), None);
+        assert_eq!(link(|_, next, _| next.finish_cond[0].count = 2), None);
+    }
+
+    #[test]
     fn an_unbound_plot_requires_a_live_cross_parent_flag_handoff() {
         let review = r#"[{"subId":102,"finishId":101,"unboundPlot":{
             "order":2,"readerId":201,"terminalActions":[

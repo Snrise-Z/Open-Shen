@@ -225,6 +225,14 @@ pub(crate) fn complete_talk_cond(cx: &CondCx, cond: &QuestCond) -> bool {
     current.is_some_and(|talk| cond.params.first() == Some(&i64::from(talk.0)))
 }
 
+pub(crate) fn early_reply(cx: &ContentCx, content: &QuestContent) -> Option<u32> {
+    let id = TalkId(u32::try_from(*content.params.first()?).ok()?);
+    let plot = tables(cx.world).quest().reply_plot(id)?;
+    let live = cx.world.get::<QuestBook>(cx.player)?.quest(plot)?;
+
+    (live.state == QuestState::Finished && live.early_talk == Some(id)).then_some(1)
+}
+
 pub(crate) fn complete_talk(
     _: &ContentCx,
     content: &QuestContent,

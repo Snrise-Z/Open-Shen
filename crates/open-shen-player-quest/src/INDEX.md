@@ -451,7 +451,7 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
 - `persist/mod.rs`: `QUEST_BOOK`, the `player-quest/quests` entry with each parent's time vars, the
   chapters accepted into while pre-open, the focused main and the last dungeon settles (a
   dungeon still unsettled saved as failed, which the next login refresh reads); quests whose row
-  vanished are dropped, progress counters are fitted to the row.
+  vanished are dropped, progress counters are fitted to the row. `early_talk_id` stays on the plot that heard the reply.
 - `persist/tasks.rs`: `TALKS` (`player-quest/talks`, also seeding `CondMeet` and `Bargains`),
   `GIVINGS` (`player-quest/givings`, a giving the pack lacks dropped), `DAILY_TASKS`
   (`player-quest/daily-tasks` with the encounter points, the sure and possible pools and the
@@ -481,7 +481,7 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   `rollbackQuestVar`), `move_player` (official `movePosAfterRollbackQuest`, at once or kept as
   `PendingRewindMove`) and `take_rewind_move`, which the seam's login entry calls.
 - `state.rs`: `QuestState`, `ParentQuestState`, `ChapterState`, `QuestBook` (`of_main`, `global_vars`, the focused main; `with_parents`
-  and `with_live`, hidden test support for other crates' tests), `SubQuest`, `ParentQuest` (the 7.2 client's 40 quest vars, the time vars,
+  and `with_live`, hidden test support for other crates' tests), `SubQuest` (including `early_talk`), `ParentQuest` (the 7.2 client's 40 quest vars, the time vars,
   the unlocked deduction words and conclusions, the quest check records), `CheckRecord`, `WordState`, `Done`, `Chapter`, `Notified`,
   `DungeonSettle`.
 - `story/config_time.rs`: Excel time strings (`"2021-03-16 00:00:00"`) read in the region's offset,
@@ -518,7 +518,8 @@ Sources of `open-shen-player-quest`. Quest state changes only inside an op drain
   `on_get_data` (`AnecdoteGetDataReq`: every anecdote row open until finished, every area unlocked,
   an agent fallback) and `notify_finished` (`AnecdoteInfoUpdateNotify` after `FINISH_ANECDOTE`).
 - `talk/mod.rs`: Talks after official `PlayerTalkComp`: `TalkBook` (saved talks, first-met NPC ids,
-  the running talk), `on_talk` (finish execs in data order, then the `COMPLETE_TALK` accepts and
+  the running talk), `early_reply` refreshes `COMPLETE_TALK` only from its matching finished plot,
+  `on_talk` (finish execs in data order, then the `COMPLETE_TALK` accepts and
   contents and `TalkFinished`), the `TALK_EXECS` table (quest and global vars, `SAVE_TALK_ID`,
   and `NOTIFY_GROUP_LUA`, `SET_GAME_TIME`, `TRANS_SCENE_DUMMY_POINT`, a named dummy point or
   a 7.2 placed one in the player's own world, and `SET_GADGET_STATE`, the talked-to gadget the

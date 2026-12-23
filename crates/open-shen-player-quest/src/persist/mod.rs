@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use open_shen_ecs::prelude::*;
 use open_shen_protobuf::Message;
 use open_shen_resources::QuestTables;
-use open_shen_types::{ChapterId, DungeonId, MainQuestId, QuestId};
+use open_shen_types::{ChapterId, DungeonId, MainQuestId, QuestId, TalkId};
 use tracing::warn;
 
 use crate::ops::QuestOps;
@@ -112,6 +112,7 @@ fn quest_to_bin(quest: &SubQuest) -> SubQuestBin {
         accept_time_secs: quest.accept_time_secs,
         start_time_secs: quest.start_time_secs,
         start_game_minutes: quest.start_game_minutes,
+        early_talk_id: quest.early_talk.map_or(0, |talk| talk.0),
         ..Default::default()
     }
 }
@@ -199,6 +200,7 @@ pub(crate) fn from_bin(bin: QuestCompBin, quests: &QuestTables) -> Result<QuestB
             accept_time_secs: saved.accept_time_secs,
             start_time_secs: saved.start_time_secs,
             start_game_minutes: saved.start_game_minutes,
+            early_talk: (saved.early_talk_id != 0).then_some(TalkId(saved.early_talk_id)),
             mp_block: row.is_mp_block,
             client_mp_ban: row.ban_type.is_some(),
         };
@@ -329,6 +331,7 @@ mod tests {
                 accept_time_secs: 1_795_003_200,
                 start_time_secs: 1_795_003_201,
                 start_game_minutes: 480,
+                early_talk: Some(TalkId(105)),
                 mp_block: false,
                 client_mp_ban: false,
             },

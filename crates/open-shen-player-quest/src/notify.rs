@@ -243,6 +243,7 @@ mod tests {
             accept_time_secs: 1_795_003_200,
             start_time_secs: 1_795_003_201,
             start_game_minutes: 480,
+            early_talk: None,
             mp_block: false,
             client_mp_ban: false,
         };

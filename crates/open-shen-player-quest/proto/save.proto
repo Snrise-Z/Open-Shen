@@ -24,6 +24,7 @@ message SubQuestBin {
   uint32 accept_time_secs = 5;
   uint32 start_time_secs = 6;
   uint32 start_game_minutes = 7;
+  uint32 early_talk_id = 8;
 }
 
 message ParentQuestBin {

@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use open_shen_types::QuestId;
+use open_shen_types::{QuestId, TalkId};
 use serde::Deserialize;
 
 use crate::{
-    LogicType, PackError, QuestCond, QuestCondType, QuestContentType, QuestExec, QuestExecType,
-    QuestShowType, QuestTables, SubQuestRow,
+    LogicType, MainQuestType, PackError, QuestCond, QuestCondType, QuestContentType, QuestExec,
+    QuestExecType, QuestShowType, QuestTables, SubQuestRow,
 };
 
 const UNFINISHED: i64 = 2;
@@ -116,6 +116,45 @@ impl PlotChoice {
 }
 
 impl QuestTables {
+    /// The reply can only start during the plot, but only its hidden successor counts it.
+    pub fn reply_plot(&self, id: TalkId) -> Option<QuestId> {
+        let talk = self.talk.talks.get(id)?;
+        let [guard] = talk.begin_cond.as_slice() else {
+            return None;
+        };
+        if guard.kind.known() != Some(QuestCondType::StateEqual)
+            || guard.number(1) != Some(UNFINISHED)
+            || self.mains.get(talk.quest_id)?.kind != MainQuestType::Archon
+        {
+            return None;
+        }
+
+        let plot = self
+            .subs
+            .get(QuestId(u32::try_from(guard.number(0)?).ok()?))?;
+        let [receiver] = self.content_candidates(QuestContentType::CompleteTalk, i64::from(id.0))
+        else {
+            return None;
+        };
+        let next = self.subs.get(*receiver)?;
+        let [goal] = next.finish_cond.as_slice() else {
+            return None;
+        };
+
+        (plot.main == talk.quest_id
+            && plot.ends_on_own_plot()
+            && !plot.finish_parent
+            && next.main == plot.main
+            && next.order == plot.order.checked_add(1)?
+            && next.show_type == QuestShowType::Hidden
+            && !next.is_rewind
+            && next.fail_cond.is_empty()
+            && next.accept.as_ref()?.conds.len() == 1
+            && requires(next, plot.id, FINISHED)
+            && goal.target() == 1)
+            .then_some(plot.id)
+    }
+
     pub(crate) fn checked_plot_windows(
         &self,
         reviews: Vec<PlotChoice>,

@@ -22,7 +22,7 @@ deduction pages, the quest notifies and the quest save part.
   pack's `GroupScripts` and writes
   `docs/data/quest-chain-check.md` (stalls by reason, the 3.4 stalls, touchpoint
   totals, global vars group Lua writes, broken execs) and the per-step JSON to the path it is given.
-- `proto/save.proto`: Save messages `QuestCompBin`, `SubQuestBin`, `ParentQuestBin`,
+- `proto/save.proto`: Save messages `QuestCompBin`, `SubQuestBin` (including `early_talk_id`), `ParentQuestBin`,
   `InferenceWordBin`, `ChapterBin`, `TalkCompBin`, `GivingCompBin`, `GivingRecordBin`; pinned by
   `proto/schema.lock`.
 - `src/`: The crate source, indexed in `src/INDEX.md`.
