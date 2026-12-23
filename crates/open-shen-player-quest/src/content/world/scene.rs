@@ -196,7 +196,10 @@ pub(in crate::content) fn enter_my_world_scene(
     event: &ContentEvent,
 ) -> Option<Step> {
     let (scene_id, kind) = entered(event)?;
-    let own = matches!(kind, Entered::MyWorld | Entered::MyDungeon);
+    let own = matches!(
+        kind,
+        Entered::MyWorld | Entered::MyRoom | Entered::MyDungeon
+    );
     (own && first_is(content, scene_id.0)).then_some(Step::Add(1))
 }
 
@@ -688,6 +691,17 @@ mod tests {
         assert_eq!(got(enter(3, Entered::MyWorld)), Some(Step::Add(1)));
         assert_eq!(got(enter(5, Entered::MyWorld)), None);
         assert_eq!(got(enter(3, Entered::Other)), None);
+    }
+
+    #[test]
+    fn a_story_return_to_a_named_room_rejects_other_rooms_and_visits() {
+        let harness = Harness::new();
+        let palace = content(QuestContentType::EnterMyWorldScene, &[1075, 0]);
+        let got = |event| enter_my_world_scene(&cx(&harness), &palace, &event);
+
+        assert_eq!(got(enter(1075, Entered::Other)), None);
+        assert_eq!(got(enter(1085, Entered::MyRoom)), None);
+        assert_eq!(got(enter(1075, Entered::MyRoom)), Some(Step::Add(1)));
     }
 
     #[test]
