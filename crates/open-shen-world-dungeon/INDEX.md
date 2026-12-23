@@ -62,6 +62,7 @@ settle and its countdown.
   from the candidate team's members with a chosen avatar, official `getAllowEnterPlayerCount`), `quit` (a lone player's running instance is cancelled first, failed on giving up;
   a won single-player run with a `passJumpDungeon` enters that dungeon instead, official `quitToOtherScene`,
   and an instance entered with `enter_from` goes back into the one it left),
+  `continue_solo` (a one-way stage change that keeps the original exit on success or refusal),
   `quit_request` with `Departure` (official `handlePlayerQuitDungeon`: without
   `is_quit_immediately` a lone player's running run only settles and its quit countdown moves
   them; a tower level is left at once on the player's own quit, not on the die prompt's give

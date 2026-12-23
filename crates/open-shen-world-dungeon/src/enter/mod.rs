@@ -652,6 +652,39 @@ fn pass_jump(instance: &DungeonScene) -> Option<DungeonId> {
     instance.def.pass_jump.filter(|_| won && single)
 }
 
+/// Continues a lone run without making the previous room its exit.
+pub fn continue_solo(
+    world: &mut World,
+    player: Entity,
+    plan: EnterPlan,
+) -> Result<Entity, DungeonError> {
+    let destination = plan.dungeon_id;
+    let (scene, left) = leaving(world, player, QuitReason::Transfer)?;
+    let run = world
+        .get::<DungeonScene>(scene)
+        .ok_or(DungeonError::NotInDungeon)?;
+    if plan.players != [player]
+        || plan
+            .entry_point
+            .is_none_or(|(origin, _)| origin != run.def.scene_id)
+        || left.dungeon_id == destination
+        || run.creator != left.uid
+        || !lone_run(world, player, scene)
+        || world.get::<ReturnPoint>(player).is_none()
+    {
+        return Err(DungeonError::Refused(
+            destination,
+            Retcode::DUNGEON_ENTER_FAIL,
+        ));
+    }
+
+    can_transfer(world, player).map_err(|code| DungeonError::Refused(destination, code))?;
+    let entered = change_run(world, player, left.uid, scene, plan)?;
+    emit(world, left);
+
+    Ok(entered)
+}
+
 /// Off the instance the player stands in and into `dungeon_id`, whose every quit comes back.
 pub fn enter_from(
     world: &mut World,
@@ -677,9 +710,6 @@ pub fn enter_from(
     Ok(entered)
 }
 
-/// Off the old instance first.
-///
-/// A refused entry puts them back so the countdown still moves them.
 fn jump_on(
     world: &mut World,
     player: Entity,
@@ -687,21 +717,34 @@ fn jump_on(
     scene: Entity,
     jump: DungeonId,
 ) -> Result<Entity, DungeonError> {
-    let back = world.get::<ReturnPoint>(player).copied();
     let entry_point = world
         .get::<DungeonScene>(scene)
         .and_then(|instance| instance.entry_point);
-    if let Some(mut instance) = world.get_mut::<DungeonScene>(scene) {
-        instance.players.retain(|other| *other != uid);
-    }
-
-    debug!("{uid} enters dungeon {jump} because of pass_jump_dungeon");
     let plan = EnterPlan {
         dungeon_id: jump,
         entry_point,
         arrival: None,
         players: vec![player],
     };
+    debug!("{uid} enters dungeon {jump} because of pass_jump_dungeon");
+
+    change_run(world, player, uid, scene, plan)
+}
+
+/// Off the old instance first.
+///
+/// A refused entry puts them back so the countdown still moves them.
+fn change_run(
+    world: &mut World,
+    player: Entity,
+    uid: Uid,
+    scene: Entity,
+    plan: EnterPlan,
+) -> Result<Entity, DungeonError> {
+    let back = world.get::<ReturnPoint>(player).copied();
+    if let Some(mut instance) = world.get_mut::<DungeonScene>(scene) {
+        instance.players.retain(|other| *other != uid);
+    }
 
     let entered = match enter(world, plan) {
         Ok(entered) => entered,
@@ -1294,6 +1337,60 @@ mod tests {
         harness.advance(Duration::from_secs(10));
 
         assert_eq!(harness.entering(OWNER).unwrap().dest.scene_id, SECOND_SCENE);
+    }
+
+    #[test]
+    fn a_solo_continuation_keeps_the_original_exit_instead_of_returning_to_the_old_run() {
+        let mut harness = Harness::new();
+        harness.enter(OWNER, FIGHT);
+        let player = harness.player(OWNER);
+        let back = harness.world.get::<ReturnPoint>(player).copied().unwrap();
+
+        let mut crossing = plan(&harness, REVISED);
+        crossing.entry_point = Some((DUNGEON_SCENE, WAY_POINT));
+        let next = continue_solo(&mut harness.world, player, crossing).unwrap();
+        assert!(harness.instance().players.is_empty());
+        harness.settle();
+        harness.arrive(OWNER);
+
+        let instance = harness.world.get::<DungeonScene>(next).unwrap();
+        assert_eq!(instance.players, [OWNER]);
+        assert_eq!(instance.quit_to, None);
+        assert_eq!(instance.entry_point, Some((DUNGEON_SCENE, WAY_POINT)));
+        assert_eq!(harness.world.get::<ReturnPoint>(player), Some(&back));
+        let saved = harness.world.get::<SavedPresence>(player).unwrap();
+        assert_eq!(saved.prev_scene, Some(back.scene_id));
+        assert_eq!(saved.prev_pos, back.pos);
+        assert!(saved.resume_at_prev);
+
+        quit(&mut harness.world, player, QuitReason::Client).unwrap();
+        let dest = harness.entering(OWNER).unwrap().dest;
+        assert_eq!((dest.scene_id, dest.pos), (back.scene_id, back.pos));
+    }
+
+    #[test]
+    fn a_refused_solo_continuation_keeps_the_current_run_and_exit() {
+        let mut harness = Harness::new();
+        harness.enter(OWNER, FIGHT);
+        let player = harness.player(OWNER);
+        let back = harness.world.get::<ReturnPoint>(player).copied();
+
+        let mut same = plan(&harness, FIGHT);
+        same.entry_point = Some((DUNGEON_SCENE, WAY_POINT));
+        let mut missing = plan(&harness, DungeonId(999));
+        missing.entry_point = same.entry_point;
+        let wrong_scene = plan(&harness, REVISED);
+        let mut extra_member = plan(&harness, REVISED);
+        extra_member.entry_point = same.entry_point;
+        extra_member.players.push(player);
+
+        for crossing in [same, missing, wrong_scene, extra_member] {
+            assert!(continue_solo(&mut harness.world, player, crossing).is_err());
+            assert_eq!(harness.instance().players, [OWNER]);
+            assert_eq!(harness.instance().phase, DungeonPhase::Running);
+            assert_eq!(harness.world.get::<ReturnPoint>(player).copied(), back);
+            assert!(harness.entering(OWNER).is_none());
+        }
     }
 
     #[test]
