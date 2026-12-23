@@ -5,13 +5,13 @@ use open_shen_player_core::avatar::{
     self,
     trial::{self, DelNotify, GrantMode, TrialAvatar, TrialId},
 };
-use open_shen_player_core::team::lock;
-use open_shen_resources::{QuestExec, QuestExecType};
-use open_shen_types::{AvatarId, DungeonId, Guid, MainQuestId, Retcode};
+use open_shen_player_core::team::{lock, specified};
+use open_shen_resources::{QuestExec, QuestExecType, ResourcePack, SubQuestRow};
+use open_shen_types::{AvatarId, DungeonId, Guid, MainQuestId, QuestId, Retcode};
 
 use super::grant_all_and_lock;
 use crate::exec::{ExecCx, ExecError, ExecParams};
-use crate::state::ParentQuestState;
+use crate::state::{ParentQuestState, QuestBook, QuestState};
 use crate::{WorldReads, api, tables};
 
 /// The held mirror team and the main that lent it.
@@ -91,6 +91,117 @@ pub(in crate::exec) fn lock_dungeon_mirror_avatar_team(
 
     let lists = trial_lists(exec)?;
     lend(cx, &lists, Some(dungeon))
+}
+
+fn shooting_release<'a>(
+    data: &'a ResourcePack,
+    start: &SubQuestRow,
+    dungeon: DungeonId,
+) -> Option<&'a SubQuestRow> {
+    let quests = data.quest();
+    let mut releases = quests
+        .subs_of(start.main)
+        .iter()
+        .filter_map(|&id| quests.subs.get(id))
+        .filter(|row| row.order > start.order)
+        .filter(|row| {
+            row.finish_exec.iter().any(|exec| {
+                exec.kind.known() == Some(QuestExecType::UnlockDungeonMirrorAvatarTeam)
+                    && matches!(&exec.params[..], [id] if id.parse().ok() == Some(dungeon.0))
+            })
+        });
+    let release = releases.next()?;
+
+    releases.next().is_none().then_some(release)
+}
+
+fn in_lesson(
+    book: &QuestBook,
+    data: &ResourcePack,
+    start: &SubQuestRow,
+    end: &SubQuestRow,
+) -> bool {
+    book.quests()
+        .filter(|q| q.main == start.main && q.state == QuestState::Unfinished)
+        .filter_map(|q| data.quest().subs.get(q.id))
+        .any(|row| start.order < row.order && row.order <= end.order)
+}
+
+fn shooting_loan(
+    world: &World,
+    player: Entity,
+    unlocked: Option<QuestId>,
+) -> Option<MirrorTeamLoan> {
+    let reads = WorldReads::of(world);
+    let dungeon = (reads.cur_dungeon)(world, player)?;
+    let data = &world.resource::<GameData>().0;
+    let room = data.try_dungeon()?.dungeons.get(dungeon)?;
+    if room.involve_type != "INVOLVE_ONLY_SINGLE"
+        || room.dungeon_type != "DUNGEON_PLOT"
+        || (reads.cur_scene)(world, player) != Some(room.scene_id)
+    {
+        return None;
+    }
+
+    let book = world.get::<QuestBook>(player)?;
+    let mut lessons = book.quests().filter_map(|step| {
+        if step.state != QuestState::Finished || unlocked.is_some_and(|id| id != step.id) {
+            return None;
+        }
+
+        let row = data.quest().subs.get(step.id)?;
+        if !row
+            .finish_exec
+            .iter()
+            .any(|exec| exec.kind.known() == Some(QuestExecType::UnlockTpsAvatar))
+        {
+            return None;
+        }
+
+        let end = shooting_release(data, row, dungeon)?;
+        if book
+            .quest(end.id)
+            .is_some_and(|q| q.state == QuestState::Finished)
+        {
+            return None;
+        }
+
+        // At unlock the next objective has not yet been accepted. On return it must be live.
+        let playing = unlocked.is_some() || in_lesson(book, data, row, end);
+        playing.then_some(row.main)
+    });
+    let main = lessons.next()?;
+
+    lessons.next().is_none().then(|| MirrorTeamLoan {
+        main,
+        dungeon: Some(dungeon),
+        trials: Vec::new(),
+    })
+}
+
+pub(crate) fn field_shooter(world: &mut World, player: Entity, unlocked: Option<QuestId>) {
+    if lock::is_locked(world, player) || specified::is_specified(world, player) {
+        return;
+    }
+
+    let Ok(id) = avatar::tps_avatar_id(world, player) else {
+        return;
+    };
+    let Some(guid) = avatar::by_id(world, player, id)
+        .and_then(|entity| world.get::<ObjectGuid>(entity))
+        .copied()
+    else {
+        return;
+    };
+    let Some(loan) = shooting_loan(world, player, unlocked) else {
+        return;
+    };
+    if let Err(code) = lock::lock_guids(world, player, &[guid.0]) {
+        tracing::warn!(?code, "could not field the shooting traveler");
+        return;
+    }
+
+    world.entity_mut(player).insert(loan);
 }
 
 pub(crate) fn release_dungeon_loan(world: &mut World, player: Entity, failed: Option<DungeonId>) {

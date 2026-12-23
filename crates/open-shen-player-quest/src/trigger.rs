@@ -287,6 +287,9 @@ pub fn trigger(world: &mut World, player: Entity, trigger: QuestTrigger) {
         QuestTrigger::EnterDungeon { dungeon_id } => {
             set_unsettled(world, player, Some(dungeon_id));
             exec::run_held(world, player, dungeon_id);
+            if (crate::WorldReads::of(world).cur_dungeon)(world, player) == Some(dungeon_id) {
+                exec::field_shooter(world, player, None);
+            }
         }
         QuestTrigger::FinishDungeon { dungeon_id } => {
             set_unsettled(world, player, None);

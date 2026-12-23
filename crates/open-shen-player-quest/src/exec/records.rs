@@ -58,7 +58,11 @@ pub(super) fn unlock_tps_avatar(cx: &mut ExecCx, exec: &QuestExec) -> Result<(),
     if let Some(index) = exec.params.iter().position(|value| !value.is_empty()) {
         return Err(ExecParams::of(exec).bad(index, "no arguments"));
     }
-    avatar::unlock_tps_avatar(cx.world, cx.player).map_err(ExecError::Refused)
+
+    avatar::unlock_tps_avatar(cx.world, cx.player).map_err(ExecError::Refused)?;
+    super::field_shooter(cx.world, cx.player, Some(cx.quest));
+
+    Ok(())
 }
 
 pub(super) fn change_avatar_costume(cx: &mut ExecCx, exec: &QuestExec) -> Result<(), ExecError> {

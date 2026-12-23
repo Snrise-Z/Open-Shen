@@ -45,8 +45,8 @@ pub enum AddNotify {
 const MALE_TRAVELER: AvatarId = AvatarId(10000005);
 const FEMALE_TRAVELER: AvatarId = AvatarId(10000007);
 
-/// Unlocks the born traveler's shooting variant without changing their ordinary team.
-pub fn unlock_tps_avatar(world: &mut World, player: Entity) -> Result<(), Retcode> {
+/// Looks up the born traveler's shooting variant without granting it.
+pub fn tps_avatar_id(world: &World, player: Entity) -> Result<AvatarId, Retcode> {
     let born = super::choose_avatar(world, player)
         .and_then(|guid| super::by_guid(world, player, guid))
         .and_then(|entity| world.get::<Avatar>(entity))
@@ -57,9 +57,18 @@ pub fn unlock_tps_avatar(world: &mut World, player: Entity) -> Result<(), Retcod
         _ => return Err(Retcode::AVATAR_ID_ERROR),
     };
 
+    let values = &world.resource::<GameData>().0.item().const_values;
+    values
+        .u32_at(config, 0)
+        .map(AvatarId)
+        .ok_or(Retcode::AVATAR_ID_ERROR)
+}
+
+/// Unlocks the born traveler's shooting variant without changing their ordinary team.
+pub fn unlock_tps_avatar(world: &mut World, player: Entity) -> Result<(), Retcode> {
+    let avatar_id = tps_avatar_id(world, player)?;
     let data = world.resource::<GameData>().0.clone();
     let values = &data.item().const_values;
-    let avatar_id = AvatarId(values.u32_at(config, 0).ok_or(Retcode::AVATAR_ID_ERROR)?);
     let level = values.u32_at("CONST_VALUE_TPS_AVATAR_INIT_LEVEL", 0);
     let tables = data.avatar();
     let row = tables

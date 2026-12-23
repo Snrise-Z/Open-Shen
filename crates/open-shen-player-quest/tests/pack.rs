@@ -1101,6 +1101,67 @@ fn the_tps_unlock_adds_only_the_born_travelers_variant_once() {
 }
 
 #[test]
+fn the_shooting_lesson_fields_the_owned_variant_only_during_its_dungeon_segment() {
+    use open_shen_player_core::{avatar, team};
+    use open_shen_types::{DungeonId, SceneId};
+
+    const LESSON: QuestId = QuestId(701215);
+    const TRAIN: DungeonId = DungeonId(2222);
+    const SHADOW: SceneId = SceneId(51327);
+    let Some(data) = real_pack_with(&[Area::Dungeon]) else {
+        return;
+    };
+    if data.quest().subs.get(LESSON).is_none() {
+        return;
+    }
+
+    for (hero, variant) in [
+        (AETHER, AvatarId(10000134)),
+        (AvatarId(10000007), AvatarId(10000135)),
+    ] {
+        let (registry, mut world, mut react) = server(data.clone());
+        let player = registry
+            .restore_player(&mut world, UID, &SaveEnvelope::default(), WorldRole::Owner)
+            .unwrap();
+        set_born_data(&mut world, player, hero, "Traveler").unwrap();
+        let ordinary = team::active_avatars(&world, player);
+        world.insert_resource(WorldReads {
+            cur_dungeon: |_, _| Some(TRAIN),
+            cur_scene: |_, _| Some(SHADOW),
+            ..WorldReads::default()
+        });
+        set_prop(&mut world, player, PlayerProp::PlayerLevel, 60);
+        force_accept(&mut world, player, LESSON, Gate::Honour).unwrap();
+        settled(&mut world, &registry, &mut react);
+        assert_eq!(state(&world, player, LESSON), QuestState::Unfinished);
+        assert_eq!(team::active_avatars(&world, player), ordinary);
+
+        on_talk(&mut world, player, NPC, TalkId(LESSON.0)).unwrap();
+        settled(&mut world, &registry, &mut react);
+        assert_eq!(state(&world, player, LESSON), QuestState::Finished);
+        let gunner = avatar::by_id(&world, player, variant).unwrap();
+        assert_eq!(team::active_avatars(&world, player), [gunner]);
+
+        let failed = QuestTrigger::FailDungeon { dungeon_id: TRAIN };
+        trigger(&mut world, player, failed);
+        assert_eq!(team::active_avatars(&world, player), ordinary);
+
+        let enter = || QuestTrigger::EnterDungeon { dungeon_id: TRAIN };
+        team::lock::lock_avatar_ids(&mut world, player, &[hero]).unwrap();
+        trigger(&mut world, player, enter());
+        assert_eq!(team::active_avatars(&world, player), ordinary);
+        assert!(team::lock::unlock(&mut world, player));
+
+        world.resource_mut::<WorldReads>().cur_scene = |_, _| None;
+        trigger(&mut world, player, enter());
+        assert_eq!(team::active_avatars(&world, player), ordinary);
+        world.resource_mut::<WorldReads>().cur_scene = |_, _| Some(SHADOW);
+        trigger(&mut world, player, enter());
+        assert_eq!(team::active_avatars(&world, player), [gunner]);
+    }
+}
+
+#[test]
 fn the_train_chapters_require_the_plugin_that_brings_the_train() {
     let Some(data) = real_pack() else {
         return;

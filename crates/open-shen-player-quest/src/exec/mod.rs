@@ -30,7 +30,7 @@ use world::{deferred, scene, vehicle};
 pub(crate) use quest::{change_global_var, global_assignments, restart_parent};
 pub use records::TrainFigureChanged;
 pub(crate) use records::{train_figure_key, unlock_events_item_of};
-pub(crate) use trial::mirror::release_dungeon_loan;
+pub(crate) use trial::mirror::{field_shooter, release_dungeon_loan};
 pub(crate) use trial::{clear_ended_trials, clear_ended_trials_on_login};
 pub(crate) use world::deferred::{drop_held, run_held};
 pub(crate) use world::request_game_time;

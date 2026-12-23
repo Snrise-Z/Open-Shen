@@ -95,7 +95,8 @@ the avatar save part and the avatar login notifies.
   `by_guid_with_trials` (trial avatars and mirrors too), `ids`, `avatars`, `count`, `talent_count`, `choose_avatar`, the burst rank, the
   `Spawned` rebuild of the item summaries, roster, depots, scene info and prop sources, which hides
   avatars the pack lacks and repeated avatar ids.
-- `obtain.rs`: `unlock_tps_avatar` (the born traveler's formal shooting variant, off-team),
+- `obtain.rs`: `tps_avatar_id` (the born traveler's shooting variant), `unlock_tps_avatar`
+  (unlocks the formal avatar without changing a team preset),
   `obtain`, `ObtainOutcome`, `AddNotify`, `AvatarAddNotify` (an ordinary grant joins a
   current team of three or fewer outside co-op and a quest lock, `is_in_team` set), the initial
   weapon granted and worn, the avatar's profile pictures unlocked, `constellation_item` and
