@@ -32,7 +32,8 @@ use open_shen_world_ability::{AvatarSkillStarted, PlayerTrainCalled, set_server_
 use open_shen_world_combat::{Life, SkillSucceeded};
 use open_shen_world_dungeon::def::{DungeonKind, Involve};
 use open_shen_world_dungeon::{
-    DungeonOutcome, DungeonScene, DungeonSettled, DungeonStatueClaimed, PassCond, dungeon_of,
+    DungeonDef, DungeonOutcome, DungeonScene, DungeonSettled, DungeonStatueClaimed, PassCond,
+    dungeon_of,
 };
 use open_shen_world_gadget::chest::ChestOpened;
 use open_shen_world_gadget::gadget::state::{GadgetStateChanged, gadget_state};
@@ -336,15 +337,27 @@ fn unlocked_entry_signal(row: &SubQuestRow, origin: SceneId, point: PointId) -> 
 fn pending_entry_signal(world: &World, player: Entity) -> Option<&str> {
     let at = world.get::<ScenePresence>(player)?;
     let dungeon = world.get::<DungeonScene>(at.scene)?;
-    if dungeon.def.involve != Involve::OnlySingle || dungeon.def.scene_id != at.scene_id {
+    if dungeon.def.scene_id != at.scene_id {
         return None;
     }
 
-    let (origin, point) = dungeon.entry_point?;
+    trial_signal(world, player, &dungeon.def, dungeon.entry_point?)
+}
+
+pub(super) fn trial_signal<'a>(
+    world: &'a World,
+    player: Entity,
+    destination: &DungeonDef,
+    (origin, point): (SceneId, PointId),
+) -> Option<&'a str> {
+    if destination.involve != Involve::OnlySingle {
+        return None;
+    }
+
     let data = world.resource::<GameData>();
     let panel = data.0.scene().points.get(&origin)?.get(point)?;
     let quests = data.0.quest();
-    if let Some(quest) = panel.entry_quest(dungeon.def.id) {
+    if let Some(quest) = panel.entry_quest(destination.id) {
         if state(world, player, quest) != QuestState::Unfinished {
             return None;
         }
@@ -352,14 +365,14 @@ fn pending_entry_signal(world: &World, player: Entity) -> Option<&str> {
     }
 
     // A generic title needs both sides of the link: the unlock and the dungeon's pass quest.
-    if dungeon.def.kind != DungeonKind::Plot
+    if destination.kind != DungeonKind::Plot
         || panel.title_text_id.as_ref() != "UI_STC_Intee_DungeonEntry"
-        || !panel.is_single_entry_for(dungeon.def.id)
+        || !panel.is_single_entry_for(destination.id)
     {
         return None;
     }
 
-    let [PassCond::FinishQuest { quest }] = &dungeon.def.pass.conds[..] else {
+    let [PassCond::FinishQuest { quest }] = &destination.pass.conds[..] else {
         return None;
     };
     let exit = quests.subs.get(*quest)?;
