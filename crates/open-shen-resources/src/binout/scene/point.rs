@@ -118,13 +118,16 @@ pub enum ScenePointKind {
 }
 
 impl ScenePoint {
+    pub fn is_single_entry_for(&self, dungeon: DungeonId) -> bool {
+        self.kind == ScenePointKind::DungeonEntry
+            && self.dungeon_ids == [dungeon]
+            && self.dungeon_random_list.is_empty()
+            && self.dungeon_roster_list.is_empty()
+    }
+
     /// A panel with several destinations doesn't identify which one the quest means.
     pub fn entry_quest(&self, dungeon: DungeonId) -> Option<QuestId> {
-        if self.kind != ScenePointKind::DungeonEntry
-            || self.dungeon_ids != [dungeon]
-            || !self.dungeon_random_list.is_empty()
-            || !self.dungeon_roster_list.is_empty()
-        {
+        if !self.is_single_entry_for(dungeon) {
             return None;
         }
 
@@ -218,6 +221,24 @@ mod tests {
         },
         "IFNMLHIOCPN": {}
     }"#;
+
+    #[test]
+    fn a_single_dungeon_entry_excludes_rotating_destinations_even_without_a_title() {
+        let dungeon = DungeonId(17);
+        let mut point = ScenePoint {
+            kind: ScenePointKind::DungeonEntry,
+            dungeon_ids: vec![dungeon],
+            ..Default::default()
+        };
+        assert!(point.is_single_entry_for(dungeon));
+        assert!(!point.is_single_entry_for(DungeonId(18)));
+
+        point.dungeon_random_list.push(1);
+        assert!(!point.is_single_entry_for(dungeon));
+        point.dungeon_random_list.clear();
+        point.dungeon_roster_list.push(1);
+        assert!(!point.is_single_entry_for(dungeon));
+    }
 
     #[test]
     fn only_a_single_named_dungeon_entry_identifies_a_quest() {

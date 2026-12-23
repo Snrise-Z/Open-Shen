@@ -21,16 +21,18 @@ use open_shen_player_quest::{
     trigger,
 };
 use open_shen_proto::game::EnterType;
-use open_shen_resources::{AvatarTables, QuestContentType, SceneTables, SubQuestRow};
+use open_shen_resources::{
+    AvatarTables, QuestContentType, QuestExecType, SceneTables, SubQuestRow,
+};
 use open_shen_types::{
-    ConfigId, DungeonId, EntityId, GadgetId, GroupId, LifeState, MainQuestId, SceneId, SceneType,
-    SkillId, Uid, Vec3,
+    ConfigId, DungeonId, EntityId, GadgetId, GroupId, LifeState, MainQuestId, PointId, SceneId,
+    SceneType, SkillId, Uid, Vec3,
 };
 use open_shen_world_ability::{AvatarSkillStarted, PlayerTrainCalled, set_server_global_value};
 use open_shen_world_combat::{Life, SkillSucceeded};
-use open_shen_world_dungeon::def::Involve;
+use open_shen_world_dungeon::def::{DungeonKind, Involve};
 use open_shen_world_dungeon::{
-    DungeonOutcome, DungeonScene, DungeonSettled, DungeonStatueClaimed, dungeon_of,
+    DungeonOutcome, DungeonScene, DungeonSettled, DungeonStatueClaimed, PassCond, dungeon_of,
 };
 use open_shen_world_gadget::chest::ChestOpened;
 use open_shen_world_gadget::gadget::state::{GadgetStateChanged, gadget_state};
@@ -295,7 +297,7 @@ fn enter_trigger(event: &EnteredScene, in_dungeon: bool) -> QuestTrigger {
     QuestTrigger::EnterScene { scene_id: event.scene_id, kind }
 }
 
-fn entry_signal(row: &SubQuestRow, origin: SceneId) -> Option<&str> {
+fn entry_goal(row: &SubQuestRow, origin: SceneId) -> Option<&str> {
     let ([goal], [failure]) = (&row.finish_cond[..], &row.fail_cond[..]) else {
         return None;
     };
@@ -303,12 +305,32 @@ fn entry_signal(row: &SubQuestRow, origin: SceneId) -> Option<&str> {
         || goal.count != 1
         || failure.kind.known() != Some(QuestContentType::LeaveScene)
         || failure.params.first() != Some(&i64::from(origin.0))
-        || *goal.param_str != format!("Q{}", row.id.0)
     {
         return None;
     }
 
     Some(&goal.param_str)
+}
+
+fn entry_signal(row: &SubQuestRow, origin: SceneId) -> Option<&str> {
+    let key = entry_goal(row, origin)?;
+    (key == format!("Q{}", row.id.0)).then_some(key)
+}
+
+fn unlocked_entry_signal(row: &SubQuestRow, origin: SceneId, point: PointId) -> Option<&str> {
+    let key = entry_goal(row, origin)?;
+    let [unlock] = &row.accept.as_ref()?.begin_exec[..] else {
+        return None;
+    };
+    let [scene, panel] = &unlock.params[..] else {
+        return None;
+    };
+
+    (unlock.kind.known() == Some(QuestExecType::UnlockPoint)
+        && scene.parse::<u32>() == Ok(origin.0)
+        && panel.parse::<u32>() == Ok(point.0)
+        && key == format!("Q{}_Finish", row.id.0))
+    .then_some(key)
 }
 
 fn pending_entry_signal(world: &World, player: Entity) -> Option<&str> {
@@ -321,12 +343,37 @@ fn pending_entry_signal(world: &World, player: Entity) -> Option<&str> {
     let (origin, point) = dungeon.entry_point?;
     let data = world.resource::<GameData>();
     let panel = data.0.scene().points.get(&origin)?.get(point)?;
-    let quest = panel.entry_quest(dungeon.def.id)?;
-    if state(world, player, quest) != QuestState::Unfinished {
+    let quests = data.0.quest();
+    if let Some(quest) = panel.entry_quest(dungeon.def.id) {
+        if state(world, player, quest) != QuestState::Unfinished {
+            return None;
+        }
+        return entry_signal(quests.subs.get(quest)?, origin);
+    }
+
+    // A generic title needs both sides of the link: the unlock and the dungeon's pass quest.
+    if dungeon.def.kind != DungeonKind::Plot
+        || panel.title_text_id.as_ref() != "UI_STC_Intee_DungeonEntry"
+        || !panel.is_single_entry_for(dungeon.def.id)
+    {
         return None;
     }
 
-    entry_signal(data.0.quest().subs.get(quest)?, origin)
+    let [PassCond::FinishQuest { quest }] = &dungeon.def.pass.conds[..] else {
+        return None;
+    };
+    let exit = quests.subs.get(*quest)?;
+    let mut matches = quests.subs_of(exit.main).iter().filter_map(|&id| {
+        let row = quests.subs.get(id)?;
+        if row.order >= exit.order || state(world, player, id) != QuestState::Unfinished {
+            return None;
+        }
+
+        unlocked_entry_signal(row, origin, point)
+    });
+    let key = matches.next()?;
+
+    matches.next().is_none().then_some(key)
 }
 
 fn entered_scene(world: &mut World, event: &EnteredScene) {
@@ -843,6 +890,52 @@ mod tests {
         row.finish_cond[0].param_str = "Q42".into();
         row.finish_cond.push(QuestContent::default());
         assert_eq!(entry_signal(&row, origin), None);
+    }
+
+    #[test]
+    fn the_trial_signal_requires_a_single_unlock_of_the_exact_departure_point() {
+        use open_shen_resources::{AcceptData, OverlaySource, QuestContent, QuestExec, TypeName};
+
+        let origin = SceneId(17);
+        let point = PointId(5);
+        let unlock = QuestExec {
+            kind: TypeName::Known(QuestExecType::UnlockPoint),
+            params: vec!["17".into(), "5".into()],
+        };
+        let mut row = SubQuestRow {
+            id: QuestId(42),
+            accept: Some(AcceptData {
+                cond_comb: Default::default(),
+                conds: vec![],
+                begin_exec: vec![unlock.clone()],
+                source: OverlaySource::FanSeed,
+            }),
+            finish_cond: vec![QuestContent {
+                kind: TypeName::Known(QuestContentType::LuaNotify),
+                param_str: "Q42_Finish".into(),
+                count: 1,
+                ..Default::default()
+            }],
+            fail_cond: vec![QuestContent {
+                kind: TypeName::Known(QuestContentType::LeaveScene),
+                params: vec![17, 0],
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        assert_eq!(
+            unlocked_entry_signal(&row, origin, point),
+            Some("Q42_Finish")
+        );
+        assert_eq!(unlocked_entry_signal(&row, origin, PointId(6)), None);
+        assert_eq!(unlocked_entry_signal(&row, SceneId(18), point), None);
+        assert_eq!(entry_signal(&row, origin), None);
+
+        row.finish_cond[0].param_str = "Q43_Finish".into();
+        assert_eq!(unlocked_entry_signal(&row, origin, point), None);
+        row.finish_cond[0].param_str = "Q42_Finish".into();
+        row.accept.as_mut().unwrap().begin_exec.push(unlock);
+        assert_eq!(unlocked_entry_signal(&row, origin, point), None);
     }
 
     #[test]
