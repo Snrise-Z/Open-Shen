@@ -147,8 +147,8 @@ source and from a client sequence the isolated walker cannot reproduce.
   rejected, including stale failure cleanup, a new reader and a missing suffix member.
 - One test save with 702804 complete went from 703314 to 703723 through all five parents. The
   replay supplied plot, talk and scene events, plus 703316, 703330, 703332, Q703604 and Q703704
-  through Q703707. Those eight Lua events still need real sources. This is evidence about the
-  quest engine, not a working chase, training stage, monster wave or boss fight.
+  through Q703707. That replay supplied the eight Lua events directly. It tested the quest
+  engine, not the chase, training stage, monster wave or boss fight.
 - The replay caught two failures past the admission check. Trial rows can select a one-based
   candidate skill depot instead of a depot ID. Both travelers now have four, one and two team
   members in the tested phases. Failing the fight released the team and returned to 703730.
@@ -254,9 +254,9 @@ source and from a client sequence the isolated walker cannot reproduce.
 - Workspace: 20,139 passed, 57 ignored. The separate regression runs cover 65 routes and 63
   game-plugin cases, including the original 18. The new checks exercise real buttons, timers,
   team changes, platform arrivals and enemy deaths. Some inputs are external: region crossings,
-  rotations, damage, actor state changes, skill calls and the dream QTE phase. No flight curve
-  is recovered by setting that phase in a fixture. The end fight still lacks verified movement,
-  level-bank callbacks and wave scheduling. QST-357 through QST-364 add 21 pending client checks.
+  rotations, damage, actor state changes, skill calls and the dream QTE phase. That fixture did
+  not establish a flight curve, end fight movement, level-bank callbacks or wave scheduling.
+  QST-357 through QST-364 added 21 pending client checks.
 - [12-23-2026] Four early replies can now survive a save between the conversation and the end
   of the plot. Only the next hidden step can use its own finished plot's saved reply. Earlier
   saves without that evidence do not gain an invented conversation. Solo dungeon 164 can also
@@ -277,6 +277,40 @@ source and from a client sequence the isolated walker cannot reproduce.
   extraction checks. Advancing real platform timers while moving the owner reproduced unloading
   of both the balloon and the shield. Both routes now finish with changing view anchors. The
   replays supply positions, combat damage, ability and puzzle inputs, not client observations.
-- QST-365 through QST-374 add 27 unticked checks, three waiting on [northern battlefield data](079_SERVER_DATA.md#story-travel-and-the-northern-battlefield).
-  In particular 703316, 703330 and 703332 have no trustworthy encounter or chase controller.
-  No other arena's roster, finish marker or automatic success substitutes for those inputs.
+- QST-365 through QST-374 added 27 unticked checks. Three initially waited on
+  [northern battlefield data](079_SERVER_DATA.md#story-travel-and-the-northern-battlefield).
+- [12-23-2026] An arrival replay missed an earlier refusal: with the owner still on the
+  previous run's player list, `PlayerEnterDungeonReq` returned 1101. A solo continuation now
+  records the actual door, keeps the first exit across a quit or logout and restores the old
+  member on refusal. The live panel still has to match the trial goal, the battlefield pair
+  or a mirror step's paired unlock and lock with an explicit scene or unique quest landing.
+  The shared race panel cannot select the light trial from a race objective.
+- The board lobby, named trial, four battlefield shortcuts and 30 mirror step/door pairs passed
+  server replays with the four scene handshake requests. This includes both entry stages of
+  the dream. The existing login rewind replays begin actions when the actual prerequisite is in
+  the save. A missing predecessor is not restored by force. The distant mirror panel for the
+  light trial still needs a client check from the guide position, not just from the panel.
+- The pack pairs door actions on 40 steps with their locks and updates six other steps. Four trial
+  members fight on the train and one follows the traces. The chase still needs the plot. The
+  sled ride checks its rider at every stop and renews missed prompts. Earlier tactical phases
+  are not the train battle. The ring check uses the server clock and the dragon's claw needs a
+  living target at the health floor. The lamp needs both the hit and the owner's release.
+- Both native rail outcomes were exercised via the granted ability. A local switch ride also
+  visits the four rail anchors before the barrier. The flight starts near the preceding talk,
+  provides a deck across the target banks and restores a fresh block after an uncredited clear.
+  Ten blocks each took six original 17% hit notifications after one owner collision. The real
+  fragment and team action are separate. No phase was injected. Neither original curve is known.
+- The training device spawns fused bombs. The final fight uses the original actor and team
+  ability sites through the four sector commits, orbs, exit, loading, conversation and last
+  form. The local tide can charge the boss with 40 combat kills. The count alone never finishes
+  the quest. The active last form's end signal after its wave starts is authoritative. Tests
+  supplied movement and combat inputs. They cannot verify phone targeting, bomb attribution,
+  boss AI, the missing gallery support groups or cross-sector travel.
+- QST-375 through QST-379 add 14 pending client checks. Two QST-374 checks now have local
+  controllers to try. Tactical battles still await original data. No client checks were run.
+- Workspace: 20,149 passed, 57 ignored. Separate checks passed 108 game-plugin cases, 73
+  save and route cases, 113 standalone Lua cases and four full-pack Lua tests. All 256 Archon
+  parents remain admitted. Isolated finishes rose from 228 to 229 with 7033, with 183 free of
+  unresolved group actions. No previous finish was lost. The remaining 27 first stops include
+  cross-parent choices and hidden listeners. There are 179 unresolved group actions and four
+  structural findings. These counts are not a mobile completion rate.

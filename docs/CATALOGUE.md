@@ -10432,7 +10432,7 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
 - [x] **QST-363** The armory, vault and ascent check their own scene and elevation.
   - [ ] **In-game:** clear the armory halls, break all three turrets and follow the ember back. Try both decoys before opening the correct rescue panel.
   - [ ] **In-game:** reach the vault ceiling, then play the first death encounter and follow the memory ascent. Test the return from a checkpoint and second form separately.
-- [ ] **QST-364** Dream and terminal battle controllers still need client phase and movement data.
+- [x] **QST-364** Dream flight, training and the matrix fight check the active actors and phase inputs.
   - [ ] **In-game:** try all three dream branches, inspect the knowledge fragment, focus the machine and place the next fragment in the fungi slot. Check flight, block removal and QTE input.
   - [ ] **In-game:** start the training device and dodge the laser and fan. Reflect a bomb, interrupt and retry. Only explosive destruction should advance.
   - [ ] **In-game:** play the matrix encounter through isolation, four sectors, return, duet and final form. Retry after a wipe and reconnect before the last attack. Check all parties and the intervening talk.
@@ -10469,13 +10469,30 @@ Crates: player-quest (`gate/mod.rs`, `gate/report.rs`, `gate/handler.rs`), game 
   - [ ] **In-game:** escape the fog in both towers and through the lit platforms. Try a wrong lamp and a timeout, then finish from the reset point.
   - [ ] **In-game:** board the cable car, miss its midpoint, then ride to the end. Verify the ordinary lift returns after leaving the story.
   - [ ] **In-game:** take the bank train, leave it early and retry. Inspect the desk before collecting the card and check the inventory at the next door.
-- [ ] **QST-374** The northern battlefield, train blockade and sled pursuit lack verified encounter data.
+- [ ] **QST-374** The tactical battles need original wave data. The later train blockade and pursuit have local controllers.
   - [ ] **In-game:** compare the tactical escort, town shooting and allied defense with their plot and actual enemy phases. Keep the tactical escort separate from the later blockade.
     - waiting: server data (079 "Story travel and the northern battlefield")
-  - [ ] **In-game:** board at the station and reach the track obstruction. Record the actual attacking groups, retry behavior and transition to the next conversation.
-    - waiting: server data (079 "Story travel and the northern battlefield")
-  - [ ] **In-game:** follow the trail, hook the target and evade obstacles. Compare successful and missed prompts, a restart and the two separate pursuit endings.
-    - waiting: server data (079 "Story travel and the northern battlefield")
+  - [ ] **In-game:** board at the station, check the four trial members and fight on both sides of the tracks. Leave, return and clear the blockade. Only the next talk should release the party.
+  - [ ] **In-game:** follow the four traces in order, miss one and retry. Check the chase ability and plot, then miss a sled prompt, fall off and ride again. The three inputs and final stop should precede the next conversation.
+- [x] **QST-375** A running solo instance can hand the owner to the active story door without changing the final exit.
+  - [ ] **In-game:** use the board lobby and the named mirror panel from inside their running rooms. Check both arrivals and quit back to the original world position.
+  - [ ] **In-game:** enter each battlefield from the map, follow the four direct doors and repeat the same-room checkpoints. A locked battle must not open or replace a pending transfer.
+  - [ ] **In-game:** resume an older save before the blockade, chase and dream entrances. The active door should reappear without granting a battle, plot or arrival on login.
+- [x] **QST-376** Mirror visits keep the selected room and quest landing across country changes.
+  - [ ] **In-game:** select each country from the palace and return between selections. Check both visits to headquarters and the palace return after the second trip.
+  - [ ] **In-game:** enter the sanctuary and the dream, exit through the light trial and return to the forest. Check the next speaker and the landing after each door.
+  - [ ] **In-game:** enter both fire interiors, leave the hut and finish the race before selecting the trial. Verify the shared door does not start the trial early and the return leads to the correct conversation.
+- [x] **QST-377** The ring, claw and lamp handlers check the live object and its input sequence.
+  - [ ] **In-game:** stop a spinning ring early, let the callback expire, retry and align all three. The third switch must stay locked until its guard is defeated.
+  - [ ] **In-game:** hit the dragon down to its first health floor, miss the claw and retry. Check the new dragon, the actual claw handoff and the following conversation before the later kill.
+  - [ ] **In-game:** start within the first lamp, watch the fog and moving ghosts and light all three. Take four hits on another attempt and verify the restart and weather cleanup.
+- [x] **QST-378** Rail travel and dream flight can use local moving platforms without giving arrival credit for waiting.
+  - [ ] **In-game:** try the native magnetic attachment and the manual switches separately. Stand off the car at one stop, then ride over all four rails to the barrier. Check the talk and later enemy remain separate.
+  - [ ] **In-game:** finish the last dream talk and board the support deck. Check the camera, target lock, firing on both banks and recovery after falling. Riding without clearing the field must not advance.
+  - [ ] **In-game:** collide with all the blocks and retry against the restored target. Clear with shots on another run. Use the live fragment and team prompt, then enter the light trial without an extra completion.
+- [x] **QST-379** Training and the final encounter keep their original combat and dialogue handoffs.
+  - [ ] **In-game:** watch the three fused bombs and deflect one into the training device. Check an early hit, a missed explosion, the next attempt and the combat source at destruction.
+  - [ ] **In-game:** verify the four sector transfers, three separate orbs, exit and team loading. Talk before approaching the last form. Check support skills, charge from defeated enemies and the boss's own end signal.
 - [x] **QST-86** `quest-report` (offline, `live` with the failed exec counts, JSON, or one main's reasons) lists every blocked main once per reason kind and the startable mains that run recovered handlers; the command surfaces are ACC-52 and ACC-235.
   - unit-tested: player-quest `report_counts_each_blocked_main_once_per_reason`, `recovered_lists_startable_mains_using_recovered_handlers`, `a_live_report_carries_the_failed_exec_counts`, `json_report_round_trips_its_counts`, `one_main_s_json_says_whether_it_starts_and_why_not`, `the_text_report_names_each_blocked_main_and_its_reasons`
 - [x] **QST-87** A main quest with accept data on every step (the overlay reader is PLT-174) starts its entrance on its own; a main with a step that has none is `NoAcceptData` and needs a GM `force` (997 of 4,507 mains in the live pack).

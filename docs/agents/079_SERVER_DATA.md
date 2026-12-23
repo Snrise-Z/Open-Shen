@@ -7308,7 +7308,16 @@ another agent's entry except to add a dated line under it. Keep it to what such 
 - **Derivation:** align arrivals with moving actors rather than the parked group's position.
   For 703316 distinguish the train's arrival from the attackers' defeat. For 703330 record the
   plot and chase separately, then compare missed and successful obstacle inputs for 703332.
-- **Recoverable:** partial. Story groups can bind existing actors, objectives and routes. The
-  7.3 pack lacks the actual 20399 and 20402 group definitions. A terminal marker, another
-  encounter's enemy count or an elapsed timer cannot establish victory.
+- **Recoverable:** partial. The local 20399 battle uses two pairs of Rifthounds, not the
+  tactical escort's enemies. The 20402 chase uses four ordered traces plus the original plot.
+  The sled stops for three timed worktop inputs and checks the rider on arrival. The wave size,
+  trace placements, intermediate stops and prompts are reconstructions. Check the earlier
+  tactical escort, town shooting and allied defense separately. Their scripts are still missing.
+- **Movement limits:** the magnetic rail identifiers and the dream's ocean current are unknown.
+  Local point arrays support a manual ride along the five rail actors and a moving deck between
+  the two banks of polluted blocks. Neither supplies a client skill value, shot or QTE success.
+  Verify the real attachment, aiming, collision and landing before treating them as equivalent.
+- **Last battle:** the training bomb fuse, sector waves, orb locations and charge per kill are
+  local parameters. Check the actual bomb's lethal effect, sector transfers, support skill grants
+  and final form's combat-end event. Simulating the player position only tests the receiver.
 - **Recorded:** `[12-23-2026]` plan 104.
